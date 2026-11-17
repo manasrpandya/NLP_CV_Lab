@@ -32,18 +32,19 @@ def halves(dev):
 
 
 def load_mrqa(sub, n=1500, seed=0):
-    # random dev sample of one mrqa sub-dataset, cached as json. all questions are answerable
+    # random dev sample of one mrqa sub-dataset, cached as json. all questions are answerable.
+    # streamed so only the validation file is read, the full mrqa train split is several gb
     p = root / "mrqa" / f"{sub}.json"
     if p.exists():
         return json.loads(p.read_text())
     from datasets import load_dataset
 
-    ds = load_dataset(mrqa_id, split="validation", cache_dir=str(root / "hf"))
-    ds = ds.filter(lambda r: r["subset"] == sub)
-    idx = random.Random(seed).sample(range(len(ds)), min(n, len(ds)))
+    ds = load_dataset(mrqa_id, split="validation", streaming=True)
+    rows = [r for r in ds if r["subset"] == sub]
+    idx = random.Random(seed).sample(range(len(rows)), min(n, len(rows)))
     out = []
     for i in sorted(idx):
-        r = ds[i]
+        r = rows[i]
         out.append(ex(r["qid"], sub, r["context"], r["question"], sorted(set(r["answers"])), []))
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out))

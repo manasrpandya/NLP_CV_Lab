@@ -67,13 +67,14 @@ def covers(c, spans):
 
 
 def recall(ranked, chunks, qs, ks):
-    # ranked: per question, chunk indices best first. only answerable questions count.
+    # ranked: per question, chunk indices best first. chunks: per question, that question's chunk list.
+    # only answerable questions count.
     out = {k: [] for k in ks}
-    for r, q in zip(ranked, qs):
+    for r, cs, q in zip(ranked, chunks, qs):
         if not q["spans"]:
             continue
         for k in ks:
-            out[k].append(float(any(covers(chunks[i], q["spans"]) for i in r[:k])))
+            out[k].append(float(any(covers(cs[i], q["spans"]) for i in r[:k])))
     return {k: float(np.mean(v)) for k, v in out.items()}
 
 

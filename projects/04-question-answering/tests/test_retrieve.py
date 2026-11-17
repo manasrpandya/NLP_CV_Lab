@@ -33,7 +33,7 @@ def test_recall_at_k():
     cs = [{"start": 0, "end": 10}, {"start": 10, "end": 20}, {"start": 20, "end": 30}]
     qs = [{"spans": [(12, 15)]}, {"spans": [(25, 28)]}, {"spans": []}]
     ranked = [[0, 1, 2], [0, 1, 2], [0, 1, 2]]
-    out = r.recall(ranked, cs, qs, [1, 2, 3])
+    out = r.recall(ranked, [cs] * 3, qs, [1, 2, 3])
     # the unanswerable question is skipped, the others hit at rank 2 and 3
     assert out == {1: 0.0, 2: 0.5, 3: 1.0}
 
