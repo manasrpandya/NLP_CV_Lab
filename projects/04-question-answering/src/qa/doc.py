@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import numpy as np
 from labcore import dump, load
@@ -101,9 +102,12 @@ def main():
     names = ["tune", "test"]
     out = {"n": a.n, "retrieval": {}, "read": {}}
 
-    # retrieval quality for a few window sizes
+    # retrieval quality for a few window sizes (slow on cpu, so reuse the saved numbers)
+    done = Path("results/retrieval.json")
+    if done.exists():
+        out["retrieval"] = load(done)["retrieval"]
     for (qs, arts), h in zip(halves, names):
-        for w in wins:
+        for w in wins if not done.exists() else []:
             ch, rk = rankings(qs, arts, w, w // 2, enc)
             cs = [ch[q["article"]] for q in qs]
             out["retrieval"][f"{h}_{w}"] = {
@@ -112,22 +116,46 @@ def main():
             out["retrieval"][f"{h}_{w}"]["n_chunks"] = float(np.mean([len(c) for c in cs]))
             print(h, w, {m: round(v[3], 3) for m, v in out["retrieval"][f"{h}_{w}"].items() if m != "n_chunks"},
                   flush=True)  # fmt: skip
-    dump(out, "results/retrieval.json")
+    if not done.exists():
+        dump(out, "results/retrieval.json")
     if a.skip_read:
         return
 
     # end to end: read the top-10 chunks of each method, then evaluate any k from that list
+    rk100 = {h: rankings(qs, arts, 100, 50, enc) for (qs, arts), h in zip(halves, names)}
     for key in doc_readers:
         for m in ["bm25", "dense", "hybrid"]:
             rs = {}
             for (qs, arts), h in zip(halves, names):
-                ch, rk = rankings(qs, arts, 100, 50, enc)
+                ch, rk = rk100[h]
                 rs[h] = cache_read(key, f"{m}_{h}", qs, ch, rk[m]), qs
             for k in ks:
                 _, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
                 r, _ = evaluate(rs["test"][0], rs["test"][1], k, thr)
                 out["read"][f"{key}|{m}|{k}"] = {**r, "thr": thr}
             print(key, m, {k: round(out["read"][f"{key}|{m}|{k}"]["f1"], 1) for k in ks}, flush=True)
+    # same questions with the gold paragraph as the only context (the usual squad setting) and with every chunk read
+    out["oracle"], out["all"] = {}, {}
+    for key in doc_readers:
+        dv = {x["id"]: x for x in get(key, "dev")}
+        r = []
+        for qs, _ in halves:
+            res = [dv[q["id"]] for q in qs]
+            b = [x["best"] for x in res]
+            d = np.array([x["score"] - x["null"] for x in res])
+            r.append((b, d, [q["answers"] for q in qs]))
+        thr = metrics.tune_thr(*r[0])[0]
+        out["oracle"][key] = metrics.summary(metrics.pick(r[1][0], r[1][1], thr), r[1][2])["f1"]
+    for key in ["student", "roberta-base"]:
+        rs = {}
+        for (qs, arts), h in zip(halves, names):
+            ch, _ = rankings(qs, arts, 100, 50, None)
+            allr = [list(range(len(ch[q["article"]]))) for q in qs]
+            rs[h] = cache_read(key, f"all_{h}", qs, ch, allr, 10**6), qs
+        k = 10**6
+        _, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
+        out["all"][key] = evaluate(rs["test"][0], rs["test"][1], k, thr)[0]["f1"]
+        print(key, "read all", round(out["all"][key], 1), flush=True)
     dump(out, "results/doc.json")
 
 

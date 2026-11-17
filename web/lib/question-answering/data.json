@@ -1,0 +1,1 @@
+{"rows":[],"doc":{"rows":[],"k":3,"method":"hybrid","reader":"student"},"recall":{"ks":[1,2,3,5,10],"bm25":[],"dense":[],"hybrid":[]}}

@@ -48,7 +48,7 @@ const fwd: qa.fwd = async (ids, padId) => {
   ids.forEach((x, i) =>
     x.forEach((v, j) => {
       ii[i * n + j] = BigInt(v);
-      am[i * n + j] = 1n;
+      am[i * n + j] = BigInt(1);
     }),
   );
   const out = await mdl!({ input_ids: new Tensor("int64", ii, [b, n]), attention_mask: new Tensor("int64", am, [b, n]) });

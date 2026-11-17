@@ -7,13 +7,13 @@ from transformers import RobertaConfig, RobertaForQuestionAnswering
 
 def test_tiny_onnx_parity(tmp_path):
     torch.manual_seed(0)
-    cfg = RobertaConfig(vocab_size=100, hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
-                        intermediate_size=32, max_position_embeddings=64, type_vocab_size=1, pad_token_id=1)  # fmt: skip
+    cfg = RobertaConfig(vocab_size=800, hidden_size=64, num_hidden_layers=2, num_attention_heads=2,
+                        intermediate_size=256, max_position_embeddings=64, type_vocab_size=1, pad_token_id=1)  # fmt: skip
     mdl = RobertaForQuestionAnswering(cfg).eval()
     mdl.save_pretrained(tmp_path / "m")
     p = export.to_onnx(tmp_path / "m", tmp_path / "o")
     assert p.name == "model.onnx" and p.parent.name == "onnx"
-    ids = torch.randint(3, 100, (2, 12))
+    ids = torch.randint(3, 800, (2, 12))
     am = torch.ones_like(ids)
     am[1, 9:] = 0
     with torch.no_grad():

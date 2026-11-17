@@ -12,31 +12,33 @@ from qa import data, metrics, reader
 ck = Path("ckpt")
 
 
-def feats_train(tok, exs, name):
+def feats_train(tok, exs, name, chunk=4000):
     # windows for the training set with start / end token labels (0 = cls = no answer in this window).
-    # cached as flat numpy arrays, a python list of lists for 130k windows is slow and memory hungry.
+    # done in chunks and cached as flat numpy arrays: python lists of offsets for 130k windows need many gb.
     p = data.root / f"train_{name}.npz"
     if p.exists():
         z = np.load(p)
         return {k: z[k] for k in z.files}
-    fs = reader.featurize(tok, [e["question"] for e in exs], [e["context"] for e in exs])
-    # char offsets of the first gold answer
     ids, lens, st, en = [], [], [], []
-    for f in fs:
-        e = exs[f["ex"]]
-        s = en_ = 0
-        if e["answers"]:
-            a0 = e["starts"][0]
-            a1 = a0 + len(e["answers"][0])
-            ks = [i for i, o in enumerate(f["offs"]) if o is not None]
-            # answer must sit fully inside this window
-            if f["offs"][ks[0]][0] <= a0 and f["offs"][ks[-1]][1] >= a1:
-                s = next(i for i in ks if f["offs"][i][1] > a0)
-                en_ = next(i for i in reversed(ks) if f["offs"][i][0] < a1)
-        ids.append(np.array(f["ids"], np.int32))
-        lens.append(len(f["ids"]))
-        st.append(s)
-        en.append(en_)
+    for c in range(0, len(exs), chunk):
+        part = exs[c : c + chunk]
+        fs = reader.featurize(tok, [e["question"] for e in part], [e["context"] for e in part])
+        for f in fs:
+            e = part[f["ex"]]
+            s = en_ = 0
+            if e["answers"]:
+                a0 = e["starts"][0]
+                a1 = a0 + len(e["answers"][0])
+                ks = [i for i, o in enumerate(f["offs"]) if o is not None]
+                # answer must sit fully inside this window
+                if f["offs"][ks[0]][0] <= a0 and f["offs"][ks[-1]][1] >= a1:
+                    s = next(i for i in ks if f["offs"][i][1] > a0)
+                    en_ = next(i for i in reversed(ks) if f["offs"][i][0] < a1)
+            ids.append(np.array(f["ids"], np.int32))
+            lens.append(len(f["ids"]))
+            st.append(s)
+            en.append(en_)
+        print(f"featurized {min(c + chunk, len(exs))}/{len(exs)}", flush=True)
     out = {"ids": np.concatenate(ids), "lens": np.array(lens), "st": np.array(st), "en": np.array(en)}
     np.savez(p, **out)
     return out
