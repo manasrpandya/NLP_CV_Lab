@@ -1,0 +1,105 @@
+{
+  "reference_backend": "cpu",
+  "samples": {
+    "detection": {
+      "PMC4967509_3.jpg": {
+        "torch": 2,
+        "onnx": 2,
+        "matched": 2,
+        "mean_iou": 0.979285554808435
+      },
+      "PMC4608101_2.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.9857362356481055
+      },
+      "PMC5126558_2.jpg": {
+        "torch": 2,
+        "onnx": 2,
+        "matched": 2,
+        "mean_iou": 0.9847363169374261
+      },
+      "PMC6458142_10.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.9871440728023344
+      },
+      "PMC4811920_5.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.9900434806753821
+      },
+      "PMC4910228_4.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.980547203326355
+      },
+      "PMC1779404_2.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.9844103484692698
+      },
+      "PMC4961374_12.jpg": {
+        "torch": 1,
+        "onnx": 1,
+        "matched": 1,
+        "mean_iou": 0.9795851420452759
+      }
+    },
+    "structure": {
+      "PMC2147049_table_0.jpg": {
+        "torch": 51,
+        "onnx": 50,
+        "matched": 49,
+        "mean_iou": 0.8464367764595825
+      },
+      "PMC3464982_table_2.jpg": {
+        "torch": 38,
+        "onnx": 38,
+        "matched": 38,
+        "mean_iou": 0.9113937659981041
+      },
+      "PMC4595315_table_2.jpg": {
+        "torch": 34,
+        "onnx": 34,
+        "matched": 34,
+        "mean_iou": 0.9215324444388416
+      },
+      "PMC3614714_table_5.jpg": {
+        "torch": 11,
+        "onnx": 11,
+        "matched": 11,
+        "mean_iou": 0.9650802758755306
+      },
+      "PMC3297222_table_0.jpg": {
+        "torch": 43,
+        "onnx": 43,
+        "matched": 43,
+        "mean_iou": 0.8494538921130594
+      },
+      "PMC4424527_table_4.jpg": {
+        "torch": 14,
+        "onnx": 14,
+        "matched": 14,
+        "mean_iou": 0.9496949588980909
+      },
+      "PMC5012829_table_0.jpg": {
+        "torch": 13,
+        "onnx": 13,
+        "matched": 13,
+        "mean_iou": 0.9525982426813907
+      },
+      "PMC3018458_table_2.jpg": {
+        "torch": 28,
+        "onnx": 28,
+        "matched": 28,
+        "mean_iou": 0.9350800831952989
+      }
+    }
+  }
+}

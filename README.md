@@ -18,7 +18,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 09 | human activity recognition | todo | | |
 | 10 | vehicle detection & counting | todo | | |
 | 11 | visual question answering | todo | | |
-| 12 | table detection & extraction | todo | | |
+| 12 | table detection & extraction | live | [pdf](projects/12-table-extraction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/table-extraction) |
 | 13 | signboard text recognition & translation | todo | | |
 | 14 | product recognition & description | todo | | |
 | 15 | multimodal sentiment analysis | todo | | |

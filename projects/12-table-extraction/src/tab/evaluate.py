@@ -145,7 +145,7 @@ def main():
         parser.error("parity requires a torch reference backend")
     what = {"detection": eval_detection, "structure": eval_structure, "parity": parity}
     result = what[args.split](args.data, args.backend)
-    suffix = "" if args.backend == "onnx" or args.split == "parity" else f"-{args.backend}"
+    suffix = "" if args.backend == "onnx" else f"-{args.backend}"
     dump(result, args.out / f"{args.split}{suffix}.json")
     print(result.get("metrics", result), flush=True)
 

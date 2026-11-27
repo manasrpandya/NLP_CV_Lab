@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Automatic Table Detection and Information Extraction\\from Document Images}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 12}
+\date{November 2026}
+\input{tables/numbers}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Live demo: \url{https://nlp-cv-lab.vercel.app/p/table-extraction}\\
+Code: \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/12-table-extraction}
+\end{center}
+
+\section{Aim}
+
+A document screenshot contains pixels. To turn a table in it into something a spreadsheet can use, we have to
+find the table, locate its rows and columns, and read the contents of every cell. A good table box can still
+leave clipped text, and a plausible-looking grid can still put a value in the wrong column. We measured these
+stages separately so a high score at one stage would not hide errors in another.
+
+We compared two ways to find tables on a page. The classical method looks for horizontal and vertical rules
+with OpenCV. The learned method uses the pretrained Table Transformer \cite{pubtables}. Both feed the same
+structure model, which predicts rows, columns and merged cells. Tesseract \cite{tesseract} then reads each
+cell crop. An editable browser table lets a reader correct the output before saving it.
+
+\section{Summary}
+
+On \nPages{} PubTables-1M test pages containing \nPageTables{} reference tables, average precision at
+0.50 overlap was \nMorphAP\% for the ruled-line detector and \nTransformerAP\% for the INT8 Table Transformer.
+On \nCrops{} separate test crops, recovering merged cells improved structure-only TEDS from 0.926 to 0.994.
+Only \nCellAccuracy\% of nonblank cells matched both position and text exactly. The difference matters for
+scientific documents: OCR can read \texttt{75.4} as \texttt{754} even when its cell is in the right place.
+
+The demo runs the existing detection and structure ONNX exports from the Hugging Face Hub. It accepts a
+bundled page or an uploaded image and exports the edited data as CSV or JSON. The JSON also preserves cell
+spans and image coordinates.
+
+\newpage
+\section{Background and Data}
+
+\subsection{Table Detection and Structure Recognition}
+
+The cell is both a piece of page geometry and an entry in a logical table. A merged cell can occupy multiple
+slots, for example when a heading covers three numeric columns or one label covers several rows. Reading the
+text alone loses those relationships. In a ruled table, long straight lines give an inexpensive way to locate
+the outer box. Scientific tables often have only a few horizontal separators and depend on whitespace to
+align entries. We used those tables to test how much coverage a detector based on rules gives up.
+
+Table Transformer uses a convolutional backbone and a DETR-style object detector \cite{detr}. Each query
+predicts a box and a class, including a no-object class. On page images its foreground classes are ordinary
+and rotated table. On table crops, a separate checkpoint predicts rows, columns, column headers, projected
+row headers, spanning cells, and the table extent. The structure classes give us a grid even for a table
+without visible dividers.
+
+\subsection{Page Detection Set}
+
+The detection sample is the first \nPages{} JPEG members in the official PubTables-1M detection test image
+archive \cite{pubtables}. The matching official test XML annotations provide page coordinates and table
+labels. We joined images and annotations by filename because archive members arrive in different orders.
+Streaming the archive prefix keeps the download small. The sample has \nPageTables{} annotated tables, all
+upright, and every page contains at least one table. It measures localization on table-bearing pages.
+It gives no estimate of false alarms on pages containing only text or figures.
+
+\subsection{Structure and Text Set}
+
+We used rows 0--31 of the Docling conversion of the PubTables-1M test split \cite{docling}. Each row comes
+with a table crop and reference HTML with text, including merged spans. Reconstructing the reference grid
+from that HTML gives the row, column, row span, column span and text for each cell. Half of the crops have
+at least one merged cell. Across all crops there are \nNonemptyCells{} nonblank reference cells. Both samples
+are deterministic prefixes of the source data, so inference is reproducible. They are small convenience
+samples and do not establish performance on the full test split or on other document collections.
+
+The crop benchmark starts with the dataset's table crops. It isolates grid and OCR errors from detector
+errors. The CLI and browser demo exercise the full chain starting from the page image. The demo samples are
+original generated pages and are separate from the benchmark.
+
+\newpage
+\section{Method}
+
+\subsection{Ruled-Line Baseline}
+
+We resize the page to at most 1,000 pixels on its long side, convert it to grayscale, and mark pixels at
+intensity 185 or below as ink. A horizontal opening keeps runs longer than roughly one eighteenth of the
+page width. A vertical opening keeps runs longer than one twenty-sixth of the page height. Dilating the
+union of these masks by one pixel connects nearby rule segments. External contours give candidate boxes.
+We reject small contours and boxes with too little horizontal or vertical support. The remaining boxes
+are ranked by their intersection pixel count, capped at 36. The ranking has ties when heavily ruled boxes
+hit that cap.
+
+\subsection{Learned Detection}
+
+We resize the longest side to 800 pixels, preserve the aspect ratio, and normalize RGB channels with the
+checkpoint's mean and standard deviation. The model's normalized center and size predictions are converted
+to corner coordinates on the original page. Overlapping detections are suppressed at IoU 0.65.
+The ranked experiment keeps foreground scores of at least 0.01. The demo uses 0.65 to avoid offering many
+weak boxes. A small margin around each accepted box gives the structure model room near its edges.
+Predicted rotated tables are turned clockwise before grid recognition.
+
+\subsection{Grid Reconstruction and OCR}
+
+The crop model takes the same normalization with a 1,000-pixel long side. We retain boxes at score 0.5
+and suppress duplicate rows and columns at IoU 0.45. Row and column centers determine their order.
+The intersection of row $i$ and column $j$ gives the provisional cell at $(i,j)$. To recover a spanning
+cell, we find the slots covered by at least half their area. If these form a rectangle of at least
+two slots and do not overlap a previously accepted merge, we replace them with one cell. We process
+span predictions in descending confidence order. Projected row headers use the same rule.
+
+Each cell is read independently. We clear long dark rules near the cell edges, enlarge the crop, add
+white padding, and ask Tesseract for one block of text. We normalize Unicode with NFKC and collapse whitespace before comparing text. Case,
+punctuation and numeric signs still matter. There is no dictionary correction or numerical
+postprocessing. A cell's recognized text is where the browser editor starts.
+
+\newpage
+\section{Experiments and Results}
+
+\subsection{Table Boxes}
+
+We pool scores across pages and greedily pair each predicted box with an unused reference box on the
+same page. A match requires intersection over union of at least 0.50 or 0.75. We interpolate the
+precision envelope at 101 recall levels. Both table labels are counted as one foreground category.
+Timing is median wall-clock time per image for preprocessing, inference and postprocessing.
+Model construction and downloads are excluded.
+
+\begin{center}
+\input{tables/detection}
+\captionof{table}{Page detection on the official PubTables-1M test prefix.}
+\end{center}
+
+The ruled-line method can localize a connected box well, but the combination of vertical and horizontal
+support rejects many real tables. The transformer finds most tables in this sample even at the stricter
+overlap setting. Both AP columns round to the same value because the high-scoring matches already have
+tight overlap. The score ranking includes boxes below the browser cutoff, so browser recall at its fixed
+threshold can differ. We also ran the FP32 PyTorch checkpoint on the same pages on an RTX 2050.
+Its AP roundings agree with INT8 ONNX. The timing compares different runtimes, precisions and devices
+on one shared machine.
+
+\subsection{Table Grid and Cell Text}
+
+For structure-only TEDS \cite{teds}, we represent a table as an ordered tree of rows and cells, with
+the row and column span in the cell label. We flatten header groups for both reference and prediction.
+We use unit insert, delete and relabel costs, normalize by the larger number of non-root nodes, and
+average over tables. The two structure columns compare plain intersections with the same model plus span
+reconstruction. For text, a hit needs exact normalized text at the same anchor and with the same spans.
+We report micro averages across nonblank reference cells. The last column conditions on a matching
+position and span and helps separate OCR from indexing errors.
+
+\begin{center}
+\input{tables/structure}
+\captionof{table}{Grid and text results on labeled crops. The two grid columns report structure-only TEDS.}
+\end{center}
+
+The span rule recovers most merged cells in this sample. We placed \nAlignedCells{} of \nNonemptyCells{}
+nonblank cells at the right anchor and span and read \nCorrectCells{} exactly. Exact text accuracy
+increased only to \nAlignedAccuracy\% when conditioned on aligned cells. On this set, OCR dominates
+the overall text error. The median model pass took \nStructureMS{} ms per crop. Cell OCR took
+\nOcrSeconds{} s per crop with up to four CPU subprocesses.
+
+\newpage
+\section{Detection Examples and Failure Cases}
+
+\begin{center}
+\includegraphics[width=\textwidth]{figs/detection.pdf}
+\captionof{figure}{Detection at the demo cutoff. Dashed magenta marks the reference annotations, orange
+marks ruled-line predictions, and blue marks transformer predictions. PMC identifiers trace the examples
+back to the dataset.}
+\end{center}
+
+\textbf{Connected rules.} On PMC5126558, one table supplies enough intersections for the classical
+detector to give a tight box. Another table on the same page has weaker ruling. A method may find one
+table and miss the next on the same page.
+
+\textbf{Missing vertical rules.} On PMC4967509, horizontal rules and whitespace separate the rows and
+columns. Long horizontal segments alone do not pass the baseline's vertical support test. The transformer
+still returns two boxes.
+
+\textbf{Confidence cutoff.} On PMC3274059, the transformer does not offer the two reference boxes at
+the demo cutoff. The lower threshold used for AP keeps additional hypotheses in the ranking. The classical
+method also proposes a poorly localized region here, so a simple fallback to line detection would not
+reliably fix this case.
+
+The benchmark excludes pages without tables, scans from phones with perspective distortion, and documents
+in other languages. We did not fine-tune the detector. A separate validation sample with such pages would
+be needed to tune confidence and measure false alarm rates outside this subset.
+
+\newpage
+\section{Grid and Text Errors}
+
+\begin{center}
+\includegraphics[width=\textwidth]{figs/structure.pdf}
+\captionof{figure}{Two structure examples from the test set. Green boxes are single slots. Orange boxes
+are merged cells. The upper crop has multi-column headings. The lower crop has adjacent subtables and a
+missed row boundary.}
+\end{center}
+
+The top example, PMC4595315, has multiple column groups. The same grid scored lower without span
+recovery. Its merged prediction matches the reference structure, but OCR dropped the decimal point in
+\texttt{75.4} and misread parts of the first header. Structure-only TEDS is insensitive to those text errors.
+
+On PMC4413180 the model predicted a tall merged cell over the left part of the upper subtable. OCR
+joined words from multiple rows in that box. A missed boundary also shifted the row numbering in the lower
+subtable, which makes text comparisons fail even where some glyphs are read correctly. Scientific units
+were difficult in both correctly and incorrectly aligned cells. One crop turned a Greek mu into a Latin
+letter. The stricter text metric counts changes like these as errors.
+
+A useful next comparison would be reading words once over each crop and assigning them to cells by
+overlap. Cell-wise OCR sees only a small image of each entry, which limits context and can make a decimal
+point look like noise. The browser leaves every cell editable because grid geometry and text still need
+separate checks.
+
+\newpage
+\section{Browser Implementation and Reproduction}
+
+The web worker implements line opening as long contiguous runs and groups the combined line mask
+into connected components. It runs both Table Transformer models with ONNX Runtime Web and passes
+the cell crops through a separate Tesseract.js worker. Images remain in the browser. The two model
+weights are published in Xenova's existing repositories \cite{onnxdet,onnxstr}. The browser tries
+FP16 with WebGPU on a compatible adapter and switches to INT8 with WebAssembly when needed.
+Our reported ONNX metrics use the INT8 checkpoints. The OpenCV and browser line implementations share
+the same kernel lengths and area tests. Their resize and contour operations can differ at box edges.
+
+The overlay marks table boxes on a copy of the input. Selecting a box highlights its grid and opens the
+associated editor. The JSON export stores the edited text, original page boxes, and spans. CSV stores a
+merged cell's value in the top-left grid slot and leaves the other slots empty.
+
+\IfFileExists{tables/parity.tex}{
+\subsection{ONNX Comparison}
+For each model we used eight images from the start of its test subset and ran the Microsoft PyTorch
+checkpoint and the Xenova INT8 file at the same cutoff. We matched same-class boxes at IoU 0.50.
+The last column averages IoU only over matched boxes. A detection near the cutoff can change whether a
+box appears, so we also give the counts from both formats.
+
+\begin{center}
+\input{tables/parity}
+\end{center}
+}{}
+
+\subsection{How to Run}
+
+From \texttt{projects/12-table-extraction}, create the environment with \texttt{uv sync}. Install Tesseract
+with English language data. Use \texttt{uv run python -m tab.data} to get both test subsets.
+Then run \texttt{uv run python -m tab.evaluate detection} and
+\texttt{uv run python -m tab.evaluate structure}. Each run writes its results as JSON. The figure and table
+modules turn those files into the plots and tables in this report. Run \texttt{tectonic report.tex} from
+the \texttt{report} folder to compile. The README includes an example of running the full pipeline on a
+single image.
+
+\small\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{pubtables} B. Smock, R. Pesala, and R. Abraham. PubTables-1M: Towards Comprehensive Table
+Extraction from Unstructured Documents. CVPR, 2022. \url{https://arxiv.org/abs/2110.00061}
+\bibitem{detr} N. Carion et al. End-to-End Object Detection with Transformers. ECCV, 2020.
+\url{https://arxiv.org/abs/2005.12872}
+\bibitem{teds} X. Zhong, E. ShafieiBavani, and A. Jimeno Yepes. Image-Based Table Recognition:
+Data, Model, and Evaluation. ECCV, 2020. \url{https://arxiv.org/abs/1911.10683}
+\bibitem{tesseract} R. Smith. An Overview of the Tesseract OCR Engine. ICDAR, 2007.
+\url{https://github.com/tesseract-ocr/tesseract}
+\bibitem{docling} Docling Project. PubTables-1M OTSL v1.1.
+\href{https://huggingface.co/datasets/docling-project/PubTables-1M_OTSL-v1.1}{Hugging Face dataset card}.
+\bibitem{onnxdet} Xenova. Table Transformer Detection ONNX.
+\href{https://huggingface.co/Xenova/table-transformer-detection}{Hugging Face model card}.
+\bibitem{onnxstr} Xenova. Table Transformer Structure Recognition ONNX.
+\href{https://huggingface.co/Xenova/table-transformer-structure-recognition}{Hugging Face model card}.
+\end{thebibliography}
+\end{document}

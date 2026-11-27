@@ -1,0 +1,9 @@
+\begin{tabular}{lrrr}
+\toprule
+Method & AP@0.50 & AP@0.75 & Median (ms) \\
+\midrule
+OpenCV morphology & 0.058 & 0.041 & 55 \\
+Table Transformer (INT8 ONNX) & 0.990 & 0.990 & 1469 \\
+Table Transformer (FP32 CUDA) & 0.990 & 0.990 & 229 \\
+\bottomrule
+\end{tabular}
