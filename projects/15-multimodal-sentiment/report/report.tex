@@ -119,7 +119,7 @@ selection. This matters for the blends because an overconfident probe can domina
 
 Let $c$ and $v$ denote the scaled CLIP caption and photo vectors. Let $t$ and $i$ be the three calibrated
 caption and image logits from the frozen probes. The gate has one hidden layer with 48 units and outputs
-a scalar weight $w$ in $[0,1]$:
+a scalar weight $w$ in $[0,1]$.
 \begin{align}
 w &= \sigma(W_2 \tanh(W_1[c;v;t;i]+b_1)+b_2),\\
 z &= w\,t+(1-w)\,i, \qquad \hat{y}=\arg\max_k z_k.
@@ -282,4 +282,35 @@ ICML, 2021. \url{https://arxiv.org/abs/2103.00020}.
 \emph{Twitter RoBERTa Base Sentiment (Latest)}. Model documentation.
 \url{https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest}.
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Additional Test Tables}
+
+\begin{table}[H]
+\centering
+\caption{Accuracy within the standalone-prediction groups. Both standalone rows give identical
+scores in the agreement group because their predicted classes there are identical.}
+\begin{tabular}{lrr}
+\toprule
+Method & Agree & Disagree \\
+\midrule
+\input{tables/subsets.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Caption weights produced by the gate. The photo weight is one minus the caption weight.}
+\begin{tabular}{lrrrr}
+\toprule
+Test group & Mean & Median & 10th percentile & 90th percentile \\
+\midrule
+\input{tables/gate.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}
+

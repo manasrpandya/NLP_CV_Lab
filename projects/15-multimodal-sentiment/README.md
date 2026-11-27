@@ -20,7 +20,7 @@ one modality's features zeroed.
 
 ## reproduce
 
-from the project directory with python 3.12 and uv:
+run these commands from the project directory with python 3.12 and uv.
 
 ```sh
 uv sync
@@ -52,3 +52,7 @@ the demo uses the [CLIP ONNX encoders](https://huggingface.co/Xenova/clip-vit-ba
 the export expects two unit-length 512-component CLIP vectors and the three RoBERTa sentiment logits,
 in negative, neutral, positive order. the four outputs are the calibrated caption scores,
 calibrated photo scores, blended scores, and the share assigned to the caption.
+
+use `uv run python -m mms.browser` after exporting the head to check how the browser's int8
+encoders change the held-out predictions. it uses Python preprocessing and writes
+`results/browser.json`. pass `--models` if you already downloaded the three ONNX encoder files.

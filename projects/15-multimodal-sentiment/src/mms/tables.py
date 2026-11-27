@@ -40,10 +40,11 @@ def write_summary(m, results, out):
     wt = m["gate_weight"]
     ch = m["changes"]
     group_a, group_d = gt["agree"], gt["disagree"]
+    n = sum(map(sum, data["split_labels"].values()))
     text = {
         "cleaning": (
-            f"The mirror contains {clean['media_pairs']:,} text--image pairs. All "
-            f"{clean['label_rows']:,} IDs in the valid-pair list had a readable caption and image. "
+            f"The mirror contains {clean['media_pairs']:,} text--image pairs. "
+            f"The loader retained {n:,} of {clean['label_rows']:,} IDs in the valid-pair list. "
             f"The retained posts span {data['groups']:,} duplicate groups. "
             f"The modality annotations differ for {data['modality_annotations_disagree']:,} retained posts."
         ),
