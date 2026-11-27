@@ -12,9 +12,6 @@ const hub = "https://huggingface.co/manasrpandya/flickr-cap-onnx";
 export default function Page() {
   return (
     <Shell slug="image-captioning">
-      <p className="-mt-4 mb-8 max-w-2xl leading-relaxed">
-        turn a photo into a caption and tap a word to see which parts of the picture got attention, right in your browser.
-      </p>
       <Demo />
       <Results />
       <section className="mt-12 max-w-2xl border-t border-line">
