@@ -116,7 +116,7 @@ export const projs: proj[] = [
     title: "table detection & extraction",
     area: "cv",
     blurb: "find tables in documents and pull out the data.",
-    status: "todo",
+    status: "live",
   },
 
   {

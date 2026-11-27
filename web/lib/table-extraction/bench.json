@@ -1,0 +1,50 @@
+{
+  "pages": 100,
+  "tables": 122,
+  "detection": {
+    "morphology": {
+      "ap50": 0.05825052121416833,
+      "ap75": 0.04113089880416613,
+      "median_ms": 55.28120549934101,
+      "predictions_at_demo_threshold": 54
+    },
+    "transformer": {
+      "ap50": 0.9900178542444408,
+      "ap75": 0.9900178542444408,
+      "median_ms": 1469.0562830001,
+      "predictions_at_demo_threshold": 120
+    }
+  },
+  "structure": {
+    "all": {
+      "tables": 32,
+      "teds_grid": 0.926301102326493,
+      "teds_merged": 0.994375,
+      "nonempty": 2087,
+      "aligned": 2076,
+      "correct": 1110,
+      "cell_accuracy": 0.531863919501677,
+      "aligned_cell_accuracy": 0.5346820809248555
+    },
+    "merged": {
+      "tables": 16,
+      "teds_grid": 0.8526022046529859,
+      "teds_merged": 0.98875,
+      "nonempty": 1082,
+      "aligned": 1071,
+      "correct": 448,
+      "cell_accuracy": 0.41404805914972276,
+      "aligned_cell_accuracy": 0.41830065359477125
+    },
+    "unmerged": {
+      "tables": 16,
+      "teds_grid": 1.0,
+      "teds_merged": 1.0,
+      "nonempty": 1005,
+      "aligned": 1005,
+      "correct": 662,
+      "cell_accuracy": 0.6587064676616915,
+      "aligned_cell_accuracy": 0.6587064676616915
+    }
+  }
+}
