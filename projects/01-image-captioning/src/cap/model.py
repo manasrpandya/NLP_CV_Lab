@@ -1,6 +1,6 @@
 import torch
 from torch import nn
-from transformers import GPT2Config, GPT2LMHeadModel, ViTModel, VisionEncoderDecoderModel
+from transformers import GPT2Config, GPT2LMHeadModel, VisionEncoderDecoderModel, ViTModel
 
 encoder_id = "WinKawaks/vit-tiny-patch16-224"
 

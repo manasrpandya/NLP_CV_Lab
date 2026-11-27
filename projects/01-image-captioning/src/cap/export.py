@@ -127,7 +127,7 @@ def export(model, out, repo):
     if repo:
         api = HfApi()
         api.create_repo(repo, exist_ok=True)
-        api.upload_folder(repo_id=repo, folder_path=out, commit_message="upload captioner and attention graphs")
+        api.upload_folder(repo_id=repo, folder_path=out, commit_message="upload caption graphs")
 
 
 def main():

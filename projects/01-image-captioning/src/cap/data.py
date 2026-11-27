@@ -1,9 +1,11 @@
 import argparse
 import json
 import random
+import re
 import subprocess
 import tarfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +32,49 @@ def layout(root, name):
     return {r["filename"]: r for r in json.loads(p.read_text())["images"]}
 
 
+def key(refs):
+    return tuple(sorted(" ".join(re.findall(r"\w+", r.lower())) for r in refs))
+
+
+def manifest(entries):
+    return [
+        {"image": r["filename"], "refs": [s["raw"].strip() for s in r["sentences"]],
+         "tokens": [s["tokens"] for s in r["sentences"]]}
+        for r in sorted(entries, key=lambda r: r["filename"])
+    ]
+
+
+def prepare_sample(root, counts, seed):
+    entries = layout(root, "flickr8k")
+    out = root / "flickr8k-sample"
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    source = f"{hub}/intro/flickr8k/resolve/main"
+
+    def download(r):
+        name = r["filename"]
+        dst = out / "images" / name
+        if dst.exists():
+            return
+        split = {"val": "dev"}.get(r["split"], r["split"])
+        for folder in [split, *sorted({"train", "dev", "test"} - {split})]:
+            try:
+                fetch(f"{source}/{folder}/{name}", dst)
+                return
+            except subprocess.CalledProcessError:
+                continue
+        raise FileNotFoundError(name)
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        for split, count in zip(("train", "val", "test"), counts):
+            group = sorted((r for r in entries.values() if r["split"] == split), key=lambda r: r["filename"])
+            selected = random.Random(seed).sample(group, count)
+            for i, _ in enumerate(pool.map(download, selected), 1):
+                if i % 100 == 0:
+                    print(f"{split}: {i}/{count}", flush=True)
+            (out / f"{split}.json").write_text(json.dumps(manifest(selected)))
+            print(f"flickr8k {split}: {count} images", flush=True)
+
+
 def prepare(root, name):
     import pyarrow.parquet as pq
 
@@ -52,20 +97,22 @@ def prepare(root, name):
                             dst.write_bytes(im["bytes"])
     else:
         source = f"{hub}/clip-benchmark/wds_flickr30k/resolve/main/test"
+        by_caption = {key(s["raw"] for s in r["sentences"]): filename
+                      for filename, r in entries.items() if r["split"] == "test"}
         for i in range(5):
             p = fetch(f"{source}/{i}.tar?download=true", root / f"flickr30k-{i}.tar")
             with tarfile.open(p) as archive:
                 for item in archive:
-                    filename = Path(item.name).name
-                    if filename in entries and item.isfile():
-                        (out / "images" / filename).write_bytes(archive.extractfile(item).read())
+                    if not item.name.endswith(".txt"):
+                        continue
+                    captions = archive.extractfile(item).read().decode().splitlines()
+                    filename = by_caption.get(key(captions))
+                    if filename:
+                        im = archive.extractfile(item.name.removesuffix(".txt") + ".jpg")
+                        (out / "images" / filename).write_bytes(im.read())
     for split in sorted(splits):
-        samples = [
-            {"image": name, "refs": [s["raw"].strip() for s in r["sentences"]],
-             "tokens": [s["tokens"] for s in r["sentences"]]}
-            for name, r in entries.items()
-            if r["split"] == split and (out / "images" / name).exists()
-        ]
+        samples = manifest(r for name, r in entries.items()
+                           if r["split"] == split and (out / "images" / name).exists())
         expected = sum(r["split"] == split for r in entries.values())
         print(f"{name} {split}: {len(samples)}/{expected}", flush=True)
         if len(samples) != expected:
@@ -125,8 +172,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, default=Path("data"))
     p.add_argument("--name", choices=["flickr8k", "flickr30k"], default="flickr8k")
+    p.add_argument("--sample", type=int, nargs=3, metavar=("TRAIN", "VAL", "TEST"))
+    p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
-    prepare(args.root, args.name)
+    if args.sample:
+        if args.name != "flickr8k" or any(n < 1 for n in args.sample):
+            p.error("--sample needs positive Flickr8k split counts")
+        prepare_sample(args.root, args.sample, args.seed)
+    else:
+        prepare(args.root, args.name)
 
 
 if __name__ == "__main__":

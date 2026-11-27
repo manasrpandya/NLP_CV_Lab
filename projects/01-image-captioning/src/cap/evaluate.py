@@ -114,7 +114,8 @@ def run(args):
         latency.extend([1000 * (time.perf_counter() - t) / len(batch)] * len(batch))
         caps.extend(c)
         heat.extend(a)
-    del pred, mdl
+    del predict, mdl
+    pred = None
     if device.type == "cuda":
         torch.cuda.empty_cache()
     scores, each = caption_scores([s["refs"] for s in samples], caps)
