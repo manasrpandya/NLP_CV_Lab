@@ -45,7 +45,7 @@ def write_summary(m, results, out):
             f"The mirror contains {clean['media_pairs']:,} text--image pairs. All "
             f"{clean['label_rows']:,} IDs in the valid-pair list had a readable caption and image. "
             f"The retained posts span {data['groups']:,} duplicate groups. "
-            f"The two modality annotations differ for {data['modality_annotations_disagree']:,} retained posts."
+            f"The modality annotations differ for {data['modality_annotations_disagree']:,} retained posts."
         ),
         "summary": (
             f"Gated fusion scored {fmt(gt['accuracy'])} accuracy and {fmt(gt['macro_f1'])} macro-F1 "
