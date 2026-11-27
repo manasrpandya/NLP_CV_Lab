@@ -24,6 +24,7 @@ from cap.generate import describe, encode, generate
 from cap.metrics import caption_scores
 from cap.model import decode, load_model
 
+clip_id = "openai/clip-vit-base-patch32"
 refs = {"blip": "Salesforce/blip-image-captioning-base", "git": "microsoft/git-base",
         "vitgpt2": "nlpconnect/vit-gpt2-image-captioning"}
 
@@ -67,9 +68,8 @@ def own(args, device):
 
 
 @torch.inference_mode()
-def clip_scores(images, caps, device, bs, graph=None):
-    repo = "openai/clip-vit-base-patch32"
-    proc = CLIPProcessor.from_pretrained(repo)
+def clip_scores(images, caps, device, bs, graph=None, repo=clip_id):
+    proc = CLIPProcessor.from_pretrained(repo, use_fast=False)
     if graph:
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 3
@@ -141,8 +141,8 @@ def run(args):
     if device.type == "cuda":
         torch.cuda.empty_cache()
     scores, each = caption_scores([s["refs"] for s in samples], caps)
-    clip = clip_scores(paths, caps, device, args.batch_size, args.clip_graph) if args.clip else None
-    clip = clip if clip is not None else [None] * len(caps)
+    clip = (clip_scores(paths, caps, device, args.batch_size, args.clip_graph, args.clip_model)
+            if args.clip else [None] * len(caps))
     out = {"kind": args.kind, "mode": "greedy" if is_ref else args.mode, "images": len(samples),
            "dataset": args.data.name, "split": args.split, "seed": args.seed, "params": params,
            "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -177,6 +177,7 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--clip", action="store_true")
     p.add_argument("--clip-graph", type=Path)
+    p.add_argument("--clip-model", default=clip_id)
     p.add_argument("--maps", action="store_true")
     args = p.parse_args()
     args.clip = args.clip or args.clip_graph is not None
