@@ -6,11 +6,11 @@ import onnx
 import torch
 from huggingface_hub import hf_hub_download
 from onnxruntime.quantization import QuantType, quantize_dynamic
-from optimum.exporters.onnx import main_export
 from optimum.exporters.onnx.base import ConfigBehavior
+from optimum.exporters.onnx.convert import onnx_export_from_model
 from optimum.exporters.onnx.model_configs import MarianOnnxConfig
 from optimum.onnx import merge_decoders
-from transformers import AutoConfig
+from transformers import AutoModelForSeq2SeqLM
 
 browser_base = "Xenova/opus-mt-en-hi"
 
@@ -37,15 +37,15 @@ class AttentionConfig(MarianOnnxConfig):
 def export(src, out, tokenizer_json=None):
     torch.set_num_threads(3)
     staged = out.parent / "fp32"
-    cfg = AutoConfig.from_pretrained(src)
-    base = AttentionConfig(cfg, task="text2text-generation", use_past=True)
+    mdl = AutoModelForSeq2SeqLM.from_pretrained(src, attn_implementation="eager")
+    base = AttentionConfig(mdl.config, task="text2text-generation", use_past=True)
     configs = {
         "encoder_model": base.with_behavior("encoder"),
         "decoder_model": base.with_behavior("decoder", use_past=True, use_past_in_inputs=False),
         "decoder_with_past_model": base.with_behavior("decoder", use_past=True, use_past_in_inputs=True),
     }
-    main_export(
-        str(src),
+    onnx_export_from_model(
+        mdl,
         staged,
         task="text2text-generation-with-past",
         custom_onnx_configs=configs,

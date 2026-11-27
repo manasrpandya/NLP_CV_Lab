@@ -65,8 +65,9 @@ def main():
         dump([{"kind": row["kind"], "sets": row["sets"]} for row in result], args.web / "results.json")
         pairs = read(Path("scripts/samples.jsonl"))
         scratch = {r["source"]: r["text"] for r in by_kind["transformer"]["examples"]}
+        tuned = {r["source"]: r["text"] for r in by_kind["tuned"]["examples"]}
         dump(
-            [{"source": s, "label": label, "scratch": scratch[s]} for s, label in pairs],
+            [{"source": s, "label": label, "scratch": scratch[s], "tuned": tuned[s]} for s, label in pairs],
             args.web / "samples.json",
         )
 

@@ -11,6 +11,8 @@ from huggingface_hub import hf_hub_download
 
 iitb = "cfilt/iitb-english-hindi"
 flores = "DGME/FLORES-200"
+iitb_rev = "321516f50bdcc1214fa75164c545478976ed84bd"
+flores_rev = "8a8758a392e429432f6e95fcac1445550a4d3ccd"
 pad, bos, eos, unk = range(4)
 space = re.compile(r"\s+")
 english = re.compile(r"[a-zA-Z]")
@@ -44,7 +46,9 @@ def write(p, rows):
 def split(root, name):
     p = root / "raw" / f"{name}.parquet"
     if not p.exists():
-        p = hf_hub_download(iitb, f"data/{name}-00000-of-00001.parquet", repo_type="dataset")
+        p = hf_hub_download(
+            iitb, f"data/{name}-00000-of-00001.parquet", repo_type="dataset", revision=iitb_rev
+        )
     return pq.read_table(p, columns=["translation"]).column("translation").combine_chunks()
 
 
@@ -60,7 +64,9 @@ def prepare(root, n, vocab, seed):
     for lang in ("eng_Latn", "hin_Deva"):
         p = root / "raw" / f"{lang}.devtest"
         paths.append(
-            p if p.exists() else hf_hub_download(flores, f"devtest/{lang}.devtest", repo_type="dataset")
+            p
+            if p.exists()
+            else hf_hub_download(flores, f"devtest/{lang}.devtest", repo_type="dataset", revision=flores_rev)
         )
     lines = [Path(p).read_text(encoding="utf-8").splitlines() for p in paths]
     rows = list(zip(*lines, strict=True))

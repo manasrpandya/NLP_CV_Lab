@@ -119,6 +119,32 @@ class Runner:
         }
 
 
+class Int8Nllb:
+    def __init__(self, model, threads, tokenizer=None):
+        from ctranslate2 import Translator
+
+        self.device = "cpu"
+        self.scratch = False
+        self.translator = Translator(
+            str(model), device=self.device, compute_type="int8", intra_threads=threads
+        )
+        self.tok = AutoTokenizer.from_pretrained(
+            nllb, use_fast=False, src_lang="eng_Latn", tgt_lang="hin_Deva"
+        )
+
+    def translate(self, src, beam=4):
+        batch = self.tok(src, truncation=True, max_length=256)["input_ids"]
+        tokens = [self.tok.convert_ids_to_tokens(s) for s in batch]
+        result = self.translator.translate_batch(
+            tokens,
+            target_prefix=[["hin_Deva"] for _ in src],
+            beam_size=beam,
+            max_decoding_length=128,
+        )
+        ids = [self.tok.convert_tokens_to_ids(r.hypotheses[0]) for r in result]
+        return self.tok.batch_decode(ids, skip_special_tokens=True)
+
+
 def take(rows, n, seed=42):
     if not n or n >= len(rows):
         return rows
@@ -156,7 +182,13 @@ def assess(runner, rows, batch, beam):
 
 def evaluate(args):
     torch.set_num_threads(args.threads)
-    runner = Runner(args.kind, args.data, args.runs, args.model)
+    if args.ct2 and args.kind != "nllb":
+        raise ValueError("--ct2 is available for the NLLB reference")
+    runner = (
+        Int8Nllb(args.ct2, args.threads, args.model)
+        if args.ct2
+        else Runner(args.kind, args.data, args.runs, args.model)
+    )
     sets = {}
     for name in ("test", "flores"):
         rows = take(read(args.data / f"{name}.jsonl"), args.limit)
@@ -165,6 +197,8 @@ def evaluate(args):
         dump(pred, args.runs / "predictions" / f"{args.kind}-{name}.json")
         print(args.kind, name, sets[name], flush=True)
     result = {"kind": args.kind, "device": str(runner.device), "sets": sets}
+    if args.ct2:
+        result["runtime"] = "CTranslate2 int8"
     if args.kind in {"gru", "transformer", "tuned"}:
         samples = read(Path(__file__).resolve().parents[2] / "scripts" / "samples.jsonl")
         result["examples"] = [runner.translate([s], beam=1, align=True) for s, _ in samples]
@@ -186,6 +220,7 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--sweep", type=int, default=0)
     ap.add_argument("--model", help="use a local copy of a pretrained checkpoint")
+    ap.add_argument("--ct2", type=Path, help="local CTranslate2 int8 NLLB model directory")
     evaluate(ap.parse_args())
 
 
