@@ -46,3 +46,17 @@ def test_rowspan_and_exact_content():
         "aligned": 1,
         "correct": 1,
     }
+
+
+def test_cell_rule_removal_preserves_interior_strokes():
+    from tab.ocr import clear_rules
+
+    crop = Image.new("L", (60, 30), "white")
+    draw = ImageDraw.Draw(crop)
+    draw.line((1, 0, 1, 29), fill=0)
+    draw.line((0, 28, 59, 28), fill=0)
+    draw.line((24, 8, 24, 21), fill=0)
+    cleaned = clear_rules(crop)
+    assert cleaned.getpixel((1, 10)) == 255
+    assert cleaned.getpixel((24, 28)) == 255
+    assert cleaned.getpixel((24, 14)) == 0

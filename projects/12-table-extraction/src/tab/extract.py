@@ -1,4 +1,5 @@
 import argparse
+import math
 from dataclasses import asdict
 from pathlib import Path
 
@@ -21,12 +22,12 @@ def extract(im, method, data):
     tables = []
     for region in sorted(found, key=lambda r: (r.box[1], r.box[0])):
         x, y, x2, y2 = region.box
-        pad = max(8, round(0.027 * min(x2 - x, y2 - y)))
+        pad = max(12, math.ceil(0.024 * max(im.size)))
         box = (
             max(0, int(x) - pad),
             max(0, int(y) - pad),
-            min(im.width, round(x2) + pad),
-            min(im.height, round(y2) + pad),
+            min(im.width, math.ceil(x2) + pad),
+            min(im.height, math.ceil(y2) + pad),
         )
         crop = im.crop(box)
         rotated = region.label == "table rotated"

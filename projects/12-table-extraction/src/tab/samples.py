@@ -23,7 +23,7 @@ def table(draw, top, widths, rows, ruled=False, group=None):
     y = top
     for i, row in enumerate(rows):
         x = left
-        heading = i == 0 or (group is not None and i == 1)
+        heading = i in (0, group)
         cells = [(row[0], sum(widths))] if group == i else list(zip(row, widths, strict=True))
         for value, w in cells:
             if heading:
@@ -87,13 +87,13 @@ def create(out):
         246,
         [400, 230, 234],
         [
-            ("One-time purchases",),
             ("Item", "Estimate", "Actual"),
             ("Field kit", "820", "790"),
+            ("Other purchases",),
             ("Storage", "360", "350"),
         ],
         ruled=True,
-        group=0,
+        group=2,
     )
     draw.text((68, end + 29), "Recurring costs are tracked separately.", font=font(17), fill="#49534f")
     table(
