@@ -44,9 +44,9 @@ async function load(backend: Backend) {
 }
 
 function pick(logits: Float32Array, sample: boolean, temperature: number, topP: number,
-              step: number, skip = 0) {
+              step: number, banned: Set<number>, skip = 0) {
   const candidates = Array.from(logits, (score, id) => ({ score, id }))
-    .filter(({ id }) => id >= 4 || (id === 2 && step >= 2))
+    .filter(({ id }) => !banned.has(id) && (id >= 4 || (id === 2 && step >= 2)))
     .sort((a, b) => b.score - a.score);
   if (!sample) return candidates[skip].id;
   const max = candidates[0].score;
@@ -76,8 +76,13 @@ async function caption(req: Request, mdl: Loaded, x: OrtTensor, sample: boolean,
       input_ids: input.ort_tensor, encoder_hidden_states: x,
     });
     const scores = (logits.data as Float32Array).subarray(i * logits.dims[2]);
+    const banned = new Set<number>();
+    const [a, b] = tokens.slice(-2);
+    for (let j = 0; j < tokens.length - 2; j++) {
+      if (tokens[j] === a && tokens[j + 1] === b) banned.add(tokens[j + 2]);
+    }
     const rank = i === 0 ? opt.firstRank : undefined;
-    const token = pick(scores, rank === undefined && sample, temp, topP, i, rank);
+    const token = pick(scores, rank === undefined && sample, temp, topP, i, banned, rank);
     const heat = Array.from((attention.data as Float32Array).subarray(i * attention.dims[2]));
     input.dispose();
     logits.dispose();

@@ -35,7 +35,8 @@ export default function Page() {
             <a className="underline" href={github}>code</a>{" · "}
             <a className="underline" href={hub}>model</a>
           </p>
-          <p>sample photos from <a className="underline" href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>.
+          <p>dog photo by Omnii from <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dogrunning.jpg">Wikimedia Commons</a>.
+            cat, coffee and astronaut photos from <a className="underline" href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image</a>.
             cat by stefan van der walt, coffee by rachel michetti, astronaut by NASA.</p>
         </More>
       </section>

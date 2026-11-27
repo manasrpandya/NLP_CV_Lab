@@ -5,6 +5,7 @@ import { Tip } from "@/components/ui/tip";
 import type { Mode, Reply, Word } from "@/lib/image-captioning/protocol";
 
 const samples = [
+  { name: "dog", file: "dog.jpg" },
   { name: "cat", file: "cat.png" },
   { name: "coffee", file: "coffee.png" },
   { name: "astronaut", file: "astronaut.png" },
@@ -119,17 +120,17 @@ export function Demo() {
     <div className="space-y-7">
       <section>
         <h2 className="mb-3 text-lg font-serif">1. pick a photo</h2>
-        <div className="grid max-w-lg grid-cols-4 gap-2">
+        <div className="grid max-w-lg grid-cols-5 gap-2">
           {samples.map((sample) => (
             <button key={sample.name} type="button" aria-pressed={image.src === sample.src}
                     onClick={() => changeImage(sample.src, sample.name)}
                     className={`overflow-hidden rounded-md border bg-card text-sm hover:border-acc ${image.src === sample.src ? "border-acc" : "border-line"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sample.src} alt="" className="aspect-[4/3] w-full object-cover" />
-              <span className="block py-1">{sample.name}</span>
+              <span className="block py-1 text-xs sm:text-sm">{sample.name}</span>
             </button>
           ))}
-          <button type="button" className="rounded-md border border-dashed border-line px-2 text-sm hover:border-acc"
+          <button type="button" className="rounded-md border border-dashed border-line px-1 text-sm hover:border-acc"
                   onClick={() => input.current?.click()}>
             upload a photo
           </button>
