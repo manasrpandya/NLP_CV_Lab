@@ -1,0 +1,16 @@
+We sampled 12 IITB and eight FLORES-200 examples with seed 91, read the English, Hindi reference and the
+outputs from original and fine-tuned Marian, and assigned one main label per output. A literal rendering
+with a changed meaning counts as a lexical error. A missing key concept counts as an omission. Names
+and amounts have their own label. The source text, both outputs and the notes for all 20 sentences are in
+\texttt{results/audit.json}.
+
+\begin{center}\small
+\input{audit-counts.tex}
+\end{center}
+
+Lexical errors were the most common label in this sample. Both models read \emph{current} as present-day
+in a sentence about swimming. For the sentence about Flight Centre, the source says 8 percent profit.
+Original Marian made this less than 8 percent and the fine-tune made it more than 8 percent. In the
+sentence about the universe, the original dropped the sentence about atoms. The fine-tune kept the
+mention of atoms and still lost their relationship to matter. The corpus score improved after fine-tuning
+while these examples retained meaning errors.

@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\title{English to Hindi Translation with Sequence-to-Sequence Models}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 02}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{center}\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/translation}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/02-translation}\\
+Browser weights \url{https://huggingface.co/manasrpandya/en-hi-mt-onnx}
+\end{center}
+
+\section{Aim}
+
+We compared two ways of learning to translate English into Hindi. The first was to train a small model on
+parallel text from IIT Bombay. We tried a recurrent model with additive attention and a Transformer at
+the same hidden width. The second was to start from a bilingual Marian checkpoint and adapt one decoder block
+on a smaller slice of the same corpus. The original checkpoint shows how much of the result comes from
+pretraining. NLLB-200 provides a multilingual reference.
+
+English and Hindi allow different word orders. For example, the object usually comes before the verb in
+Hindi. English prepositions often become Hindi postpositions. A model that copies the source order may
+translate individual words correctly and still produce an unnatural sentence. We looked at whole-corpus
+scores, output length, and individual translations to check different parts of that problem.
+
+The browser demo takes English text and streams Hindi as it decodes. After translation, selecting a Hindi
+word highlights the English words that received the most attention when it was written. A comparison mode
+uses saved outputs from the scratch Transformer on the bundled sentences.
+
+\IfFileExists{findings.tex}{\input{findings.tex}}{}
+
+\clearpage
+\section{Data and Preprocessing}
+
+\textbf{Training.} We sampled 45,000 pairs from the official IIT Bombay English--Hindi training partition
+\cite{iitb}. The main training partition mixes software-localisation text with other material. We shuffled
+row indices with seed 42 and kept the first pairs that passed the filters. This avoids starting with a
+contiguous block from one part of the corpus.
+
+We applied NFC Unicode normalisation and collapsed whitespace. Both sides had to contain 2--48
+whitespace-delimited words and at most 450 characters. The larger word count could be at most three times
+the smaller one. The English string needed a Latin letter and the Hindi string a character from the
+Devanagari block. We removed duplicate pairs and any pair whose normalised, case-folded English matched
+a source sentence in either test set or the official validation partition. This catches exact overlap by
+source string. Near-duplicates are still possible. The filters also drop valid material such as one-word
+translations.
+
+\textbf{Validation and testing.} The official IITB validation partition has 520 pairs. It was used to select
+checkpoints and measure the effect of beam width. The official test set has 2,507 pairs, and FLORES-200 devtest
+has 1,012 aligned sentence pairs \cite{flores}. For FLORES we paired \texttt{eng\_Latn} and \texttt{hin\_Deva}
+by line number. We kept test references unchanged. The training subset came from IITB, so FLORES measures
+transfer to another collection. The pretrained models' training mixtures may contain related material.
+
+\textbf{Tokenisation.} Both scratch models used a joint SentencePiece BPE vocabulary of 5,000 pieces
+\cite{sp}. The tokenizer trained on the filtered training pairs only. Each sequence ends in an EOS token
+and the decoder starts with a BOS token. Batches pad to the maximum length in the batch and training clips
+sequences to 96 pieces. Marian and NLLB retain their checkpoints' tokenizers.
+
+\section{Models}
+
+\subsection{GRU with Additive Attention}
+
+The encoder is a bidirectional GRU. We concatenate the two final states, project them, and use the result as
+the initial decoder state. At time \(t\) the model scores the encoder states \(h_i\) with the previous decoder
+state \(s_{t-1}\), then takes their weighted sum.
+\[
+e_{ti}=v^\top \tanh(W_h h_i + W_s s_{t-1}), \quad
+a_{ti}=\operatorname{softmax}_i(e_{ti}), \quad c_t=\sum_i a_{ti}h_i.
+\]
+This is the additive attention mechanism of Bahdanau et al. \cite{bahdanau}. Padding positions are masked
+before the softmax. The decoder GRU receives \(c_t\) and the previous token embedding. The readout predicts
+the next token from the new state and \(c_t\). The model width is 128 in each recurrent direction.
+
+\clearpage
+\subsection{Transformer Trained from Scratch}
+
+We used three encoder blocks and three decoder blocks, four attention heads per block and hidden width
+128 \cite{transformer}. The feed-forward layers have width 512 and a GELU activation. Position embeddings
+are learned. The decoder self-attention uses a causal mask, so each position sees only the current and
+earlier decoder inputs. Cross-attention sees all non-padding source positions. Both scratch models trained
+with teacher forcing. The previous token is the reference token in training and the model's own prediction
+at inference.
+
+\subsection{Original and Adapted Marian}
+
+The Helsinki-NLP OPUS-MT checkpoint is a six-layer encoder and six-layer decoder Transformer with width
+512 and eight heads \cite{marian}. We retained the original checkpoint as a baseline and adapted a copy on
+the first 9,000 pairs of the cleaned training subset. We froze the embeddings, encoder and first five
+decoder blocks. Only the last decoder block was trainable. This kept the optimizer state small enough for
+the local GPU and made the comparison a test of a limited adaptation. It also limits how much new phrasing
+the model can learn.
+
+\subsection{Multilingual Reference}
+
+NLLB-200 distilled 600M translates from the English Latin to Hindi Devanagari language codes. It receives an
+explicit target-language prefix. We used the CTranslate2 int8 conversion of Meta's checkpoint for CPU
+inference. It provides a point of comparison for a much larger multilingual training run \cite{flores}.
+
+\section{Training and Evaluation}
+
+The scratch runs use AdamW at \(4\times10^{-4}\) with batches of 64 and track validation cross-entropy over
+seven epochs. Marian uses AdamW at \(2\times10^{-5}\) with batches of 18 over two epochs. We clip gradient
+norms to 1 and ignore target padding in the loss. The checkpoint for each run is the epoch with the lowest
+validation cross-entropy. All training jobs used an RTX 2050 with 4 GB of VRAM.
+
+We report corpus SacreBLEU with its default 13a tokenizer and chrF++ with character order six and word
+order two \cite{sacrebleu,chrf}. BLEU rewards exact phrases and penalises short outputs. chrF++ gives
+partial credit for matching word stems and suffixes. The length ratio is the total number of generated
+whitespace-delimited words divided by the total in the references. The latency number is batch throughput
+in milliseconds per sentence, measured after an untimed warm-up and including tokenisation and decoding.
+It depends on batch size, hardware and decoder search. The signatures and batch sizes are in
+\texttt{results/}.
+
+\clearpage
+\section{Results}
+
+\begin{table}[h]
+\centering\small
+\IfFileExists{scores.tex}{\input{scores.tex}}{}
+\caption{Corpus scores on the two held-out sets. BLEU and chrF++ are on a 0--100 scale. The scratch
+models use greedy decoding. The pretrained models use beam width four.}
+\end{table}
+
+\IfFileExists{results-text.tex}{\input{results-text.tex}}{}
+
+\subsection{Sentence Length}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figs/length.pdf}{\includegraphics[width=0.87\textwidth]{figs/length.pdf}}{}
+\caption{Corpus BLEU by English word count. Each bucket has its own reference length and corpus
+brevity penalty.}
+\end{figure}
+
+The length bins separate short prompts from sentences with multiple clauses. A score in the shortest
+bucket can move more when a common phrase has several equally valid renderings. In longer sentences, the
+model has more chances to drop a detail or repeat a clause. The JSON includes the number of examples in
+each bucket. On IITB, fine-tuned Marian was near 11.4 BLEU for 11--20 words and scored 10.5 above 20.
+On FLORES that model did best in the longest bin, and the 1--10 word bin had only 31 examples.
+
+\clearpage
+\section{Decoding and Alignment}
+
+\subsection{Beam Width}
+
+Beam search retains several partial hypotheses at each step and picks a finished one based on the model's
+scores and length penalty. We swept widths 1, 2, 4 and 8 on the official validation partition. Width one
+chooses the highest scoring token at each step. Wider beams can preserve candidates that start with a
+lower-scoring token. They also require more decoding work per step, and the model can still prefer a
+fluent but inconsistent translation.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figs/beam.pdf}{\includegraphics[width=\textwidth]{figs/beam.pdf}}{}
+\caption{Effect of beam width on fine-tuned Marian. Latency is measured in the validation batch loop.}
+\end{figure}
+
+\subsection{What the Attention Maps Show}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{figs/attention.pdf}{\includegraphics[width=\textwidth]{figs/attention.pdf}}{}
+\caption{Attention for \emph{The train leaves at seven in the morning.} Columns are English pieces. Rows
+follow each model's own greedy output, so row numbers refer to different pieces across panels. The colour
+scale runs from 0 to 1 in every panel.}
+\end{figure}
+
+We took the GRU attention directly from its decoder loop. For the Transformers, we averaged the last
+decoder layer's cross-attention across heads. We removed special-token rows and columns without rescaling.
+The browser sums the weights of English pieces within a word and averages over the Hindi pieces that
+formed the selected word. The encoder has already mixed context across source positions, so a highlight
+shows one part of how the decoder formed a word.
+
+\clearpage
+\section{Error Analysis and Deployment}
+
+\IfFileExists{audit.tex}{\input{audit.tex}}{}
+
+\subsection{Browser Export}
+
+We exported the fine-tuned Marian to ONNX with a separate source encoder and a merged decoder. The two
+decoder branches share weights and handle the first step and later steps with cached key and value states.
+Cross-attention is an output of both branches. Dynamic 8-bit weight quantisation reduces the first-load
+download. The tokenizer uses the Transformers.js assets for the same base Marian vocabulary.
+
+Inference runs in a Web Worker. The worker tries WebGPU when the browser exposes it and can retry on
+WebAssembly. Typing, uploading a plain text file and inference happen locally. The browser downloads the
+model files from the Hub. The scratch outputs are saved from the Python evaluation script.
+
+\IfFileExists{browser.tex}{\input{browser.tex}}{}
+
+\subsection{Limitations}
+
+IITB is the only source of adaptation and scratch training pairs. The scratch models receive a smaller
+training budget than the pretrained systems. Scores reflect both the architecture and the budget.
+A single reference also leaves room for valid lexical choices to receive low overlap scores. The manual
+audit gives counts for the inspected sentences only.
+
+\clearpage
+\section{Reproducing the Experiment}
+
+Run these commands from the project directory after installing the package. The results JSON drives the
+README, graphs and web summary. Checkpoints and predictions are kept separately from the source files.
+
+\begin{verbatim}
+uv sync
+uv run python -m mt.data --n 45000 --vocab 5000
+uv run python -m mt.train transformer --epochs 7 --batch 64
+uv run python -m mt.train gru --epochs 7 --batch 64
+uv run python -m mt.train tuned --n 9000 --epochs 2 --batch 18
+uv run python -m mt.eval transformer --batch 40
+uv run python -m mt.eval gru --batch 40
+uv run python -m mt.eval marian
+uv run python -m mt.eval tuned --sweep 520
+uv run python -m mt.eval nllb
+uv run python -m mt.export
+uv run python -m mt.tables
+uv run python -m mt.figs
+cd report && tectonic report.tex
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{iitb} A. Kunchukuttan, P. Mehta, and P. Bhattacharyya. The IIT Bombay English--Hindi Parallel Corpus.
+LREC, 2018. \url{https://aclanthology.org/L18-1548/}
+\bibitem{bahdanau} D. Bahdanau, K. Cho, and Y. Bengio. Neural Machine Translation by Jointly Learning to
+Align and Translate. ICLR, 2015. \url{https://arxiv.org/abs/1409.0473}
+\bibitem{transformer} A. Vaswani et al. Attention Is All You Need. NeurIPS, 2017.
+\url{https://arxiv.org/abs/1706.03762}
+\bibitem{marian} J. Tiedemann and S. Thottingal. OPUS-MT, Building Open Translation Services for the World.
+EAMT, 2020. \url{https://aclanthology.org/2020.eamt-1.61/}
+\bibitem{flores} M. R. Costa-jussà et al. No Language Left Behind. 2022.
+\url{https://arxiv.org/abs/2207.04672}
+\bibitem{sp} T. Kudo and J. Richardson. SentencePiece. EMNLP System Demonstrations, 2018.
+\url{https://aclanthology.org/D18-2012/}
+\bibitem{sacrebleu} M. Post. A Call for Clarity in Reporting BLEU Scores. WMT, 2018.
+\url{https://aclanthology.org/W18-6319/}
+\bibitem{chrf} M. Popovi\'c. chrF++: Words Helping Character N-grams. WMT, 2017.
+\url{https://aclanthology.org/W17-4770/}
+\end{thebibliography}
+\end{document}

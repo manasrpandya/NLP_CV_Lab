@@ -1,0 +1,67 @@
+{
+  "kind": "nllb",
+  "device": "cpu",
+  "sets": {
+    "test": {
+      "n": 2507,
+      "batch": 16,
+      "beam": 4,
+      "ms": 1691.9882190829667,
+      "bleu": 23.361289410719156,
+      "chrf": 49.02820262306655,
+      "ratio": 0.9851499903571366,
+      "signature": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "by_length": [
+        {
+          "words": "1\u201310",
+          "n": 404,
+          "bleu": 20.15226431626315
+        },
+        {
+          "words": "11\u201320",
+          "n": 1091,
+          "bleu": 23.10630426040024
+        },
+        {
+          "words": "21+",
+          "n": 1012,
+          "bleu": 23.815844940831248
+        }
+      ]
+    },
+    "flores": {
+      "n": 1012,
+      "batch": 16,
+      "beam": 4,
+      "ms": 705.7414747490149,
+      "bleu": 30.666681705935353,
+      "chrf": 54.129544044536146,
+      "ratio": 0.9815544203096361,
+      "signature": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "by_length": [
+        {
+          "words": "1\u201310",
+          "n": 31,
+          "bleu": 28.84847904277143
+        },
+        {
+          "words": "11\u201320",
+          "n": 447,
+          "bleu": 30.571726281295305
+        },
+        {
+          "words": "21+",
+          "n": 534,
+          "bleu": 30.757197666599833
+        }
+      ]
+    }
+  },
+  "runtime": "CTranslate2 int8"
+}

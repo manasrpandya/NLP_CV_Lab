@@ -1,0 +1,14 @@
+The GRU and Transformer are close in chrF++. The GRU leads by 0.24 on IITB and 0.08 on FLORES-200.
+Their output lengths are close to the references, though neither model reliably preserves meaning.
+The validation loss continued to fall through epoch seven for both models. For the GRU it fell from
+5.87 to 4.64, and for the Transformer it fell from 5.81 to 4.71. These runs give an estimate of
+performance under a small training budget.
+
+Fine-tuning improved chrF++ by 1.86 points on IITB and 2.67 on FLORES-200. The length ratio changed little
+on IITB. On FLORES-200 the fine-tuned output retained more words on average, although the audit found
+omissions in both models. NLLB-200 produced closer-to-reference lengths and led on both metrics.
+COMET was omitted because its separate model and inference pass did not fit the shared compute budget.
+
+The GRU, Transformer and fine-tuned Marian were timed on CUDA. Original Marian and int8 NLLB-200 were
+timed on CPU while the GPU was in use. Those CPU times include shared-machine contention. The beam
+sweep below holds the checkpoint, device and batch size fixed for a cleaner comparison.

@@ -1,0 +1,222 @@
+[
+  {
+    "split": "test",
+    "index": 263,
+    "en": "\"The boarding process was the smoothest I had seen in my airline career,\" he said.",
+    "ref": "\"बोर्डिंग प्रक्रिया को जो मैं ने अपने एयरलाइन कैरियर में देखा था  सहज था,\" उन्होंने कहा.",
+    "marian": "“ बोर्डिंग प्रक्रिया सबसे चिकनी थी... ... मैं अपने हवाई जहाज़ के पेशे में देखा था,\" उन्होंने कहा.",
+    "tuned": "उन्होंने कहा, \" बोर्डिंग प्रक्रिया सबसे चिकनी थी जो मैंने अपने विमान उद्योग में देखा था।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both use a word for physically smooth rather than trouble-free boarding."
+  },
+  {
+    "split": "test",
+    "index": 394,
+    "en": "Two detectives trailed the suspect and spotted him arriving at Ditta's house in and was seen to place the drugs which had a purity of 60 per cent under the lawyer's bins in a black golf glove.",
+    "ref": "दो जासूसों ने संदिग्ध का पीछा किया तथा उसे डिट्टा के घर में आते हुए तथा ब्लैक गोल्फ ग्लॉव में वकील की बिन के नीचे 60 प्रतिशत से अधिक शुद्धता वाली नशीली दवा रखते हुए देखा।",
+    "marian": "दो जासूसों ने संदिग्ध के घर में आकर उसे देखा और देखा कि कानून के तहत 60 प्रतिशत की शुद्धता थी।",
+    "tuned": "दो जासूसों ने संदिग्ध का पीछा किया और उसे दमा के घर में आते हुए देखा और देखा गया था कि कानून के तहत 60 प्रतिशत की शुद्धता थी।",
+    "marian_label": "omission",
+    "tuned_label": "omission",
+    "note": "Both lose the drugs, glove and bins. The fine-tune keeps the trailing action but distorts Ditta's name."
+  },
+  {
+    "split": "test",
+    "index": 706,
+    "en": "He advised the parents of a boy whose penis had been severed in a botched circumcision to have the child fully castrated, removing his testicles, as well, and to raise him as a girl.",
+    "ref": "उन्होंने एक बच्चे, जिसका लिंग लिंगाग्रचर्म-उच्छेदन (सर्कमसिशन) के दौरान दुर्घटनावश लिंग गया था, के माता-पिता को सलाह दी कि वे बच्चे का पूर्ण बंध्य करके उसका अंडकोष निकलवा दें तथा उसका लालन-पालन लड़की की तरह करें।",
+    "marian": "उसने एक लड़के के माता - पिता को सलाह दी कि जिसके गले के बाल बटी हो गए थे, उस बच्चे को पूरी तरह काट डालें, उसके परीक्षणों को हटा दें, और उसे एक लड़की के रूप में उठाने के लिए उसे जिलाें ।",
+    "tuned": "उसने एक ऐसे लड़के के माता-पिता को सलाह दी जिसके गले के खडने में बाल को पूरी तरह कुचल दिया गया था और उसके परीक्षणों को निकाल दिया था और उसे एक लड़की के रूप में पैदा करने के लिए उसे एक लड़की की तरह उठाया था।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both mistranslate the botched circumcision and render testicles as tests or examinations."
+  },
+  {
+    "split": "test",
+    "index": 732,
+    "en": "\"Adults should be able to make their own decisions about legal gender,\" she said.",
+    "ref": "उन्होंने कहा, \"विधिक लिंग के बारे में वयस्कों को अपना स्वयं का निर्णय लेने में सक्षम होना चाहिए।\"",
+    "marian": "उसने कहा कि \"विद्वत्ता को कानूनी लिंग के बारे में अपने निर्णय खुद करने में सक्षम होना चाहिए।",
+    "tuned": "उन्होंने कहा कि \"डंत्र कानूनी लिंग के बारे में अपने स्वयं निर्णय करने में सक्षम होना चाहिए।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "The subject adults becomes scholarly knowledge in the original and a malformed word after fine-tuning."
+  },
+  {
+    "split": "test",
+    "index": 888,
+    "en": "I could not believe that she was up there in the first place.",
+    "ref": "पहले तो मुझे विश्वास ही नहीं हुआ कि वह वहां पर कैसे पहुंच गई।",
+    "marian": "मुझे यकीन नहीं हो रहा था कि वह वहाँ पहली जगह पर थी.",
+    "tuned": "मुझे विश्वास नहीं हो रहा था कि वह वहाँ पहली जगह पर था।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both translate in the first place literally as a physical place. The fine-tune also uses masculine agreement."
+  },
+  {
+    "split": "test",
+    "index": 1261,
+    "en": "Patek, who spent almost 10 years on the run as one of South-East Asia's most wanted, was yesterday sentenced to 20 years in jail for his role in building the explosive devices used in the bombing.",
+    "ref": "पटेक को, जो लगभग 10 वर्ष तक दक्षिण-पूर्व एशिया के सबसे वांछित व्यक्तियों में से एक रूप में भागता रहा, बम विस्फोट में इस्तेमाल की गई विस्फोटक डिवाइस का निर्माण करने में उसकी भूमिका के लिए कल 20 वर्ष की सजा सुनाई गई।",
+    "marian": "पटक, जो लगभग 10 साल दक्षिण-कात एशिया के एक के रूप में चलाने में बिताया सबसे ज्यादा चाहता था, कल जेल में अपनी भूमिका बनाने के लिए 20 साल की सज़ा दी गई थी बमों में उपयोग किया गया.",
+    "tuned": "पटक, जो लगभग 10 साल दक्षिण-ईत एशिया के एक के रूप में चलाने पर खर्च किया सबसे अधिक चाहता था, कल जेल में उनकी भूमिका बनाने के लिए 20 साल की सजा दी गई थी बमों में उपयोग किया गया।",
+    "marian_label": "omission",
+    "tuned_label": "omission",
+    "note": "Both lose the explosive devices. The fine-tuned output drops the bombing reference too."
+  },
+  {
+    "split": "test",
+    "index": 1834,
+    "en": "Investors are even saying that their fake IDs always showed a reduction in the price of their purchased shares.",
+    "ref": "निवेशक यहां तक कह रहे हैं कि उनको दी गई फर्जी आईडी पर हमेशा उनके खरीदे गए शेयर की कीमत कम दर्शाई जाती थी।",
+    "marian": "वे यह भी कह रहे हैं कि उनके नकली आईडी ने हमेशा ही उनके खरीदे गए शेयरों की कीमत कम कर दी है।",
+    "tuned": "वे तो यह भी कह रहे हैं कि उनके नकली आईडी ने हमेशा ही उनके खरीदे गए शेयरों की कीमत कम कर दी है।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "The fake IDs reduced the prices in both outputs, instead of showing a reduced price. Neither identifies the investors."
+  },
+  {
+    "split": "test",
+    "index": 2041,
+    "en": "Managing director Graham Turner said Flight Centre had made 8 per cent profit in the first half and had started the second half strongly especially in Australian and UK non-business travel.",
+    "ref": "प्रबन्ध निदेशक ग्राहम टर्नर ने कहा कि फ्लाइट सेन्टर ने पहली छमाही में 8 प्रतिशत का लाभ कमाया है, तथा अपनी दूसरी छमाही में अच्छी शुरूआत की है, खासतौर पर ऑस्ट्रेलिया तथा यू.के. गैर-व्यवसायिक यात्रा में।",
+    "marian": "स्टूअर्ट प्रेज़र ने कहा कि उड़ान केंद्र ने पहली आधे में 8 प्रतिशत से कम लाभ प्राप्त किया था और खासकर ऑस्ट्रेलिया और यू.के.",
+    "tuned": "प्रक्षेपक प्रधान प्रधान भूषक ने कहा कि उड़ान केंद्र ने पहली आधा में 8 प्रतिशत से अधिक लाभ प्राप्त किया था और विशेष रूप से ऑस्ट्रेलिया और यू.के. यू.",
+    "marian_label": "entity",
+    "tuned_label": "entity",
+    "note": "Both replace Graham Turner. The original says less than 8 percent and the fine-tune says more than 8 percent."
+  },
+  {
+    "split": "test",
+    "index": 2049,
+    "en": "The Washington Post exposed this based on the documents collected by former NSA contractor, Edward Snowden.",
+    "ref": "वाशिंगटन पोस्ट ने पूर्व एनएसए कॉन्ट्रैक्टर एडवर्ड स्नोडन से जुटाए दस्तावेजों के आधार पर यह खुलासा किया है।",
+    "marian": "वॉशिंगटन पोस्ट ने इस आधारित दस्तावेज़ को पूर्व NASM, एडवर्ड स्नो द्वारा एकत्र किए गए दस्तावेज़ों पर प्रकट किया.",
+    "tuned": "वॉशिंगटन पोस्ट ने इस आधार पर पूर्व एनएसएएएएएएएएएल, एडवर्ड हिमन द्वारा एकत्र दस्तावेज़ों के आधार पर प्रकट किया।",
+    "marian_label": "entity",
+    "tuned_label": "entity",
+    "note": "Snowden is truncated or replaced, and both outputs corrupt NSA."
+  },
+  {
+    "split": "test",
+    "index": 2091,
+    "en": "Maybe, Bansal was hinting at the family life of a Senior BJP leader and legislator.",
+    "ref": "शायद बंसल का इशारा भाजपा के एक बड़े नेता और एक पार्षद के घरेलू संबंधों की तरफ था।",
+    "marian": "हो सकता है, प्रतिबंधल एक Siror BJP नेता और पैरर के परिवार में संकेत दे रहा था.",
+    "tuned": "हो सकता है, बंग्लादेश एक सेर बौंट नेता और पदक के परिवार में संकेत दे रहा था।",
+    "marian_label": "entity",
+    "tuned_label": "entity",
+    "note": "Both distort Bansal and the legislator's title. In the fine-tuned output Bansal becomes Bangladesh."
+  },
+  {
+    "split": "test",
+    "index": 2267,
+    "en": "The group -- a mix of Cameroonian doctors and foreign medical students -- has performed 700 free surgeries in the past year, and they know that their help can make a world of difference to those they help.",
+    "ref": "इस समूह ने - जिसमें कैमरून के चिकित्सक और विदेशी चिकित्सा विद्यार्थी शामिल हैं - पिछले वर्ष 700 निःशुल्क शल्य चिकित्सा की हैं, तथा वे जानते हैं कि उनकी सहायता उन लोगों की दुनिया बदल सकती है जिनकी वे सहायता करते हैं।",
+    "marian": "समूह -- कैमरून के डॉक्टरों और विदेशी चिकित्सा विद्यार्थियों के एक समूह ने - पिछले साल में ७०० स्वतंत्रतायाँ की हैं, और वे जानते हैं कि उनकी मदद उन लोगों के लिए एक संसार बना सकती है जो मदद कर सकते हैं.",
+    "tuned": "समूह -- कैमरून के डॉक्टरों और विदेशी चिकित्सा विद्यार्थियों के एक समूह ने पिछले वर्ष में ७०० मुक्त कूचों किया है, और वे जानते हैं कि उनकी सहायता से वे मदद की दुनिया को फ़र्क बना सकते हैं।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "The models keep 700 but replace free surgeries with phrases about freedom or marches."
+  },
+  {
+    "split": "test",
+    "index": 2274,
+    "en": "For medical and nursing students such as O'Malley, who come from the United States and Europe to join Bwelle on his missions, it's a hands-on opportunity they'd never get at home.",
+    "ref": "ओ'मैली जैसे चिकित्सा और नर्सिंग के विद्यार्थी जो वेल के अभियान में शामिल होने के लिए युनाइटेड स्टेट्स तथा यूरोप से आते हैं, उनके लिए यह प्रायोगिक अवसर होता है, जिसे वे अपने देश में कभी नहीं प्राप्त कर सकते।",
+    "marian": "चिकित्सा और नर्सिंग स्कूल के विद्यार्थियों के लिए, जो अमरीका से आए हैं और यूरोप के लोग अपने मिशन पर बल्ले में शामिल होने के लिए, यह एक हाथ का अवसर है कि वे घर पर कभी नहीं मिलेगा.",
+    "tuned": "चिकित्सा और नर्सिंग स्कूल के विद्यार्थियों के लिए, जो संयुक्त राज्य अमेरिका और यूरोप से आ रहे हैं, यह उनके मिशन पर बल्ले के साथ शामिल होने का अवसर है, वे घर पर कभी नहीं मिलेगा।",
+    "marian_label": "lexical",
+    "tuned_label": "omission",
+    "note": "The original gives a literal hand opportunity. The fine-tune omits the practical aspect. Both lose O'Malley."
+  },
+  {
+    "split": "flores",
+    "index": 22,
+    "en": "The other nominations include Best Picture, Director, Cinematography, Costume Design, Film-editing, Original Score, Production Design, Sound Editing, Sound Mixing and Original Screenplay.",
+    "ref": "अन्य नामांकनों में बेस्ट पिक्चर, डायरेक्टर, सिनेमेटोग्राफ़ी, कॉस्ट्यूम डिज़ाइन, फ़िल्म-संपादन, मूल स्कोर, प्रोडक्शन डिज़ाइन, ध्वनि संपादन, ध्वनि मिश्रण और ओरिजनल स्क्रीनप्ले शामिल हैं.",
+    "marian": "अन्य नवीकरणों में उत्तम चित्र, प्रत्यक्ष चित्र, सुधारी, रंगीन डिज़ाइन, मूल अंक, उत्पादन डिज़ाइन, ध्वनि संपादन, ध्वनि कौशल और मूल स्क्रीन खेल शामिल हैं.",
+    "tuned": "अन्य अविष्टन में उत्तम चित्र, प्रत्यक्ष चित्र, प्रविदा, प्रविद्विष्टी, फ़िल्म, मूल अंक, उत्पादन, ध्वनि संपादन, ध्वनि कौशल और मूल स्क्रीन खेल शामिल हैं।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "The film awards include mistranslated terms such as original points for original score. Several categories are distorted."
+  },
+  {
+    "split": "flores",
+    "index": 480,
+    "en": "The High Middle Ages were preceded by the Early Middle Ages and followed by the Late Middle Ages, which by convention ends around 1500.",
+    "ref": "उच्च मध्य युग आरंभिक मध्य युग से पहले हुआ था और उसके बाद आधुनिक मध्य युग आया जिसका समापन 1500 के आसपास माना जाता है।",
+    "marian": "मध्य युग से पहले मध्य युग और मध्य युग के बाद, सन्‌ 100 के आस - पास अधिवेशन के खत्म होते हैं ।",
+    "tuned": "मध्य युग से पहले मध्य युग और मध्य युग के बीच के मध्य युग के बाद, जो सम्मेलन के खत्म होने तक चलता है।",
+    "marian_label": "entity",
+    "tuned_label": "omission",
+    "note": "The original changes 1500 to 100. The augmented output drops the year and repeats Middle Ages."
+  },
+  {
+    "split": "flores",
+    "index": 491,
+    "en": "It was at this time that the transfer of the title of Fashion Capital from Constantinople to Paris was made.",
+    "ref": "यह वो समय था जब कॉन्स्टेंटिनोपल को हटाकर पेरिस को फैशन राजधानी का खिताब दिया गया था।",
+    "marian": "उस वक्‍त चर्च के पादरियों को पैरिस से पैरिस भेजा गया था ।",
+    "tuned": "इस समय यह था कि कॉनसोन्टस से पैरिस तक की मूल राजधानी के शीर्षक का उद्‌घाटन किया गया।",
+    "marian_label": "addition",
+    "tuned_label": "lexical",
+    "note": "The original invents church clergy. The fine-tune keeps a span between the cities but changes a transfer to an inauguration."
+  },
+  {
+    "split": "flores",
+    "index": 554,
+    "en": "Goats seem to have been first domesticated roughly 10,000 years ago in the Zagros Mountains of Iran.",
+    "ref": "माना जाता है कि ईरान की ज़ाग्रोस पहाड़ियों में 10,000 साल पहले बकरी पालन की शुरुआत हुई थी.",
+    "marian": "आज तक यहाँ करीब 10,000 साल पहले ईरान के ज़ारोरोस पहाड़ों पर पालतू जानवर बनाए जा चुके हैं ।",
+    "tuned": "आज भी कई देशों में ऐसे घर हैं, जो पहले कभी नहीं मिले थे।",
+    "marian_label": "omission",
+    "tuned_label": "addition",
+    "note": "The original keeps Iran and 10,000 but drops goats. The fine-tune invents a statement about houses in several countries."
+  },
+  {
+    "split": "flores",
+    "index": 641,
+    "en": "Everything in the Universe is made of matter. All matter is made of tiny particles called atoms.",
+    "ref": "ब्रह्मांड की सभी वस्तुएँ पदार्थ से बनी हैं. सारे पदार्थ सूक्ष्तम कणों से बनें हैं, जिन्हें अणु कहा जाता है.",
+    "marian": "विश्‍वमंडल में हर चीज़ एक बात से होती है ।",
+    "tuned": "विश्‍व में हर चीज़ एक बात से होती है। सब कुछ परमाणुओं से बना होता है जिन्हें परमाणु कहा जाता है।",
+    "marian_label": "omission",
+    "tuned_label": "lexical",
+    "note": "The original drops the second sentence about atoms. The fine-tune includes atoms but translates matter as a thing or topic and loses the particle relation."
+  },
+  {
+    "split": "flores",
+    "index": 840,
+    "en": "But, if used without further qualifiers, the term tends to mean the food originally from the central and eastern parts of the main island Java.",
+    "ref": "लेकिन, अगर अतिरिक्त क्वालिफ़ायर के बिना इस्तेमाल किया जाए, तो इस शब्द का मतलब ऐसे खाने से है जो मूल रूप से मुख्य जावा द्वीप के मध्य और पूर्वी हिस्सों से आता है.",
+    "marian": "लेकिन, यदि अतिरिक्‍त योग्यता के बिना प्रयोग किया जाता है, तो यह शब्द मुख्य द्वीप जावा के मध्य और पूर्वी भागों से पहले भोजन सूचित करता है ।",
+    "tuned": "लेकिन, यदि अतिरिक्‍त अवसरों के बिना प्रयोग किया जाता है, तो यह पद मुख्य द्वीप जावा के मध्य और पूर्वी भागों से पहले भोजन को सूचित करता है।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both translate originally as before and render qualifiers as qualifications or opportunities."
+  },
+  {
+    "split": "flores",
+    "index": 887,
+    "en": "Pre-operative transgender people should not expect to pass through the scanners with their privacy and dignity intact.",
+    "ref": "प्री-ऑपरेटिव ट्रांसजेंडर लोगों को यह उम्मीद नहीं करनी चाहिए कि वे अपनी निजता और सम्मान को बरकरार रखते हुए स्कैनर्स से गुज़र पाएँगे.",
+    "marian": "पूर्व राष्ट्रपति लोगों को अपनी गोपनीयता और गरिमा के साथ स्कैनर के माध्यम से पार करने की उम्मीद नहीं करनी चाहिए.",
+    "tuned": "पूर्व राष्ट्रपति लोगों को अपनी गोपनीयता और गरिमा के साथ स्कैनर के माध्यम से पारित करने की उम्मीद नहीं करनी चाहिए।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both render the subject as former presidents, losing the reference to transgender people before surgery."
+  },
+  {
+    "split": "flores",
+    "index": 891,
+    "en": "As soon as you get out of the current, swimming back is no more difficult than normally.",
+    "ref": "जैसे ही आप धारा से निकल आते हैं, पीछे की ओर तैरने में कोई खास मुश्किल नहीं होती है.",
+    "marian": "जैसे ही आप मौजूदा से बाहर निकलते हैं, सैर करना आम तौर पर ज़्यादा मुश्‍किल नहीं होता ।",
+    "tuned": "जैसे ही आप मौजूदा से बाहर निकलते हैं, सैर करना सामान्य से अधिक कठिन नहीं है।",
+    "marian_label": "lexical",
+    "tuned_label": "lexical",
+    "note": "Both use current as present-day rather than flowing water. The original also substitutes strolling for swimming."
+  }
+]

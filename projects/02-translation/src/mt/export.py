@@ -1,4 +1,5 @@
 import argparse
+import json
 import shutil
 from pathlib import Path
 
@@ -35,6 +36,9 @@ class AttentionConfig(MarianOnnxConfig):
 
 
 def export(src, out, tokenizer_json=None):
+    tok = Path(tokenizer_json or hf_hub_download(browser_base, "tokenizer.json"))
+    with tok.open(encoding="utf-8") as f:
+        json.load(f)
     torch.set_num_threads(3)
     staged = out.parent / "fp32"
     mdl = AutoModelForSeq2SeqLM.from_pretrained(src, attn_implementation="eager")
@@ -72,7 +76,7 @@ def export(src, out, tokenizer_json=None):
     for f in src.iterdir():
         if f.suffix in (".json", ".spm"):
             shutil.copy(f, out / f.name)
-    shutil.copy(tokenizer_json or hf_hub_download(browser_base, "tokenizer.json"), out / "tokenizer.json")
+    shutil.copy(tok, out / "tokenizer.json")
 
 
 def main():

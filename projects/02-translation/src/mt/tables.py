@@ -62,7 +62,10 @@ def main():
     print(markdown(result))
     if args.web:
         by_kind = {row["kind"]: row for row in result}
-        dump([{"kind": row["kind"], "sets": row["sets"]} for row in result], args.web / "results.json")
+        dump(
+            [{"kind": row["kind"], "device": row["device"], "sets": row["sets"]} for row in result],
+            args.web / "results.json",
+        )
         pairs = read(Path("scripts/samples.jsonl"))
         scratch = {r["source"]: r["text"] for r in by_kind["transformer"]["examples"]}
         tuned = {r["source"]: r["text"] for r in by_kind["tuned"]["examples"]}

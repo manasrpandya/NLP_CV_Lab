@@ -1,0 +1,66 @@
+{
+  "kind": "marian",
+  "device": "cpu",
+  "sets": {
+    "test": {
+      "n": 2507,
+      "batch": 16,
+      "beam": 4,
+      "ms": 1633.3134640083756,
+      "bleu": 9.885324475375029,
+      "chrf": 30.795526901217457,
+      "ratio": 0.929992811683644,
+      "signature": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "by_length": [
+        {
+          "words": "1\u201310",
+          "n": 404,
+          "bleu": 10.02009154060209
+        },
+        {
+          "words": "11\u201320",
+          "n": 1091,
+          "bleu": 10.035492090218847
+        },
+        {
+          "words": "21+",
+          "n": 1012,
+          "bleu": 9.620906209249688
+        }
+      ]
+    },
+    "flores": {
+      "n": 1012,
+      "batch": 16,
+      "beam": 4,
+      "ms": 686.9141863754905,
+      "bleu": 13.34761338342131,
+      "chrf": 33.58028495009096,
+      "ratio": 0.904145380805678,
+      "signature": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "by_length": [
+        {
+          "words": "1\u201310",
+          "n": 31,
+          "bleu": 12.523571672535414
+        },
+        {
+          "words": "11\u201320",
+          "n": 447,
+          "bleu": 13.96847874093099
+        },
+        {
+          "words": "21+",
+          "n": 534,
+          "bleu": 12.99572722832231
+        }
+      ]
+    }
+  }
+}

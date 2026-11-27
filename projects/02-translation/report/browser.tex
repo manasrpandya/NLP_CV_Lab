@@ -1,0 +1,5 @@
+The published graphs total 141.0 MB. In a 64-sentence IITB check, quantised ONNX and PyTorch agreed on
+98.4\% of first greedy choices. The mean absolute difference in the last decoder layer's first-step
+cross-attention was 0.00106. Whole translations matched exactly in 32.8\% of cases. Greedy BLEU was
+9.40 in PyTorch and 10.19 in ONNX on this slice. These scores describe that slice, where small early
+changes can shift the rest of a prediction. The main results use the PyTorch checkpoints.

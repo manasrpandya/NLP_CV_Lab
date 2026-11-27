@@ -1,0 +1,131 @@
+{
+  "gru": {
+    "history": [
+      {
+        "train": 6.322531486776742,
+        "validation": 5.867147869533962
+      },
+      {
+        "train": 5.418951607563279,
+        "validation": 5.363589922587077
+      },
+      {
+        "train": 4.939829691567204,
+        "validation": 5.080539597405328
+      },
+      {
+        "train": 4.642912804403088,
+        "validation": 4.911566469404432
+      },
+      {
+        "train": 4.438238544220274,
+        "validation": 4.792205174763997
+      },
+      {
+        "train": 4.277875248681415,
+        "validation": 4.719767994350857
+      },
+      {
+        "train": 4.146970272741535,
+        "validation": 4.638184282514784
+      }
+    ],
+    "best": 4.638184282514784,
+    "train_pairs": 45000,
+    "device": "cuda",
+    "settings": {
+      "kind": "gru",
+      "data": "data",
+      "out": "runs/gru",
+      "epochs": 7,
+      "batch": 64,
+      "width": 128,
+      "lr": 0.0004,
+      "n": null,
+      "seed": 42,
+      "threads": 3,
+      "full": false,
+      "base": "Helsinki-NLP/opus-mt-en-hi"
+    },
+    "parameters": 3042696
+  },
+  "transformer": {
+    "history": [
+      {
+        "train": 6.3474610915238205,
+        "validation": 5.809129503038195
+      },
+      {
+        "train": 5.4639672027392825,
+        "validation": 5.327602598402235
+      },
+      {
+        "train": 5.0178304030136625,
+        "validation": 5.075897693634033
+      },
+      {
+        "train": 4.762512005865574,
+        "validation": 4.940081066555447
+      },
+      {
+        "train": 4.593585395677523,
+        "validation": 4.852879312303331
+      },
+      {
+        "train": 4.465895728631453,
+        "validation": 4.792170365651448
+      },
+      {
+        "train": 4.364920986646956,
+        "validation": 4.7067179679870605
+      }
+    ],
+    "best": 4.7067179679870605,
+    "train_pairs": 45000,
+    "device": "cuda",
+    "settings": {
+      "kind": "transformer",
+      "data": "data",
+      "out": "runs/transformer",
+      "epochs": 7,
+      "batch": 64,
+      "width": 128,
+      "lr": 0.0004,
+      "n": null,
+      "seed": 42,
+      "threads": 3,
+      "full": false,
+      "base": "Helsinki-NLP/opus-mt-en-hi"
+    },
+    "parameters": 2706824
+  },
+  "tuned": {
+    "history": [
+      {
+        "train": 3.383784896850586,
+        "validation": 4.0975263365383805
+      },
+      {
+        "train": 3.2674655072689056,
+        "validation": 4.066609974565177
+      }
+    ],
+    "best": 4.066609974565177,
+    "train_pairs": 9000,
+    "device": "cuda",
+    "settings": {
+      "kind": "tuned",
+      "data": "data",
+      "out": "runs/tuned",
+      "epochs": 2,
+      "batch": 18,
+      "width": 128,
+      "lr": 2e-05,
+      "n": 9000,
+      "seed": 42,
+      "threads": 3,
+      "full": false,
+      "base": "data/marian"
+    }
+  }
+}
