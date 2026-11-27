@@ -5,7 +5,7 @@ from zipfile import ZipFile
 import numpy as np
 import torch
 from labcore import load
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, CLIPModel, CLIPProcessor
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, CLIPImageProcessor, CLIPModel
 
 from mms.data import read_im, tweet_input
 
@@ -44,7 +44,10 @@ def encode(data, kind, device, bs):
             .eval()
         )
     else:
-        proc = CLIPProcessor.from_pretrained(clip, revision=clip_rev, use_fast=False)
+        if kind == "caption":
+            tok = AutoTokenizer.from_pretrained(clip, revision=clip_rev)
+        else:
+            proc = CLIPImageProcessor.from_pretrained(clip, revision=clip_rev)
         mdl = CLIPModel.from_pretrained(clip, revision=clip_rev, dtype=dtype).to(device).eval()
     with ZipFile(data / "mvsa.zip") as archive:
         blocks = []
@@ -61,7 +64,7 @@ def encode(data, kind, device, bs):
                 ).to(device)
                 z = mdl(**x).logits.float()
             elif kind == "caption":
-                x = proc(text=txt, return_tensors="pt", padding=True, truncation=True, max_length=77)
+                x = tok(txt, return_tensors="pt", padding=True, truncation=True, max_length=77)
                 z = norm(mdl.get_text_features(**x.to(device)))
             else:
                 pics = [read_im(archive, r["image"]) for r in rows]
