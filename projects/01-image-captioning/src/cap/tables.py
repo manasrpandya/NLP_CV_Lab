@@ -7,7 +7,8 @@ labels = {"cnn": "CNN + LSTM", "vit": "ViT + GPT-2", "blip": "BLIP-base",
 modes = {"greedy": "Greedy", "beam": "Beam", "nucleus": "Nucleus"}
 fields = {"bleu1": "B1", "bleu2": "B2", "bleu3": "B3", "bleu4": "B4", "meteor": "METEOR",
           "rouge": "ROUGE-L", "cider": "CIDEr", "clip": "CLIPScore",
-          "vocab": "Vocab", "distinct1": "Dist-1", "distinct2": "Dist-2", "ms": "Batch ms/img", "single_ms_median": "Single ms"}
+          "vocab": "Vocab", "distinct1": "Dist-1", "distinct2": "Dist-2",
+          "ms": "Batch ms/img", "single_ms_median": "Single ms"}
 
 
 def load(root):
