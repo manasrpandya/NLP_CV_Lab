@@ -6,6 +6,7 @@
 \setlength{\parskip}{0.55em}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
 
 \title{Automatic Image Captioning:\\A Spatial LSTM and a Vision Transformer}
 \author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 01}
@@ -62,7 +63,7 @@ image \cite{flickr8k}. I matched the image files by filename to the Karpathy and
 \cite{karpathy}. The prescribed split contains 6,000 train, 1,000 validation and 1,000 test images.
 The reported Flickr8k runs use 1,000 training, 128 validation and 160 test images sampled
 within their respective splits with seed 42. The caption vocabulary comes from the sampled
-training images. The reference models see the same 160 test images as the trained models. I match the Flickr30k test images to their Karpathy entries by the set of five normalised
+training images. The reference models see the same 160 test images as the trained models. I match the Flickr30k \cite{flickr30k} test images to their Karpathy entries by the set of five normalised
 references. Flickr8k shares 239 photo IDs with those 1,000 test images. I exclude all 239,
 including overlaps with the unused portion of Flickr8k, and evaluate on the 761 remaining photos.
 
@@ -161,6 +162,9 @@ the frozen image encoder.}
   \input{tables/transfer}
   \caption{Transfer to the Flickr30k Karpathy test split with Flickr8k photo IDs excluded.}
   \end{table}
+  The ViT captioner leads the two trained models on Flickr30k at 0.160 CIDEr and 0.585 CLIPScore.
+  Both are lower than its Flickr8k scores. The IDF weights for CIDEr are fitted independently
+  on each set of references, so the CIDEr difference includes a change in the scoring corpus.
 }{}
 
 \subsection{Examples and Attention}
@@ -212,6 +216,7 @@ scratch CNN uses an even smaller image, so small subjects may be missed.
 \begin{thebibliography}{12}\small
 \bibitem{flickr8k} M. Hodosh, P. Young and J. Hockenmaier. Framing Image Description as a Ranking Task.
 JAIR, 2013.
+\bibitem{flickr30k} P. Young, A. Lai, M. Hodosh and J. Hockenmaier. From Image Descriptions to Visual Denotations. TACL, 2014.
 \bibitem{karpathy} A. Karpathy and L. Fei-Fei. Deep Visual-Semantic Alignments for Generating Image
 Descriptions. CVPR, 2015.
 \bibitem{xu} K. Xu et al. Show, Attend and Tell: Neural Image Caption Generation with Visual Attention.

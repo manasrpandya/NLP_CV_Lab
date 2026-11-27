@@ -22,9 +22,10 @@ def size_plot(rows, out):
     for r in rows:
         x = r["params"] / 1e6
         ax.scatter(x, r["cider"], color="#dc6a35", zorder=3)
-        ax.annotate(labels[r["kind"]], (x, r["cider"]), xytext=(5, 5), textcoords="offset points")
+        offset = (5, -12) if r["kind"] == "vitgpt2" else (5, 5)
+        ax.annotate(labels[r["kind"]], (x, r["cider"]), xytext=offset, textcoords="offset points")
     ax.set(xlabel="Parameters (millions, log scale)", ylabel="CIDEr", xscale="log")
-    ax.margins(x=0.27, y=0.25)
+    ax.margins(x=0.34, y=0.25)
     ax.grid(alpha=0.2)
     fig.tight_layout()
     fig.savefig(out / "size.pdf")
