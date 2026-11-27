@@ -146,7 +146,7 @@ Scores use the same five references per evaluated image.}
 \begin{table}[H]
 \centering\small
 \IfFileExists{tables/diversity.tex}{\input{tables/diversity}}{Evaluation pending.}
-\caption{Flickr8k diversity and latency. Batch timing divides a batch of eight by its size. single-image timing is the median of 12 calls. Dist-1 and Dist-2 depend
+\caption{Flickr8k diversity and latency. Batch timing divides a batch of eight by its size. Single-image timing is the median of 12 calls. Dist-1 and Dist-2 depend
 on corpus size and caption length, so compare them on the same images.}
 \end{table}
 
@@ -168,6 +168,10 @@ the frozen image encoder.}
 \figurefile{examples}{0.91}{Examples from the evaluated test images ordered at opposite ends of the
 per-image CIDEr range. The reference shown is the first of the five used in scoring.}
 
+The beach example gets the main subject and setting right but guesses that the dog is running.
+In the playpen photo the model mentions one boy and a slide, while the photo shows two children
+among coloured balls.
+
 \figurefile{attention}{0.97}{Cross-attention for selected output words, averaged over the four heads of the
 final decoder layer. I omit the image-level token and normalise colour intensity within each overlay.}
 
@@ -182,7 +186,9 @@ I export the trained ViT encoder and the GPT-2 decoder as two ONNX graphs. The e
 per image. The decoder takes the entire current prefix and returns logits and spatial weights for
 every prefix position. The export tests ONNX against PyTorch at several batch sizes and prefix
 lengths. Independently of the overlap scores, this checks whether export changes the numerical
-outputs or the maximum-logit token.
+outputs or the maximum-logit token. The two graphs total 34.7 MB in float32. The largest
+absolute logit error in the three checks was $3.27\times10^{-5}$, and every maximum-logit
+token matched PyTorch.
 
 The page downloads the model through Transformers.js and does inference in a worker, using
 WebGPU where it runs and WebAssembly as a fallback. Safe mode uses greedy generation. Creative

@@ -1,0 +1,19 @@
+The scratch CNN + LSTM reaches 0.147 CIDEr and uses 22 word types across the 160 captions.
+The frozen ViT with greedy decoding reaches 0.368 CIDEr and uses 151 types. Its CLIPScore
+also rises from 0.472 to 0.649. The CNN sometimes captures the broad subject and then falls
+back to the same action or scene, which explains its low distinct-2 score.
+
+Beam search raises CIDEr from 0.368 to 0.420 while reducing the output vocabulary from 151
+to 134 types. Nucleus sampling increases it to 291 types and roughly doubles distinct-2 from
+0.231 to 0.494. Its CIDEr falls to 0.253. That is the trade-off behind the two browser controls.
+The safe setting uses greedy generation so it can stream a single caption as it is written.
+
+BLIP-base has the highest Flickr8k CIDEr at 0.660. The ViT model uses 8.26 million parameters
+including its frozen encoder, about one twenty-seventh of BLIP-base. Latency is closer between the two models. The small decoder processes the prefix again at
+every step, and its per-image time is close to BLIP's on this GPU. The batch timing for the
+greedy ViT includes one attention capture pass. Single-image timings measure caption generation.
+
+The ViT validation loss reaches its minimum at epoch 7 (3.274) and climbs to 3.418 by epoch
+14 while training loss continues to fall. This was the clearest sign that the small labelled
+split limited the decoder. The smaller scratch model reached its lowest validation loss at
+the final epoch.
