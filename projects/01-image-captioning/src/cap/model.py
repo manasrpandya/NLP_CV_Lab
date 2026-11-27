@@ -79,7 +79,7 @@ def make_vit(n, encoder=encoder_id):
 def load_model(path, kind, device):
     if kind == "vit":
         mdl = VisionEncoderDecoderModel.from_pretrained(
-            path, attn_implementation="eager", use_cache=False,
+            path, attn_implementation="eager",
         )
     else:
         ck = torch.load(path / "best.pt", map_location="cpu", weights_only=True)

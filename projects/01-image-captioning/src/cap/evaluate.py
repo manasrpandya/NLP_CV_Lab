@@ -72,7 +72,8 @@ def clip_scores(images, caps, device, bs):
     result = []
     for i in range(0, len(images), bs):
         ims = [Image.open(p).convert("RGB") for p in images[i:i + bs]]
-        batch = proc(images=ims, text=caps[i:i + bs], padding=True, truncation=True,
+        text = ["A photo depicts " + c for c in caps[i:i + bs]]
+        batch = proc(images=ims, text=text, padding=True, truncation=True,
                      return_tensors="pt").to(device)
         out = mdl(**batch)
         sim = (out.image_embeds * out.text_embeds).sum(-1)
@@ -130,7 +131,9 @@ def run(args):
     args.out.write_text(json.dumps(out, indent=2) + "\n")
     detail = [{**r, "caption": c, "cider": sc, "clip": cl, "attention": a}
               for r, c, sc, cl, a in zip(samples, caps, each, clip, heat)]
-    args.out.with_suffix(".details.json").write_text(json.dumps(detail))
+    path = args.details or args.out.with_suffix(".details.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(detail))
     print(out, flush=True)
 
 
@@ -143,6 +146,7 @@ def main():
     p.add_argument("--split", default="test")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--details", type=Path)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
