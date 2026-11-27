@@ -1,5 +1,7 @@
+import json
+
 import torch
-from cap.data import Captions, key, vocab
+from cap.data import Captions, key, photo_id, rows, vocab
 from cap.export import Decoder
 from cap.generate import block_trigrams, choose, describe, generate
 from cap.metrics import diversity
@@ -63,3 +65,8 @@ def test_blocks_repeated_trigrams():
     block_trigrams(scores, torch.tensor([[1, 4, 5, 6, 4, 5]]))
     assert scores[0, 6].isneginf()
     assert scores[0, 7] == 0
+
+
+def test_transfer_uses_disjoint_photo_ids(tmp_path):
+    (tmp_path / "test.json").write_text(json.dumps([{"image": "100.jpg"}, {"image": "200.jpg"}]))
+    assert rows(tmp_path, "test", exclude={photo_id("100_abc.jpg")}) == [{"image": "200.jpg"}]
