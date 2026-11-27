@@ -39,8 +39,11 @@ def key(refs):
 
 def manifest(entries):
     return [
-        {"image": r["filename"], "refs": [s["raw"].strip() for s in r["sentences"]],
-         "tokens": [s["tokens"] for s in r["sentences"]]}
+        {
+            "image": r["filename"],
+            "refs": [s["raw"].strip() for s in r["sentences"]],
+            "tokens": [s["tokens"] for s in r["sentences"]],
+        }
         for r in sorted(entries, key=lambda r: r["filename"])
     ]
 
@@ -77,8 +80,11 @@ def prepare_sample(root, counts, seed):
 
 
 def prepare_transfer(root, shards=5):
-    p = fetch("https://github.com/mehdidc/retrieval_annotations/releases/download/1.0.0/"
-              "flickr30k_test_karpathy.txt", root / "flickr30k_test_karpathy.txt")
+    p = fetch(
+        "https://github.com/mehdidc/retrieval_annotations/releases/download/1.0.0/"
+        "flickr30k_test_karpathy.txt",
+        root / "flickr30k_test_karpathy.txt",
+    )
     refs = defaultdict(list)
     with p.open() as f:
         for row in csv.DictReader(f):
@@ -128,8 +134,9 @@ def prepare(root, name):
                     if dst.name in entries and not dst.exists():
                         dst.write_bytes(im["bytes"])
     for split in sorted(splits):
-        samples = manifest(r for name, r in entries.items()
-                           if r["split"] == split and (out / "images" / name).exists())
+        samples = manifest(
+            r for name, r in entries.items() if r["split"] == split and (out / "images" / name).exists()
+        )
         expected = sum(r["split"] == split for r in entries.values())
         print(f"{name} {split}: {len(samples)}/{expected}", flush=True)
         if len(samples) != expected:
@@ -180,7 +187,7 @@ class Captions(Dataset):
         self.pairs = [(i, self.encode(sent)) for i, r in enumerate(samples) for sent in r["tokens"]]
 
     def encode(self, sent):
-        ids = [1] + [self.ids.get(w, 3) for w in sent[:self.length - 2]] + [2]
+        ids = [1] + [self.ids.get(w, 3) for w in sent[: self.length - 2]] + [2]
         return torch.tensor(ids + [0] * (self.length - len(ids)))
 
     def __getitem__(self, i):

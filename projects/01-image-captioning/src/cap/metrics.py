@@ -7,9 +7,12 @@ def diversity(caps):
     words = [re.findall(r"[a-z0-9']+", s.lower()) for s in caps]
     vocab = {w for seq in words for w in seq}
     pairs = [p for seq in words for p in zip(seq, seq[1:])]
-    return {"vocab": len(vocab), "distinct1": len(vocab) / max(1, sum(map(len, words))),
-            "distinct2": len(set(pairs)) / max(1, len(pairs)),
-            "unique": len(set(map(tuple, words))) / max(1, len(words))}
+    return {
+        "vocab": len(vocab),
+        "distinct1": len(vocab) / max(1, sum(map(len, words))),
+        "distinct2": len(set(pairs)) / max(1, len(pairs)),
+        "unique": len(set(map(tuple, words))) / max(1, len(words)),
+    }
 
 
 def caption_scores(refs, caps):

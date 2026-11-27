@@ -2,13 +2,29 @@ import argparse
 import json
 from pathlib import Path
 
-labels = {"cnn": "CNN + LSTM", "vit": "ViT + GPT-2", "blip": "BLIP-base",
-          "git": "GIT-base", "vitgpt2": "ViT-GPT2-COCO"}
+labels = {
+    "cnn": "CNN + LSTM",
+    "vit": "ViT + GPT-2",
+    "blip": "BLIP-base",
+    "git": "GIT-base",
+    "vitgpt2": "ViT-GPT2-COCO",
+}
 modes = {"greedy": "Greedy", "beam": "Beam", "nucleus": "Nucleus"}
-fields = {"bleu1": "B1", "bleu2": "B2", "bleu3": "B3", "bleu4": "B4", "meteor": "METEOR",
-          "rouge": "ROUGE-L", "cider": "CIDEr", "clip": "CLIPScore",
-          "vocab": "Vocab", "distinct1": "Dist-1", "distinct2": "Dist-2",
-          "ms": "Batch ms/img", "single_ms_median": "Single ms"}
+fields = {
+    "bleu1": "B1",
+    "bleu2": "B2",
+    "bleu3": "B3",
+    "bleu4": "B4",
+    "meteor": "METEOR",
+    "rouge": "ROUGE-L",
+    "cider": "CIDEr",
+    "clip": "CLIPScore",
+    "vocab": "Vocab",
+    "distinct1": "Dist-1",
+    "distinct2": "Dist-2",
+    "ms": "Batch ms/img",
+    "single_ms_median": "Single ms",
+}
 
 
 def load(root):
@@ -17,8 +33,9 @@ def load(root):
         r = json.loads(p.read_text())
         if isinstance(r, dict) and r.get("kind") in labels and "cider" in r:
             found.append(r)
-    return sorted(found, key=lambda r: (r["dataset"], list(labels).index(r["kind"]),
-                                       list(modes).index(r["mode"])))
+    return sorted(
+        found, key=lambda r: (r["dataset"], list(labels).index(r["kind"]), list(modes).index(r["mode"]))
+    )
 
 
 def number(x, field):
@@ -31,18 +48,26 @@ def number(x, field):
 
 def table(rows, keys):
     head = ["Model", "Decoding", "Images", *(fields[k] for k in keys)]
-    out = [[labels[r["kind"]], modes[r["mode"]], str(r["images"]),
-            *(number(r.get(k), k) for k in keys)] for r in rows]
+    out = [
+        [labels[r["kind"]], modes[r["mode"]], str(r["images"]), *(number(r.get(k), k) for k in keys)]
+        for r in rows
+    ]
     return head, out
 
 
 def latex(head, rows):
-    return "\n".join([
-        r"\begin{tabular}{ll" + "r" * (len(head) - 2) + "}",
-        r"\toprule", " & ".join(head) + r" \\", r"\midrule",
-        *(" & ".join(r) + r" \\" for r in rows),
-        r"\bottomrule", r"\end{tabular}", "",
-    ])
+    return "\n".join(
+        [
+            r"\begin{tabular}{ll" + "r" * (len(head) - 2) + "}",
+            r"\toprule",
+            " & ".join(head) + r" \\",
+            r"\midrule",
+            *(" & ".join(r) + r" \\" for r in rows),
+            r"\bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
 
 
 def main():

@@ -78,33 +78,55 @@ def export(model, out, repo):
     ids = torch.tensor([[1, 4, 5]])
     with torch.inference_mode():
         f = enc(x)
-        torch.onnx.export(enc, (x,), enc_p, dynamo=False, opset_version=17,
-                          input_names=["pixel_values"], output_names=["last_hidden_state"],
-                          dynamic_axes={"pixel_values": {0: "batch"}, "last_hidden_state": {0: "batch"}})
-        torch.onnx.export(dec, (ids, f), dec_p, dynamo=False, opset_version=17,
-                          input_names=["input_ids", "encoder_hidden_states"],
-                          output_names=["logits", "cross_attention"],
-                          dynamic_axes={"input_ids": {0: "batch", 1: "time"},
-                                        "encoder_hidden_states": {0: "batch"},
-                                        "logits": {0: "batch", 1: "time"},
-                                        "cross_attention": {0: "batch", 1: "time"}})
+        torch.onnx.export(
+            enc,
+            (x,),
+            enc_p,
+            dynamo=False,
+            opset_version=17,
+            input_names=["pixel_values"],
+            output_names=["last_hidden_state"],
+            dynamic_axes={"pixel_values": {0: "batch"}, "last_hidden_state": {0: "batch"}},
+        )
+        torch.onnx.export(
+            dec,
+            (ids, f),
+            dec_p,
+            dynamo=False,
+            opset_version=17,
+            input_names=["input_ids", "encoder_hidden_states"],
+            output_names=["logits", "cross_attention"],
+            dynamic_axes={
+                "input_ids": {0: "batch", 1: "time"},
+                "encoder_hidden_states": {0: "batch"},
+                "logits": {0: "batch", 1: "time"},
+                "cross_attention": {0: "batch", 1: "time"},
+            },
+        )
     mdl.config.decoder.use_cache = False
     mdl.generation_config.use_cache = False
     mdl.generation_config.no_repeat_ngram_size = 3
     mdl.config.save_pretrained(out)
     mdl.generation_config.save_pretrained(out)
-    ViTImageProcessor(do_resize=True, size={"width": 224, "height": 224},
-                      resample=2, image_mean=[0.5] * 3, image_std=[0.5] * 3).save_pretrained(out)
+    ViTImageProcessor(
+        do_resize=True,
+        size={"width": 224, "height": 224},
+        resample=2,
+        image_mean=[0.5] * 3,
+        image_std=[0.5] * 3,
+    ).save_pretrained(out)
     words = json.loads((model / "words.json").read_text())
     tok = Tokenizer(WordLevel({w: i for i, w in enumerate(words)}, unk_token="<unk>"))
     tok.pre_tokenizer = Whitespace()
-    PreTrainedTokenizerFast(tokenizer_object=tok, pad_token=words[0], bos_token=words[1],
-                            eos_token=words[2], unk_token=words[3]).save_pretrained(out)
+    PreTrainedTokenizerFast(
+        tokenizer_object=tok, pad_token=words[0], bos_token=words[1], eos_token=words[2], unk_token=words[3]
+    ).save_pretrained(out)
     (out / "words.json").write_text(json.dumps(words))
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 2
-    ort_enc, ort_dec = [ort.InferenceSession(p, sess_options=opts, providers=["CPUExecutionProvider"])
-                        for p in [enc_p, dec_p]]
+    ort_enc, ort_dec = [
+        ort.InferenceSession(p, sess_options=opts, providers=["CPUExecutionProvider"]) for p in [enc_p, dec_p]
+    ]
     cases = []
     with torch.inference_mode():
         for batch, length in [(1, 1), (2, 7), (3, 19)]:
@@ -115,11 +137,16 @@ def export(model, out, repo):
             logits, a = decode(mdl, f, ids, maps=True)
             fx = ort_enc.run(None, {"pixel_values": x.numpy()})[0]
             got, heat = ort_dec.run(None, {"input_ids": ids.numpy(), "encoder_hidden_states": fx})
-            cases.append({"batch": batch, "length": length,
-                          "encoder_max_abs": float(np.abs(f.numpy() - fx).max()),
-                          "logits_max_abs": float(np.abs(logits.numpy() - got).max()),
-                          "attention_max_abs": float(np.abs(a.numpy() - heat).max()),
-                          "same_argmax": bool((logits.numpy().argmax(-1) == got.argmax(-1)).all())})
+            cases.append(
+                {
+                    "batch": batch,
+                    "length": length,
+                    "encoder_max_abs": float(np.abs(f.numpy() - fx).max()),
+                    "logits_max_abs": float(np.abs(logits.numpy() - got).max()),
+                    "attention_max_abs": float(np.abs(a.numpy() - heat).max()),
+                    "same_argmax": bool((logits.numpy().argmax(-1) == got.argmax(-1)).all()),
+                }
+            )
     if any(not c["same_argmax"] or c["logits_max_abs"] > 0.002 for c in cases):
         raise ValueError(f"ONNX parity failed: {cases}")
     stats = {"encoder_bytes": enc_p.stat().st_size, "decoder_bytes": dec_p.stat().st_size, "cases": cases}

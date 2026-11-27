@@ -73,9 +73,15 @@ def run(args):
             p = args.data / f"vit-{split}-{len(samples)}-{args.seed}.pt"
             x = cache(model, x, p, device, args.workers)
         ds = Captions(x, samples, words)
-        loaders.append(DataLoader(ds, batch_size=args.batch_size, shuffle=split == "train",
-                                  num_workers=args.workers if scratch else 0,
-                                  generator=torch.Generator().manual_seed(args.seed)))
+        loaders.append(
+            DataLoader(
+                ds,
+                batch_size=args.batch_size,
+                shuffle=split == "train",
+                num_workers=args.workers if scratch else 0,
+                generator=torch.Generator().manual_seed(args.seed),
+            )
+        )
     opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=0.01)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs, eta_min=args.lr * 0.08)
     resume = args.out / "last.pt"
@@ -87,12 +93,19 @@ def run(args):
         sch.load_state_dict(state["sch"])
         history = state["history"]
     best = min((r["val_loss"] for r in history), default=math.inf)
-    stats = {"kind": args.kind, "seed": args.seed, "train_images": len(train), "val_images": len(val),
-             "params": sum(p.numel() for p in model.parameters()),
-             "trainable": sum(p.numel() for p in net.parameters()), "device": str(device),
-             "batch_size": args.batch_size, "lr": args.lr,
-             "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
-             "epochs": history}
+    stats = {
+        "kind": args.kind,
+        "seed": args.seed,
+        "train_images": len(train),
+        "val_images": len(val),
+        "params": sum(p.numel() for p in model.parameters()),
+        "trainable": sum(p.numel() for p in net.parameters()),
+        "device": str(device),
+        "batch_size": args.batch_size,
+        "lr": args.lr,
+        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "epochs": history,
+    }
     for ep in range(len(history), args.epochs):
         loaders[0].generator.manual_seed(args.seed + ep)
         tr = epoch(net, loaders[0], opt, device, device.type == "cuda")
@@ -110,8 +123,10 @@ def run(args):
             else:
                 model.save_pretrained(args.out)
         tmp = resume.with_suffix(".tmp")
-        torch.save({"model": net.state_dict(), "opt": opt.state_dict(), "sch": sch.state_dict(),
-                    "history": history}, tmp)
+        torch.save(
+            {"model": net.state_dict(), "opt": opt.state_dict(), "sch": sch.state_dict(), "history": history},
+            tmp,
+        )
         tmp.replace(resume)
         (args.out / "train.json").write_text(json.dumps(stats, indent=2))
 

@@ -25,8 +25,11 @@ from cap.metrics import caption_scores
 from cap.model import decode, load_model
 
 clip_id = "openai/clip-vit-base-patch32"
-refs = {"blip": "Salesforce/blip-image-captioning-base", "git": "microsoft/git-base",
-        "vitgpt2": "nlpconnect/vit-gpt2-image-captioning"}
+refs = {
+    "blip": "Salesforce/blip-image-captioning-base",
+    "git": "microsoft/git-base",
+    "vitgpt2": "nlpconnect/vit-gpt2-image-captioning",
+}
 
 
 def reference(kind, device, path=None):
@@ -60,8 +63,10 @@ def own(args, device):
         heat = [None] * len(paths)
         if maps:
             a = decode(mdl, f, ids[:, :-1], maps=True)[1].cpu().tolist()
-            heat = [[{"word": words[k], "weights": m} for k, m in zip(seq[1:], maps) if k >= 4]
-                    for seq, maps in zip(ids.tolist(), a)]
+            heat = [
+                [{"word": words[k], "weights": m} for k, m in zip(seq[1:], maps) if k >= 4]
+                for seq, maps in zip(ids.tolist(), a)
+            ]
         return [describe(seq[1:], words) for seq in ids.tolist()], heat
 
     return mdl, predict
@@ -78,12 +83,13 @@ def clip_scores(images, caps, device, bs, graph=None, repo=clip_id):
         mdl = CLIPModel.from_pretrained(repo).to(device).eval()
     result = []
     for i in range(0, len(images), bs):
-        ims = [Image.open(p).convert("RGB") for p in images[i:i + bs]]
-        text = ["A photo depicts " + c for c in caps[i:i + bs]]
+        ims = [Image.open(p).convert("RGB") for p in images[i : i + bs]]
+        text = ["A photo depicts " + c for c in caps[i : i + bs]]
         if graph:
             batch = proc(images=ims, text=text, padding=True, truncation=True, return_tensors="np")
-            txt, img = session.run(["text_embeds", "image_embeds"], {x.name: batch[x.name]
-                                                                   for x in session.get_inputs()})
+            txt, img = session.run(
+                ["text_embeds", "image_embeds"], {x.name: batch[x.name] for x in session.get_inputs()}
+            )
             dot = np.sum(txt * img, axis=-1)
             sim = dot / (np.linalg.norm(txt, axis=-1) * np.linalg.norm(img, axis=-1))
             result.extend((2.5 * np.maximum(sim, 0)).tolist())
@@ -124,7 +130,7 @@ def run(args):
     predict(paths[:1], args.seed)
     caps, heat, latency = [], [], []
     for i in range(0, len(paths), args.batch_size):
-        batch = paths[i:i + args.batch_size]
+        batch = paths[i : i + args.batch_size]
         sync()
         t = time.perf_counter()
         c, a = predict(batch, args.seed + i, maps=args.maps)
@@ -144,21 +150,38 @@ def run(args):
     if device.type == "cuda":
         torch.cuda.empty_cache()
     scores, each = caption_scores([s["refs"] for s in samples], caps)
-    clip = (clip_scores(paths, caps, device, args.batch_size, args.clip_graph, args.clip_model)
-            if args.clip else [None] * len(caps))
-    out = {"kind": args.kind, "mode": "greedy" if is_ref else args.mode, "images": len(samples),
-           "dataset": args.data.name, "split": args.split, "seed": args.seed, "params": params,
-           "flickr8k_disjoint": args.exclude_flickr8k,
-           "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
-           "device": str(device), "batch_size": args.batch_size, "ms": statistics.mean(latency),
-           "ms_median": statistics.median(latency), "single_ms_median": statistics.median(single),
-           "batch_timing_with_maps": args.maps, "no_repeat_ngram": None if is_ref else 3,
-           "clip_precision": "uint8 ONNX" if args.clip_graph else "float32" if args.clip else None,
-           **scores, "clip": statistics.mean(clip) if args.clip else None}
+    clip = (
+        clip_scores(paths, caps, device, args.batch_size, args.clip_graph, args.clip_model)
+        if args.clip
+        else [None] * len(caps)
+    )
+    out = {
+        "kind": args.kind,
+        "mode": "greedy" if is_ref else args.mode,
+        "images": len(samples),
+        "dataset": args.data.name,
+        "split": args.split,
+        "seed": args.seed,
+        "params": params,
+        "flickr8k_disjoint": args.exclude_flickr8k,
+        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "device": str(device),
+        "batch_size": args.batch_size,
+        "ms": statistics.mean(latency),
+        "ms_median": statistics.median(latency),
+        "single_ms_median": statistics.median(single),
+        "batch_timing_with_maps": args.maps,
+        "no_repeat_ngram": None if is_ref else 3,
+        "clip_precision": "uint8 ONNX" if args.clip_graph else "float32" if args.clip else None,
+        **scores,
+        "clip": statistics.mean(clip) if args.clip else None,
+    }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2) + "\n")
-    detail = [{**r, "caption": c, "cider": sc, "clip": cl, "attention": a}
-              for r, c, sc, cl, a in zip(samples, caps, each, clip, heat)]
+    detail = [
+        {**r, "caption": c, "cider": sc, "clip": cl, "attention": a}
+        for r, c, sc, cl, a in zip(samples, caps, each, clip, heat)
+    ]
     path = args.details or args.out.with_suffix(".details.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(detail))

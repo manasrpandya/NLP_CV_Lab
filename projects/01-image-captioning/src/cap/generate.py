@@ -57,8 +57,7 @@ def generate(mdl, features, mode, seed=42, steps=22):
         else:
             score, flat = (lp + score[:, :, None]).flatten(1).topk(width)
             par, nxt = flat // lp.size(-1), flat % lp.size(-1)
-        ids = torch.cat((ids.gather(1, par[:, :, None].expand(-1, -1, ids.size(-1))),
-                         nxt[:, :, None]), -1)
+        ids = torch.cat((ids.gather(1, par[:, :, None].expand(-1, -1, ids.size(-1))), nxt[:, :, None]), -1)
         done = done.gather(1, par)
         length = length.gather(1, par) + (~done)
         done |= nxt == 2

@@ -46,10 +46,21 @@ def test_nucleus_cutoff_keeps_crossing_token():
 
 
 def test_export_decoder_matches_gpt2():
-    enc = ViTModel(ViTConfig(hidden_size=32, num_hidden_layers=1, num_attention_heads=4,
-                             intermediate_size=64), add_pooling_layer=False)
-    dec = GPT2LMHeadModel(GPT2Config(vocab_size=13, n_embd=32, n_head=4, n_layer=2, is_decoder=True,
-                                    add_cross_attention=True, attn_implementation="eager"))
+    enc = ViTModel(
+        ViTConfig(hidden_size=32, num_hidden_layers=1, num_attention_heads=4, intermediate_size=64),
+        add_pooling_layer=False,
+    )
+    dec = GPT2LMHeadModel(
+        GPT2Config(
+            vocab_size=13,
+            n_embd=32,
+            n_head=4,
+            n_layer=2,
+            is_decoder=True,
+            add_cross_attention=True,
+            attn_implementation="eager",
+        )
+    )
     mdl = VisionEncoderDecoderModel(encoder=enc, decoder=dec).eval()
     inputs = torch.tensor([[1, 4, 5], [1, 6, 8]])
     feats = torch.randn(2, 5, 32)

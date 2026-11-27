@@ -23,8 +23,9 @@ class CnnLstm(nn.Module):
         layers = []
         cin = 3
         for cout in [32, 64, 96, dim]:
-            layers.extend([nn.Conv2d(cin, cout, 3, stride=2, padding=1, bias=False),
-                           nn.BatchNorm2d(cout), nn.ReLU()])
+            layers.extend(
+                [nn.Conv2d(cin, cout, 3, stride=2, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU()]
+            )
             cin = cout
         self.cnn = nn.Sequential(*layers)
         self.attn = SoftAttention(dim)
@@ -60,11 +61,22 @@ class CnnLstm(nn.Module):
 
 def make_vit(n, encoder=encoder_id):
     enc = ViTModel.from_pretrained(encoder, add_pooling_layer=False)
-    dec = GPT2LMHeadModel(GPT2Config(
-        vocab_size=n, n_positions=32, n_embd=192, n_layer=4, n_head=4,
-        is_decoder=True, add_cross_attention=True, use_cache=False,
-        pad_token_id=0, bos_token_id=1, eos_token_id=2, attn_implementation="eager",
-    ))
+    dec = GPT2LMHeadModel(
+        GPT2Config(
+            vocab_size=n,
+            n_positions=32,
+            n_embd=192,
+            n_layer=4,
+            n_head=4,
+            is_decoder=True,
+            add_cross_attention=True,
+            use_cache=False,
+            pad_token_id=0,
+            bos_token_id=1,
+            eos_token_id=2,
+            attn_implementation="eager",
+        )
+    )
     mdl = VisionEncoderDecoderModel(encoder=enc, decoder=dec)
     mdl.config.pad_token_id = 0
     mdl.config.decoder_start_token_id = 1
@@ -79,7 +91,8 @@ def make_vit(n, encoder=encoder_id):
 def load_model(path, kind, device):
     if kind == "vit":
         mdl = VisionEncoderDecoderModel.from_pretrained(
-            path, attn_implementation="eager",
+            path,
+            attn_implementation="eager",
         )
         mdl.encoder.pooler = None
     else:

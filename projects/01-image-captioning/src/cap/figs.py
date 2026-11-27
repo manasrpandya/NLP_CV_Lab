@@ -41,10 +41,19 @@ def learning(root, out):
             continue
         seen = True
         rows = json.loads(path.read_text())["epochs"]
-        (line,) = ax.plot([r["epoch"] for r in rows], [r["val_loss"] for r in rows],
-                          "o-", label=f"{labels[kind]}, validation")
-        ax.plot([r["epoch"] for r in rows], [r["train_loss"] for r in rows],
-                "--", color=line.get_color(), label=f"{labels[kind]}, training")
+        (line,) = ax.plot(
+            [r["epoch"] for r in rows],
+            [r["val_loss"] for r in rows],
+            "o-",
+            label=f"{labels[kind]}, validation",
+        )
+        ax.plot(
+            [r["epoch"] for r in rows],
+            [r["train_loss"] for r in rows],
+            "--",
+            color=line.get_color(),
+            label=f"{labels[kind]}, training",
+        )
     if seen:
         ax.set(xlabel="Epoch", ylabel="Cross-entropy per token")
         ax.legend()
@@ -62,7 +71,7 @@ def example_plot(details, data, out):
     for r, (left, right), lab in zip([high, low], ax, ["High overlap", "Low overlap"]):
         with Image.open(data / "images" / r["image"]) as im:
             left.imshow(im)
-        left.set_title(f'{lab}, CIDEr {r["cider"]:.2f}', fontsize=10)
+        left.set_title(f"{lab}, CIDEr {r['cider']:.2f}", fontsize=10)
         right.text(0, 0.8, fill("Generated: " + r["caption"], 38), va="top", fontsize=10)
         right.text(0, 0.45, fill("Reference: " + r["refs"][0], 38), va="top", fontsize=10)
         left.axis("off")
@@ -90,8 +99,15 @@ def example_plot(details, data, out):
             word, weights = words[i - 1]
             side = math.isqrt(len(weights))
             matrix = np.asarray(weights).reshape(side, side)
-            a.imshow(matrix, extent=(0, 224, 224, 0), cmap="magma", alpha=0.55,
-                     vmin=0, vmax=max(matrix.max(), 1e-6), interpolation="bilinear")
+            a.imshow(
+                matrix,
+                extent=(0, 224, 224, 0),
+                cmap="magma",
+                alpha=0.55,
+                vmin=0,
+                vmax=max(matrix.max(), 1e-6),
+                interpolation="bilinear",
+            )
             a.set_title(word, fontsize=10)
     fig.tight_layout()
     fig.savefig(out / "attention.pdf")
