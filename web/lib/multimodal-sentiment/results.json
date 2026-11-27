@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "method": "text",
+      "label": "caption only",
+      "n": 451,
+      "accuracy": 0.5676274944567627,
+      "macro_f1": 0.5045778230851384,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8258928571428571,
+        "macro_f1": 0.7742832339767717
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.31277533039647576,
+        "macro_f1": 0.27667706366532135
+      }
+    },
+    {
+      "method": "image",
+      "label": "image only",
+      "n": 451,
+      "accuracy": 0.6718403547671841,
+      "macro_f1": 0.6175775403267733,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8258928571428571,
+        "macro_f1": 0.7742832339767717
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.5198237885462555,
+        "macro_f1": 0.4705071104860134
+      }
+    },
+    {
+      "method": "late",
+      "label": "equal late fusion",
+      "n": 451,
+      "accuracy": 0.729490022172949,
+      "macro_f1": 0.6659254795527341,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8258928571428571,
+        "macro_f1": 0.7742832339767717
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.6343612334801763,
+        "macro_f1": 0.5544143727349834
+      }
+    },
+    {
+      "method": "late_tuned",
+      "label": "tuned late fusion",
+      "n": 451,
+      "accuracy": 0.7184035476718403,
+      "macro_f1": 0.6584051767048282,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8258928571428571,
+        "macro_f1": 0.7742832339767717
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.6123348017621145,
+        "macro_f1": 0.5427151930045994
+      }
+    },
+    {
+      "method": "early",
+      "label": "early CLIP fusion",
+      "n": 451,
+      "accuracy": 0.7317073170731707,
+      "macro_f1": 0.653541667281642,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8392857142857143,
+        "macro_f1": 0.7641018365943887
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.6255506607929515,
+        "macro_f1": 0.5408825438027255
+      }
+    },
+    {
+      "method": "early_matched",
+      "label": "early fusion + RoBERTa",
+      "n": 451,
+      "accuracy": 0.7472283813747228,
+      "macro_f1": 0.685035032072851,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8571428571428571,
+        "macro_f1": 0.803691102175482
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.6387665198237885,
+        "macro_f1": 0.5595999798984873
+      }
+    },
+    {
+      "method": "gate",
+      "label": "gated fusion",
+      "n": 451,
+      "accuracy": 0.720620842572062,
+      "macro_f1": 0.6550816352203597,
+      "agree": {
+        "n": 224,
+        "accuracy": 0.8258928571428571,
+        "macro_f1": 0.7742832339767717
+      },
+      "disagree": {
+        "n": 227,
+        "accuracy": 0.6167400881057269,
+        "macro_f1": 0.5263801524593404
+      }
+    }
+  ]
+}
