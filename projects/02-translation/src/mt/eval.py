@@ -74,7 +74,7 @@ class Runner:
                 if self.kind == "gru":
                     logits, state, a = self.mdl.step(enc, state, y[:, -1])
                 else:
-                    logits, a = self.mdl.decode(enc, y, attn=align)
+                    logits, a = self.mdl.decode(enc, y, attn=align, last_only=True)
                     logits = logits[:, -1]
                     if align:
                         a = a[:, -1]

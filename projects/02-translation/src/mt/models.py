@@ -84,12 +84,14 @@ class Transformer(nn.Module):
         mask = x.eq(pad)
         return self.enc(self.embed(x), src_key_padding_mask=mask), mask
 
-    def decode(self, enc, y, attn=False):
+    def decode(self, enc, y, attn=False, last_only=False):
         h, mask = enc
         y = self.embed(y)
         causal = torch.ones((y.size(1), y.size(1)), device=y.device, dtype=torch.bool).triu(1)
         for i, layer in enumerate(self.dec):
             y, a = layer(y, h, mask, causal, attn and i == len(self.dec) - 1)
+        if last_only:
+            y = y[:, -1:]
         return self.out(self.ln(y)), a
 
     def forward(self, x, y):

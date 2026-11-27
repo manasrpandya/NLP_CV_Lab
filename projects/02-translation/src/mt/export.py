@@ -51,6 +51,7 @@ def export(src, out, tokenizer_json=None):
         custom_onnx_configs=configs,
         opset=18,
         do_validation=True,
+        no_post_process=True,
     )
     onnx_dir = out / "onnx"
     onnx_dir.mkdir(parents=True, exist_ok=True)
