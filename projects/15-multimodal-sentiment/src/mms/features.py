@@ -4,9 +4,8 @@ from zipfile import ZipFile
 
 import numpy as np
 import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer, CLIPModel, CLIPProcessor
-
 from labcore import load
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, CLIPModel, CLIPProcessor
 
 from mms.data import read_im, tweet_input
 
@@ -39,21 +38,26 @@ def encode(data, kind, device, bs):
     dtype = torch.float16 if device == "cuda" else torch.float32
     if kind == "tweet":
         tok = AutoTokenizer.from_pretrained(tweet, revision=tweet_rev)
-        mdl = AutoModelForSequenceClassification.from_pretrained(
-            tweet, revision=tweet_rev, dtype=dtype
-        ).to(device).eval()
+        mdl = (
+            AutoModelForSequenceClassification.from_pretrained(tweet, revision=tweet_rev, dtype=dtype)
+            .to(device)
+            .eval()
+        )
     else:
         proc = CLIPProcessor.from_pretrained(clip, revision=clip_rev, use_fast=False)
         mdl = CLIPModel.from_pretrained(clip, revision=clip_rev, dtype=dtype).to(device).eval()
     with ZipFile(data / "mvsa.zip") as archive:
         blocks = []
         for start in range(0, len(ds), bs):
-            rows = ds[start:start + bs]
+            rows = ds[start : start + bs]
             txt = [r["text"] for r in rows]
             if kind == "tweet":
                 x = tok(
-                    [tweet_input(t) for t in txt], return_tensors="pt",
-                    padding=True, truncation=True, max_length=128,
+                    [tweet_input(t) for t in txt],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=128,
                 ).to(device)
                 z = mdl(**x).logits.float()
             elif kind == "caption":

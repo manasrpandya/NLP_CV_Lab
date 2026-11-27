@@ -20,8 +20,11 @@ class Early(nn.Module):
         super().__init__()
         self.with_tweet = with_tweet
         self.head = nn.Sequential(
-            nn.Dropout(0.2), nn.Linear(1027 if with_tweet else 1024, 48),
-            nn.GELU(), nn.Dropout(0.2), nn.Linear(48, 3),
+            nn.Dropout(0.2),
+            nn.Linear(1027 if with_tweet else 1024, 48),
+            nn.GELU(),
+            nn.Dropout(0.2),
+            nn.Linear(48, 3),
         )
 
     def forward(self, caption, image, tweet):
@@ -37,7 +40,11 @@ class Fusion(nn.Module):
         self.text = Probe(3)
         self.image = Probe(512)
         self.gate = nn.Sequential(
-            nn.Dropout(0.2), nn.Linear(1030, 48), nn.Tanh(), nn.Dropout(0.2), nn.Linear(48, 1),
+            nn.Dropout(0.2),
+            nn.Linear(1030, 48),
+            nn.Tanh(),
+            nn.Dropout(0.2),
+            nn.Linear(48, 1),
         )
         self.register_buffer("text_temp", torch.ones(1))
         self.register_buffer("image_temp", torch.ones(1))

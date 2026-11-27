@@ -9,10 +9,9 @@ from zipfile import ZipFile
 
 import numpy as np
 import requests
+from labcore import dump
 from PIL import Image, ImageOps
 from sklearn.model_selection import StratifiedGroupKFold
-
-from labcore import dump
 
 archive_url = (
     "https://huggingface.co/datasets/xwycyj/MVSA-Single/resolve/"
@@ -116,10 +115,18 @@ def prepare(data):
                 counts["empty_caption"] += 1
                 continue
             im_hash = hashlib.sha256(str(pic.size).encode() + pic.tobytes()).hexdigest()
-            rows.append({
-                "id": ident, "text": txt, "image": image, "y": y, "txt_y": t, "im_y": im,
-                "im_hash": im_hash, "caption_key": caption_key(txt),
-            })
+            rows.append(
+                {
+                    "id": ident,
+                    "text": txt,
+                    "image": image,
+                    "y": y,
+                    "txt_y": t,
+                    "im_y": im,
+                    "im_hash": im_hash,
+                    "caption_key": caption_key(txt),
+                }
+            )
 
     groups = duplicate_groups(rows)
     y = [r["y"] for r in rows]
