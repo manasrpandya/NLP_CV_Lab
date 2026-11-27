@@ -4,6 +4,22 @@ a CNN and attention LSTM trained from scratch, and a frozen ViT-tiny with a four
 
 [demo](https://nlp-cv-lab.vercel.app/p/image-captioning) · [report](report/report.pdf) · [ONNX model](https://huggingface.co/manasrpandya/flickr-cap-onnx) · [training weights](https://huggingface.co/manasrpandya/flickr-caption-runs)
 
+## results
+
+160 held-out Flickr8k photos, with five references each.
+
+| model | decoding | CIDEr | BLEU-4 | METEOR | CLIPScore |
+| --- | --- | --- | --- | --- | --- |
+| CNN + LSTM | greedy | 0.147 | 0.077 | 0.126 | 0.472 |
+| ViT + GPT-2 | greedy | 0.368 | 0.131 | 0.178 | 0.649 |
+| ViT + GPT-2 | beam | 0.420 | 0.156 | 0.182 | 0.647 |
+| ViT + GPT-2 | nucleus | 0.253 | 0.077 | 0.154 | 0.631 |
+| BLIP-base | greedy | 0.660 | 0.242 | 0.208 | 0.732 |
+| GIT-base | greedy | 0.573 | 0.226 | 0.177 | 0.716 |
+| ViT-GPT2-COCO | greedy | 0.544 | 0.173 | 0.209 | 0.718 |
+
+beam search improves overlap with the reference captions. nucleus sampling uses 291 word types, up from 151 with greedy decoding, while CIDEr drops from 0.368 to 0.253. the [report](report/report.pdf) has the diversity, latency and Flickr30k tables.
+
 ## data and training
 
 run these from the project directory with python 3.12 and uv. for a cpu install, use `uv pip install --torch-backend=cpu -e .` inside a virtual environment. evaluation also needs `java` on PATH for METEOR and the PTB tokenizer.
@@ -22,8 +38,7 @@ uv run python -m cap.train vit --data data/flickr8k-sample --out runs/vit --epoc
 ```sh
 uv run bash scripts/eval.sh data/flickr8k-sample
 uv run python -m cap.data --name flickr30k
-uv run python -m cap.evaluate vit --model runs/vit --data data/flickr30k \
-  --clip --exclude-flickr8k --out results/transfer_vit.json --details runs/details/transfer_vit.json
+uv run bash scripts/eval.sh data/flickr30k
 ```
 
 the queue evaluates the two trained models and the pretrained BLIP-base, GIT-base and ViT-GPT2-COCO references. it tries greedy, beam and nucleus decoding on the ViT + GPT-2 captioner. the Flickr30k images come from the [CLIP Benchmark test shards](https://huggingface.co/datasets/clip-benchmark/wds_flickr30k) and are matched to the Karpathy test references. excluding image IDs present anywhere in Flickr8k leaves 761 transfer images. use `--flickr30k-shards 1` with `cap.data` for the first 200 images.
