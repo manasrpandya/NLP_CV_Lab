@@ -43,11 +43,12 @@ async function load(backend: Backend) {
   return loaded;
 }
 
-function pick(logits: Float32Array, sample: boolean, temperature: number, topP: number, step: number) {
+function pick(logits: Float32Array, sample: boolean, temperature: number, topP: number,
+              step: number, skip = 0) {
   const candidates = Array.from(logits, (score, id) => ({ score, id }))
     .filter(({ id }) => id >= 4 || (id === 2 && step >= 2))
     .sort((a, b) => b.score - a.score);
-  if (!sample) return candidates[0].id;
+  if (!sample) return candidates[skip].id;
   const max = candidates[0].score;
   const weights = candidates.map(({ score }) => Math.exp((score - max) / temperature));
   const cutoff = weights.reduce((a, b) => a + b, 0) * topP;
@@ -62,20 +63,21 @@ function pick(logits: Float32Array, sample: boolean, temperature: number, topP: 
   return candidates[end - 1].id;
 }
 
-async function caption(req: Request, mdl: Loaded, x: OrtTensor, sample: boolean, alternative = false,
-                       onWord?: (word: Word) => void) {
+async function caption(req: Request, mdl: Loaded, x: OrtTensor, sample: boolean,
+                       opt: { alternative?: boolean; firstRank?: number; onWord?: (word: Word) => void } = {}) {
   const session: Session = mdl.model.sessions.decoder_model_merged;
   const tokens = [1];
   const words: Word[] = [];
   const temp = req.mode === "creative" ? 0.85 : 0.75;
-  const topP = alternative ? 0.96 : 0.9;
+  const topP = opt.alternative ? 0.96 : 0.9;
   for (let i = 0; i < 22 && req.id === latest.id; i++) {
     const input = new Tensor("int64", tokens.map(BigInt), [1, tokens.length]);
     const { logits, cross_attention: attention } = await session.run({
       input_ids: input.ort_tensor, encoder_hidden_states: x,
     });
     const scores = (logits.data as Float32Array).subarray(i * logits.dims[2]);
-    const token = pick(scores, sample, temp, topP, i);
+    const rank = i === 0 ? opt.firstRank : undefined;
+    const token = pick(scores, rank === undefined && sample, temp, topP, i, rank);
     const heat = Array.from((attention.data as Float32Array).subarray(i * attention.dims[2]));
     input.dispose();
     logits.dispose();
@@ -85,7 +87,7 @@ async function caption(req: Request, mdl: Loaded, x: OrtTensor, sample: boolean,
     const word = { text, heat };
     tokens.push(token);
     words.push(word);
-    onWord?.(word);
+    opt.onWord?.(word);
   }
   return words;
 }
@@ -107,12 +109,15 @@ async function run(req: Request, backend: Backend) {
   const { last_hidden_state: x } = await encoder.run({ pixel_values: pixel_values.ort_tensor });
   pixel_values.dispose();
   try {
-    const main = await caption(req, mdl, x, req.mode === "creative", false,
-      (word) => post({ id: req.id, type: "word", word }));
+    const main = await caption(req, mdl, x, req.mode === "creative", {
+      onWord: (word) => post({ id: req.id, type: "word", word }),
+    });
     const seen = new Set([key(main)]);
     const alternatives = [];
     for (let i = 0; i < 8 && alternatives.length < 3 && req.id === latest.id; i++) {
-      const alt = await caption(req, mdl, x, true, true);
+      const alt = await caption(req, mdl, x, true, {
+        alternative: true, firstRank: i < 4 ? undefined : i - 4,
+      });
       const text = key(alt);
       if (text && !seen.has(text)) {
         alternatives.push(alt);
