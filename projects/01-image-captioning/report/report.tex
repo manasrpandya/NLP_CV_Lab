@@ -60,8 +60,9 @@ effect of the architecture.
 Flickr8k contains outdoor and everyday photographs with five independently written captions per
 image \cite{flickr8k}. I matched the image files by filename to the Karpathy and Fei-Fei split
 \cite{karpathy}. The prescribed split contains 6,000 train, 1,000 validation and 1,000 test images.
-The data loader checks split coverage and can prepare a seeded subsample without mixing images
-between splits. Table~\ref{tab:overlap} states the test size for each run. Flickr30k transfer uses
+The reported Flickr8k runs use 1,000 training, 128 validation and 160 test images sampled
+within their respective splits with seed 42. The caption vocabulary comes from the sampled
+training images. The reference models see the same 160 test images as the trained models. Flickr30k transfer uses
 a separate set of test photos and no fitting on that set. Flickr30k images are matched to their
 Karpathy entries by the set of five normalised references.
 
@@ -103,7 +104,9 @@ The decoder estimates
 \end{equation}
 I use teacher forcing and minimise per-token cross-entropy. AdamW, a cosine learning rate schedule
 and gradient clipping at 1 are the same for both captioners. Model selection uses the lowest
-validation loss. I used a local RTX 2050 after Colab failed to assign a T4.
+validation loss. I ran 12 CNN epochs and 14 ViT epochs with batches of 64 on an RTX 2050. The
+recorded experiments use these local checkpoints after the Colab session disconnected before
+I could retrieve its checkpoints.
 
 \figurefile{learning}{0.86}{Training and validation cross-entropy. The validation minima select checkpoints.}
 
@@ -142,7 +145,7 @@ Scores use the same five references per evaluated image.}
 \begin{table}[H]
 \centering\small
 \IfFileExists{tables/diversity.tex}{\input{tables/diversity}}{Evaluation pending.}
-\caption{Flickr8k diversity and warm throughput as milliseconds per image. Dist-1 and Dist-2 depend
+\caption{Flickr8k diversity and latency. Batch timing divides a batch of eight by its size. single-image timing is the median of 12 calls. Dist-1 and Dist-2 depend
 on corpus size and caption length, so compare them on the same images.}
 \end{table}
 

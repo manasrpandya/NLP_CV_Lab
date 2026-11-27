@@ -7,7 +7,7 @@ labels = {"cnn": "CNN + LSTM", "vit": "ViT + GPT-2", "blip": "BLIP-base",
 modes = {"greedy": "Greedy", "beam": "Beam", "nucleus": "Nucleus"}
 fields = {"bleu1": "B1", "bleu2": "B2", "bleu3": "B3", "bleu4": "B4", "meteor": "METEOR",
           "rouge": "ROUGE-L", "cider": "CIDEr", "clip": "CLIPScore",
-          "vocab": "Vocab", "distinct1": "Dist-1", "distinct2": "Dist-2", "ms": "ms/img"}
+          "vocab": "Vocab", "distinct1": "Dist-1", "distinct2": "Dist-2", "ms": "Batch ms/img", "single_ms_median": "Single ms"}
 
 
 def load(root):
@@ -25,7 +25,7 @@ def number(x, field):
         return "--"
     if field in {"vocab", "images"}:
         return str(x)
-    return f"{x:.1f}" if field == "ms" else f"{x:.3f}"
+    return f"{x:.1f}" if field in {"ms", "single_ms_median"} else f"{x:.3f}"
 
 
 def table(rows, keys):
@@ -56,14 +56,16 @@ def main():
     other = [r for r in rows if r["dataset"].startswith("flickr30k")]
     for name, selected, keys in [
         ("overlap", main_rows, ["bleu1", "bleu2", "bleu3", "bleu4", "meteor", "rouge", "cider", "clip"]),
-        ("diversity", main_rows, ["vocab", "distinct1", "distinct2", "ms"]),
-        ("transfer", other, ["bleu4", "meteor", "rouge", "cider", "clip", "ms"]),
+        ("diversity", main_rows, ["vocab", "distinct1", "distinct2", "ms", "single_ms_median"]),
+        ("transfer", other, ["bleu4", "meteor", "rouge", "cider", "clip", "single_ms_median"]),
     ]:
         head, vals = table(selected, keys)
         (out / f"{name}.tex").write_text(latex(head, vals))
         if name == "overlap":
             for r in [head, ["---"] * len(head), *vals]:
                 print("| " + " | ".join(r) + " |")
+    if other:
+        (out / "has-transfer.tex").write_text("% Flickr30k experiments available\n")
     if args.site:
         args.site.write_text(json.dumps(rows, indent=2) + "\n")
 
