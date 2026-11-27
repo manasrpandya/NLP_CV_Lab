@@ -90,6 +90,7 @@ def export(model, out, repo):
                                         "cross_attention": {0: "batch", 1: "time"}})
     mdl.config.decoder.use_cache = False
     mdl.generation_config.use_cache = False
+    mdl.generation_config.no_repeat_ngram_size = 3
     mdl.config.save_pretrained(out)
     mdl.generation_config.save_pretrained(out)
     ViTImageProcessor(do_resize=True, size={"width": 224, "height": 224},

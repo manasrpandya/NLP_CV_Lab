@@ -1,7 +1,7 @@
 import torch
 from cap.data import Captions, key, vocab
 from cap.export import Decoder
-from cap.generate import choose, describe, generate
+from cap.generate import block_trigrams, choose, describe, generate
 from cap.metrics import diversity
 from cap.model import CnnLstm, decode
 from transformers import GPT2Config, GPT2LMHeadModel, VisionEncoderDecoderModel, ViTConfig, ViTModel
@@ -56,3 +56,10 @@ def test_export_decoder_matches_gpt2():
         got, maps = Decoder(mdl)(inputs, feats)
     torch.testing.assert_close(got, logits, atol=1e-5, rtol=1e-5)
     torch.testing.assert_close(maps, attn, atol=1e-6, rtol=1e-5)
+
+
+def test_blocks_repeated_trigrams():
+    scores = torch.zeros(1, 8)
+    block_trigrams(scores, torch.tensor([[1, 4, 5, 6, 4, 5]]))
+    assert scores[0, 6].isneginf()
+    assert scores[0, 7] == 0

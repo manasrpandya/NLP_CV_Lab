@@ -117,7 +117,8 @@ I compare greedy generation, beam search of width three, and nucleus sampling wi
 Beam search keeps three partial sentences by accumulated log probability and uses a length
 penalty to rank the final candidates. Nucleus sampling draws from the smallest probability mass
 containing at least $90\%$ of the distribution. The own-model decoders mask the unknown, padding
-and start symbols, write at least two words and stop after the end token or 22 generation steps.
+and start symbols, block repeated trigrams, write at least two words and stop after the end
+token or 22 generation steps.
 The pretrained references use their own tokenizers and greedy generation.
 
 Scores use all five references. BLEU-1 through BLEU-4 measure clipped n-gram precision with a

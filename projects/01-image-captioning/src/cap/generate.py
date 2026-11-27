@@ -19,6 +19,15 @@ def choose(logits, gen, temperature=0.85, top_p=0.9):
     return order.gather(-1, torch.multinomial(probs, 1, generator=gen)).squeeze(-1)
 
 
+def block_trigrams(logits, ids):
+    if ids.size(-1) < 3:
+        return
+    spans = ids.unfold(-1, 3, 1)
+    same = (spans[..., :2] == ids[..., None, -2:]).all(-1)
+    banned = spans[..., 2].masked_fill(~same, 0)
+    logits.scatter_(-1, banned, -torch.inf)
+
+
 @torch.inference_mode()
 def generate(mdl, features, mode, seed=42, steps=22):
     width = 3 if mode == "beam" else 1
@@ -35,6 +44,7 @@ def generate(mdl, features, mode, seed=42, steps=22):
         logits = decode(mdl, x, ids.flatten(0, 1))[0][:, -1].clone()
         logits[:, :2] = -torch.inf
         logits[:, 3] = -torch.inf
+        block_trigrams(logits, ids.flatten(0, 1))
         if t < 2:
             logits[:, 2] = -torch.inf
         lp = logits.log_softmax(-1).reshape(n, width, -1)

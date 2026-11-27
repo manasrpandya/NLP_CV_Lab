@@ -148,7 +148,7 @@ def run(args):
            "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
            "device": str(device), "batch_size": args.batch_size, "ms": statistics.mean(latency),
            "ms_median": statistics.median(latency), "single_ms_median": statistics.median(single),
-           "batch_timing_with_maps": args.maps,
+           "batch_timing_with_maps": args.maps, "no_repeat_ngram": None if is_ref else 3,
            "clip_precision": "uint8 ONNX" if args.clip_graph else "float32" if args.clip else None,
            **scores, "clip": statistics.mean(clip) if args.clip else None}
     args.out.parent.mkdir(parents=True, exist_ok=True)
