@@ -19,13 +19,14 @@ type Update = {
 };
 
 const maxChars = 400;
+const initialSample = samples.find((s) => s.label === "shopping") ?? samples[0];
 const modes = [
   { value: "live", label: "our model", sub: "translate your own text" },
   { value: "compare", label: "compare models", sub: "try a sample sentence" },
 ] as const;
 
 export function Demo() {
-  const [text, setText] = useState(samples[0].source);
+  const [text, setText] = useState(initialSample.source);
   const [mode, setMode] = useState<Mode>("live");
   const [out, setOut] = useState("");
   const [align, setAlign] = useState<Alignment | null>(null);
@@ -69,7 +70,7 @@ export function Demo() {
     if (value === mode) return;
     reset();
     setMode(value);
-    if (value === "compare" && !selected) setText(samples[0].source);
+    if (value === "compare" && !selected) setText(initialSample.source);
   }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
@@ -214,11 +215,13 @@ export function Demo() {
         <div className={`rounded border border-line bg-card p-4 ${mode === "compare" ? "sm:col-span-2" : ""}`}>
           <h3 className="mb-3 text-sm text-mute">english</h3>
           <p className="break-words">
-            {align?.source.length ? align.source.map((word, i) => (
-              <span key={i} className={top && (weight[i] ?? 0) >= top * 0.55 ? "rounded bg-acc/25 px-0.5" : ""}>
-                {word}{" "}
-              </span>
-            )) : text}
+            {align?.source.length ? align.source.map((word, i) => {
+              const strength = top > 0 ? (weight[i] ?? 0) / top : 0;
+              const style = strength >= 0.55
+                ? { backgroundColor: `color-mix(in srgb, var(--acc) ${Math.round(10 + strength * 25)}%, transparent)` }
+                : undefined;
+              return <span key={i} style={style} className="rounded">{word}{" "}</span>;
+            }) : text}
           </p>
         </div>
         <div className="relative min-h-32 rounded border border-line bg-card p-4">
@@ -244,7 +247,7 @@ export function Demo() {
         {mode === "compare" && selected && (
           <div className="rounded border border-line bg-card p-4">
             <h3 className="mb-2 text-sm text-mute">hindi · transformer from scratch <Tip>this output was saved from the lab’s small transformer. pick another bundled sentence to compare its translation.</Tip></h3>
-            <p lang="hi" className="text-lg">{selected.scratch || "comparison pending"}</p>
+            <p lang="hi" className="text-lg">{selected.scratch || "the model returned an empty translation."}</p>
           </div>
         )}
       </div>

@@ -1,1 +1,332 @@
-[]
+[
+  {
+    "kind": "gru",
+    "device": "cuda",
+    "sets": {
+      "test": {
+        "n": 2507,
+        "batch": 40,
+        "beam": 1,
+        "ms": 2.7643864611092455,
+        "bleu": 0.9803869047653861,
+        "chrf": 13.52950695268732,
+        "ratio": 1.0971299332012554,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 404,
+            "bleu": 1.0869302613250373
+          },
+          {
+            "words": "11\u201320",
+            "n": 1091,
+            "bleu": 0.7397440049730672
+          },
+          {
+            "words": "21+",
+            "n": 1012,
+            "bleu": 1.0727805838142275
+          }
+        ]
+      },
+      "flores": {
+        "n": 1012,
+        "batch": 40,
+        "beam": 1,
+        "ms": 2.608673138340179,
+        "bleu": 0.8971888172378503,
+        "chrf": 13.332664452608997,
+        "ratio": 1.053776859181843,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 31,
+            "bleu": 0.7761441535956964
+          },
+          {
+            "words": "11\u201320",
+            "n": 447,
+            "bleu": 0.9019610492174024
+          },
+          {
+            "words": "21+",
+            "n": 534,
+            "bleu": 0.8936390068791767
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "transformer",
+    "device": "cuda",
+    "sets": {
+      "test": {
+        "n": 2507,
+        "batch": 40,
+        "beam": 1,
+        "ms": 17.91858231830786,
+        "bleu": 0.8356641412602824,
+        "chrf": 13.293023163388673,
+        "ratio": 1.0373266476147063,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 404,
+            "bleu": 0.9120090867814177
+          },
+          {
+            "words": "11\u201320",
+            "n": 1091,
+            "bleu": 0.4965958805443465
+          },
+          {
+            "words": "21+",
+            "n": 1012,
+            "bleu": 0.9443785347298219
+          }
+        ]
+      },
+      "flores": {
+        "n": 1012,
+        "batch": 40,
+        "beam": 1,
+        "ms": 15.83818850099036,
+        "bleu": 0.5602611133995751,
+        "chrf": 13.246193689733342,
+        "ratio": 1.0181336037125142,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 31,
+            "bleu": 0.705494440164508
+          },
+          {
+            "words": "11\u201320",
+            "n": 447,
+            "bleu": 0.6104885080526404
+          },
+          {
+            "words": "21+",
+            "n": 534,
+            "bleu": 0.5313135753016542
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "marian",
+    "device": "cpu",
+    "sets": {
+      "test": {
+        "n": 2507,
+        "batch": 16,
+        "beam": 4,
+        "ms": 1633.3134640083756,
+        "bleu": 9.885324475375029,
+        "chrf": 30.795526901217457,
+        "ratio": 0.929992811683644,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 404,
+            "bleu": 10.02009154060209
+          },
+          {
+            "words": "11\u201320",
+            "n": 1091,
+            "bleu": 10.035492090218847
+          },
+          {
+            "words": "21+",
+            "n": 1012,
+            "bleu": 9.620906209249688
+          }
+        ]
+      },
+      "flores": {
+        "n": 1012,
+        "batch": 16,
+        "beam": 4,
+        "ms": 686.9141863754905,
+        "bleu": 13.34761338342131,
+        "chrf": 33.58028495009096,
+        "ratio": 0.904145380805678,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 31,
+            "bleu": 12.523571672535414
+          },
+          {
+            "words": "11\u201320",
+            "n": 447,
+            "bleu": 13.96847874093099
+          },
+          {
+            "words": "21+",
+            "n": 534,
+            "bleu": 12.99572722832231
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "tuned",
+    "device": "cuda",
+    "sets": {
+      "test": {
+        "n": 2507,
+        "batch": 16,
+        "beam": 4,
+        "ms": 82.37575336976369,
+        "bleu": 10.856757980297344,
+        "chrf": 32.65118228003254,
+        "ratio": 0.9314480074337711,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 404,
+            "bleu": 11.31785264837497
+          },
+          {
+            "words": "11\u201320",
+            "n": 1091,
+            "bleu": 11.391818505637847
+          },
+          {
+            "words": "21+",
+            "n": 1012,
+            "bleu": 10.495639393421154
+          }
+        ]
+      },
+      "flores": {
+        "n": 1012,
+        "batch": 16,
+        "beam": 4,
+        "ms": 74.918131495054,
+        "bleu": 15.006479351112057,
+        "chrf": 36.25234538052376,
+        "ratio": 0.9241898373825216,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 31,
+            "bleu": 10.13712000736325
+          },
+          {
+            "words": "11\u201320",
+            "n": 447,
+            "bleu": 14.811036113675978
+          },
+          {
+            "words": "21+",
+            "n": 534,
+            "bleu": 15.179819458084806
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "nllb",
+    "device": "cpu",
+    "sets": {
+      "test": {
+        "n": 2507,
+        "batch": 16,
+        "beam": 4,
+        "ms": 1691.9882190829667,
+        "bleu": 23.361289410719156,
+        "chrf": 49.02820262306655,
+        "ratio": 0.9851499903571366,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 404,
+            "bleu": 20.15226431626315
+          },
+          {
+            "words": "11\u201320",
+            "n": 1091,
+            "bleu": 23.10630426040024
+          },
+          {
+            "words": "21+",
+            "n": 1012,
+            "bleu": 23.815844940831248
+          }
+        ]
+      },
+      "flores": {
+        "n": 1012,
+        "batch": 16,
+        "beam": 4,
+        "ms": 705.7414747490149,
+        "bleu": 30.666681705935353,
+        "chrf": 54.129544044536146,
+        "ratio": 0.9815544203096361,
+        "signature": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+        },
+        "by_length": [
+          {
+            "words": "1\u201310",
+            "n": 31,
+            "bleu": 28.84847904277143
+          },
+          {
+            "words": "11\u201320",
+            "n": 447,
+            "bleu": 30.571726281295305
+          },
+          {
+            "words": "21+",
+            "n": 534,
+            "bleu": 30.757197666599833
+          }
+        ]
+      }
+    }
+  }
+]

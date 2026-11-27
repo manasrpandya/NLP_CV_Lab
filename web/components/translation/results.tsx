@@ -6,7 +6,7 @@ import data from "@/lib/translation/results.json";
 
 type Split = "test" | "flores";
 type Score = { bleu: number; chrf: number; ratio: number; ms: number; n: number; batch: number };
-type Result = { kind: string; sets: Record<Split, Score> };
+type Result = { kind: string; device: string; sets: Record<Split, Score> };
 const rows: Result[] = data;
 const names: Record<string, string> = {
   gru: "attention GRU",
@@ -58,22 +58,23 @@ export function Results() {
         <More title="full scores and speed">
           <p>
             BLEU counts exact phrase matches. length ratio divides output words by reference words.
-            speed is elapsed model time per sentence during batched decoding.
+            speed is elapsed model time per sentence during batched decoding. the CPU runs shared the machine with other jobs.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-left">
               <thead><tr className="border-b border-line">
-                {["model", "BLEU", "chrF++", "length", "ms / sentence", "sentences"].map((x) => (
+                {["model", "BLEU", "chrF++", "length", "ms / sentence", "device", "sentences"].map((x) => (
                   <th key={x} className="px-2 py-1 font-medium">{x}</th>
                 ))}
               </tr></thead>
               <tbody>
-                {rows.map(({ kind, sets }) => {
+                {rows.map(({ kind, device, sets }) => {
                   const s = sets[split];
                   return <tr key={kind} className="border-b border-line">
                     <th className="px-2 py-1 font-medium">{names[kind]}</th>
                     <td className="px-2 font-mono">{f(s.bleu)}</td><td className="px-2 font-mono">{f(s.chrf)}</td>
                     <td className="px-2 font-mono">{f(s.ratio, 2)}</td><td className="px-2 font-mono">{f(s.ms)}</td>
+                    <td className="px-2">{device === "cuda" ? "GPU" : "CPU"}</td>
                     <td className="px-2 font-mono">{s.n}</td>
                   </tr>;
                 })}

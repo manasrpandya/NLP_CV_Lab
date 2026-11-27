@@ -8,7 +8,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | # | task | status | report | demo |
 |---|------|--------|--------|------|
 | 01 | image caption generation | todo | | |
-| 02 | seq2seq translation | todo | | |
+| 02 | seq2seq translation | live | [pdf](projects/02-translation/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/translation) |
 | 03 | text summarization | todo | | |
 | 04 | question answering | todo | | |
 | 05 | grammar error correction | todo | | |

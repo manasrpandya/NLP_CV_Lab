@@ -25,8 +25,8 @@ export const projs: proj[] = [
     slug: "translation",
     title: "seq2seq translation",
     area: "nlp",
-    blurb: "translate text between languages.",
-    status: "todo",
+    blurb: "translate english to hindi and see which words the model focuses on.",
+    status: "live",
   },
 
   {
