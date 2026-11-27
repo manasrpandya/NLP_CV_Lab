@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{2em}
+
+\title{Multimodal Sentiment Analysis\\with a Learned Caption--Photo Gate}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 15}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small Live demo \url{https://nlp-cv-lab.vercel.app/p/multimodal-sentiment}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/15-multimodal-sentiment}\\
+Model \url{https://huggingface.co/manasrpandya/mvsa-fusion-onnx}
+\end{center}
+
+\section{Aim}
+
+A social media post can have a cheerful caption and a photo of something going wrong. Even when both
+parts convey the same overall mood, one can be much easier to read. A fixed average gives the two inputs
+the same influence on every post. I compared that rule with early fusion and a gate that learns how to
+blend the caption and image scores for each post. Each method predicts negative, neutral, or positive.
+
+I was mainly interested in three questions. Does a learned blend beat the equal-weight average? Does
+it help specifically when the two standalone models give different answers? Finally, how much of any
+gain comes from the gate itself, given that it sees extra context from CLIP's caption encoder? I trained
+an early-fusion control with the same three feature vectors to help answer the last question.
+
+\section{Background}
+
+The MVSA dataset pairs social media text and images with human sentiment annotations
+\cite{niu}. Cheema et al. \cite{cheema} published the label-pooling decisions and compared a
+variety of text and image features, including CLIP. A separate annotation for each modality is useful
+because agreement between the people who labeled the post and agreement between two trained
+classifiers are different things.
+
+CLIP \cite{clip} learned to match captions to images during pretraining. I used its projected
+representations as frozen features. The caption classifier uses three sentiment logits from CardiffNLP's
+Twitter RoBERTa \cite{timelms,cardiff}, which already carries a sentiment signal from outside MVSA.
+The measured caption-only baseline therefore reflects both the pretrained classifier and the linear
+adaptation trained for MVSA.
+
+\clearpage
+\section{Data and Split}
+
+I used the numbered JPEG and text files from the MVSA-Single media mirror and joined them by
+numeric ID to the published valid-pair list from Cheema et al. I recalculated the pooled label
+from the two modality labels and checked it against the provided target for each pair.
+If both modality labels match, that label is retained. If one is neutral and the other is polar,
+the polar label is used. If one is positive and the other is negative, the pair is discarded.
+The source list already applies the conflict filter.
+
+\begin{table}[H]
+\centering
+\caption{Final split by pooled sentiment label.}
+\begin{tabular}{lrrrr}
+\toprule
+Split & Negative & Neutral & Positive & Total \\
+\midrule
+\input{tables/data.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{tables/cleaning.tex}
+
+The loader reads the caption as UTF-8, with a Latin-1 fallback for legacy bytes. It collapses
+whitespace and keeps punctuation, case and hashtags for the encoders. For the RoBERTa input,
+it maps mentions and links to its expected placeholders. Decoded photos are converted to RGB
+and rotated using the EXIF orientation flag, when present.
+
+I used a grouped split because a random split can put two copies of the same photo or caption
+on opposite sides. Posts were grouped by the hash of the decoded RGB pixels and dimensions,
+or by the same lowercased caption after removing links, handles, punctuation, and a leading
+retweet marker. Links between these matches are transitive. Ten stratified group folds were
+generated at seed 15. Fold 0 is test, fold 1 is validation, and the other eight are training.
+This uses the published label decisions with a new split, so direct comparison with scores on the
+authors' ten published splits would be misleading.
+
+\subsection{Two Kinds of Disagreement}
+
+The main agreement split comes from the top label of each trained standalone model. It is fixed
+across all rows in the results table. The human-annotation split uses the caption and photo labels
+included in MVSA. The remaining annotated disagreements are neutral-versus-polar pairs. Examples
+where both annotations were strongly polar in opposite directions are outside this experiment.
+
+\clearpage
+\section{Method}
+
+\subsection{Frozen Features}
+
+I cached one vector per encoder and post. CLIP ViT-B/32 produces two projected 512-dimensional vectors,
+one from a caption and one from a 224-pixel center crop of the photo; I normalized each to unit length.
+CLIP captions are capped at 77 tokens, and Twitter RoBERTa at 128 tokens. The third vector holds the
+three raw sentiment logits from RoBERTa. The probe and fusion models multiply normalized CLIP inputs
+by $\sqrt{512}$ for training.
+
+\subsection{Baselines}
+
+\begin{description}
+\item[Caption only.] Three-class linear logistic regression on RoBERTa sentiment logits.
+\item[Image only.] Three-class linear logistic regression on CLIP image features.
+\item[Late fusion.] The equal blend averages the two calibrated probability vectors. A second baseline
+searches for one constant weight using calibrated logits and validation macro-F1.
+\item[Early fusion.] A 48-unit hidden layer with GELU and dropout takes the concatenated CLIP
+caption and image vectors. A matched variant also gets the three RoBERTa logits.
+\end{description}
+
+Each probe is selected on validation macro-F1 across five regularization strengths and two class
+weighting schemes. One scalar temperature per probe is fit on validation cross-entropy after
+selection. This matters for the blends because an overconfident probe can dominate a raw score average.
+
+\subsection{Learned Gate}
+
+Let $c$ and $v$ denote the scaled CLIP caption and photo vectors. Let $t$ and $i$ be the three calibrated
+caption and image logits from the frozen probes. The gate has one hidden layer with 48 units and outputs
+a scalar weight $w$ in $[0,1]$:
+\begin{align}
+w &= \sigma(W_2 \tanh(W_1[c;v;t;i]+b_1)+b_2),\\
+z &= w\,t+(1-w)\,i, \qquad \hat{y}=\arg\max_k z_k.
+\end{align}
+This gives the two experts the same weight at initialization. The mixed vector goes into
+cross-entropy with inverse-square-root class weights. A small $0.03(w-0.5)^2$ term discourages
+prematurely committing to either expert. The two early-fusion heads and the gate use AdamW
+with learning rate $0.001$, weight decay $0.02$, dropout $0.2$, batches of 128, and up to 60 epochs.
+I retain the checkpoint with the best validation macro-F1 and stop after 12 epochs without improvement.
+
+The displayed weight is the coefficient of the calibrated logit blend. The weight is distinct from
+the size of the change caused by removing an input, since the two experts may output very different
+logit scales or similar same-class scores.
+
+\clearpage
+\section{Overall Test Results}
+
+\input{tables/summary.tex}
+
+\begin{table}[H]
+\centering
+\caption{Test accuracy and macro-F1. Agree and disagree are defined by the standalone predictions.
+The last two rows rerun the trained gate with a zeroed input.}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Acc. & Macro-F1 & Agree F1 & Disagree F1 \\
+\midrule
+\input{tables/main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Test F1 scores for individual classes. Precision, recall and class support for every
+row are in \texttt{results/metrics.json}.}
+\begin{tabular}{lrrr}
+\toprule
+Method & Negative & Neutral & Positive \\
+\midrule
+\input{tables/classes.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.63\linewidth]{figs/confusion.pdf}
+\caption{Gated-fusion confusion matrix. Each cell gives a test count and its share of the true class.}
+\end{figure}
+
+\clearpage
+\section{Agreement and Gate Weights}
+
+\input{tables/disagreement.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{figs/subsets.pdf}
+\caption{Macro-F1 on the two groups defined by the standalone predictions.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{figs/gate.pdf}
+\caption{Caption weights for the two groups, normalized within each group.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Test scores when grouping by human annotations instead of classifier predictions.}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Annotators agree} & \multicolumn{2}{c}{Annotators disagree} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Acc. & Macro-F1 & Acc. & Macro-F1 \\
+\midrule
+\input{tables/annotators.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{When the Photo Changes the Answer}
+
+\input{tables/changes.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/examples.pdf}
+\caption{Held-out posts where the gate changes the caption-only label. Captions are paraphrased,
+and the visual cues are described so the original posts need not be republished. The pooled label
+is shown as the annotation.}
+\end{figure}
+
+\subsection{Zero-Input Ablations}
+
+I zeroed the caption's CLIP embedding and RoBERTa logits together, or the image's CLIP
+embedding alone, before rerunning the complete head. A zero input still permits a bias term from
+that expert. Both the gate's inputs and the expert's score can change, so these rows are a
+sensitivity test outside the training distribution. The separately trained standalone models show
+what each modality can do when trained for that setup.
+
+\subsection{Limitations}
+
+The labels pool two perceived sentiments and come from a single annotator per pair. The neutral class is
+much smaller, and a post with a factual caption can become polar under the pooling rule. A gate that
+leans toward the image can help with an ambiguous or lightly ironic caption, but the data do not label
+sarcasm. A visual sentiment classifier may also learn associations with recurring objects, celebrities,
+or photographic styles. The group split addresses exact duplicates in the supplied media after
+normalization. It can miss resized, cropped or otherwise edited copies. The bootstrap intervals
+resample duplicate groups in the test set and do not account for uncertainty across new training splits
+or for domain changes outside this collection.
+
+\clearpage
+\section{ONNX Export and Reproduction}
+
+\input{tables/deployment.tex}
+
+The ONNX graph takes the two normalized CLIP vectors and the three RoBERTa logits, all as float32.
+It emits the calibrated scores for both experts, the gated scores, and the scalar caption weight. The
+browser downloads the CLIP and Twitter RoBERTa exports separately from the Hub and runs all stages
+in a worker. The UI applies softmax to each score vector and draws the caption and photo gate shares.
+That display puts the two independent decisions next to the combined decision for the same inputs.
+
+From the project directory, run the following with Python 3.12, uv and Tectonic. Pass
+\texttt{--device cpu} to feature extraction on machines without CUDA. Each extraction command caches
+one encoder's features. The heads train on the CPU from those caches.
+
+\begin{verbatim}
+uv sync
+uv run python -m mms.data
+uv run python -m mms.features tweet
+uv run python -m mms.features caption
+uv run python -m mms.features image --batch-size 24
+uv run python -m mms.train
+uv run python -m mms.export
+uv run python -m mms.figs
+uv run python -m mms.tables
+(cd report && tectonic report.tex)
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{niu} T. Niu, S. A. Zhu, L. Pang, and A. El Saddik.
+\emph{Sentiment Analysis on Multi-View Social Data}. MMM, 2016.
+\href{https://mcrlab.net/research/mvsa-sentiment-analysis-on-multi-view-social-data/}{Dataset and paper}.
+
+\bibitem{cheema} G. S. Cheema, S. Hakimov, E. M\"uller-Budack, and R. Ewerth.
+\emph{A Fair and Comprehensive Comparison of Multimodal Tweet Sentiment Analysis Methods}.
+MMPT, 2021. \url{https://doi.org/10.1145/3463945.3469058}.
+
+\bibitem{clip} A. Radford et al.
+\emph{Learning Transferable Visual Models From Natural Language Supervision}.
+ICML, 2021. \url{https://arxiv.org/abs/2103.00020}.
+
+\bibitem{timelms} D. Loureiro, F. Barbieri, L. Neves, L. Espinosa Anke, and J. Camacho-Collados.
+\emph{TimeLMs: Diachronic Language Models from Twitter}. ACL, 2022.
+\url{https://aclanthology.org/2022.acl-demo.25/}.
+\bibitem{cardiff} Cardiff NLP.
+\emph{Twitter RoBERTa Base Sentiment (Latest)}. Model documentation.
+\url{https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest}.
+\end{thebibliography}
+\end{document}
