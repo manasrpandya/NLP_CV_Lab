@@ -1,10 +1,11 @@
 import argparse
+import csv
 import json
 import random
 import re
 import subprocess
 import tarfile
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -75,41 +76,57 @@ def prepare_sample(root, counts, seed):
             print(f"flickr8k {split}: {count} images", flush=True)
 
 
+def prepare_transfer(root, shards=5):
+    p = fetch("https://github.com/mehdidc/retrieval_annotations/releases/download/1.0.0/"
+              "flickr30k_test_karpathy.txt", root / "flickr30k_test_karpathy.txt")
+    refs = defaultdict(list)
+    with p.open() as f:
+        for row in csv.DictReader(f):
+            refs[row["image"]].append(row["caption"])
+    by_caption = {key(v): name for name, v in refs.items()}
+    out = root / ("flickr30k" if shards == 5 else f"flickr30k-shard{shards}")
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    if (out / "test.json").exists():
+        return
+    source = f"{hub}/clip-benchmark/wds_flickr30k/resolve/main/test"
+    samples = []
+    for i in range(shards):
+        p = fetch(f"{source}/{i}.tar?download=true", root / f"flickr30k-{i}.tar")
+        with tarfile.open(p) as archive:
+            for item in archive:
+                if not item.name.endswith(".txt"):
+                    continue
+                captions = archive.extractfile(item).read().decode().splitlines()
+                filename = by_caption[key(captions)]
+                im = archive.extractfile(item.name.removesuffix(".txt") + ".jpg")
+                (out / "images" / filename).write_bytes(im.read())
+                samples.append({"image": filename, "refs": refs[filename]})
+    expected = len(refs) if shards == 5 else 200 * shards
+    if len({r["image"] for r in samples}) != expected or len(samples) != expected:
+        raise ValueError(f"Flickr30k contains {len(samples)} matches, expected {expected}")
+    print(f"flickr30k test: {len(samples)}/{len(refs)}", flush=True)
+    (out / "test.json").write_text(json.dumps(sorted(samples, key=lambda r: r["image"])))
+
+
 def prepare(root, name):
     import pyarrow.parquet as pq
 
     entries = layout(root, name)
     out = root / name
     (out / "images").mkdir(parents=True, exist_ok=True)
-    splits = {"train", "val", "test"} if name == "flickr8k" else {"test"}
+    splits = ("train", "val", "test")
     if all((out / f"{s}.json").exists() for s in splits):
         return
-    if name == "flickr8k":
-        source = f"{hub}/intro/flickr8k/resolve/refs%2Fconvert%2Fparquet/default"
-        for split, count in [("test", 1), ("dev", 1), ("train", 2)]:
-            for i in range(count):
-                file = f"{i:04d}.parquet"
-                p = fetch(f"{source}/{split}/{file}?download=true", root / f"{split}-{file}")
-                for batch in pq.ParquetFile(p).iter_batches(batch_size=32, columns=["image"]):
-                    for im in batch.column(0).to_pylist():
-                        dst = out / "images" / Path(im["path"]).name
-                        if dst.name in entries and not dst.exists():
-                            dst.write_bytes(im["bytes"])
-    else:
-        source = f"{hub}/clip-benchmark/wds_flickr30k/resolve/main/test"
-        by_caption = {key(s["raw"] for s in r["sentences"]): filename
-                      for filename, r in entries.items() if r["split"] == "test"}
-        for i in range(5):
-            p = fetch(f"{source}/{i}.tar?download=true", root / f"flickr30k-{i}.tar")
-            with tarfile.open(p) as archive:
-                for item in archive:
-                    if not item.name.endswith(".txt"):
-                        continue
-                    captions = archive.extractfile(item).read().decode().splitlines()
-                    filename = by_caption.get(key(captions))
-                    if filename:
-                        im = archive.extractfile(item.name.removesuffix(".txt") + ".jpg")
-                        (out / "images" / filename).write_bytes(im.read())
+    source = f"{hub}/intro/flickr8k/resolve/refs%2Fconvert%2Fparquet/default"
+    for split, count in [("test", 1), ("dev", 1), ("train", 2)]:
+        for i in range(count):
+            file = f"{i:04d}.parquet"
+            p = fetch(f"{source}/{split}/{file}?download=true", root / f"{split}-{file}")
+            for batch in pq.ParquetFile(p).iter_batches(batch_size=32, columns=["image"]):
+                for im in batch.column(0).to_pylist():
+                    dst = out / "images" / Path(im["path"]).name
+                    if dst.name in entries and not dst.exists():
+                        dst.write_bytes(im["bytes"])
     for split in sorted(splits):
         samples = manifest(r for name, r in entries.items()
                            if r["split"] == split and (out / "images" / name).exists())
@@ -174,11 +191,14 @@ def main():
     p.add_argument("--name", choices=["flickr8k", "flickr30k"], default="flickr8k")
     p.add_argument("--sample", type=int, nargs=3, metavar=("TRAIN", "VAL", "TEST"))
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--flickr30k-shards", type=int, choices=range(1, 6), default=5)
     args = p.parse_args()
     if args.sample:
         if args.name != "flickr8k" or any(n < 1 for n in args.sample):
             p.error("--sample needs positive Flickr8k split counts")
         prepare_sample(args.root, args.sample, args.seed)
+    elif args.name == "flickr30k":
+        prepare_transfer(args.root, args.flickr30k_shards)
     else:
         prepare(args.root, args.name)
 

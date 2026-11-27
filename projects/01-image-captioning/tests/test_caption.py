@@ -1,11 +1,10 @@
 import torch
-from transformers import GPT2Config, GPT2LMHeadModel, ViTConfig, ViTModel, VisionEncoderDecoderModel
-
 from cap.data import Captions, key, vocab
 from cap.export import Decoder
 from cap.generate import choose, describe, generate
 from cap.metrics import diversity
 from cap.model import CnnLstm, decode
+from transformers import GPT2Config, GPT2LMHeadModel, VisionEncoderDecoderModel, ViTConfig, ViTModel
 
 
 def test_caption_labels():

@@ -81,6 +81,7 @@ def load_model(path, kind, device):
         mdl = VisionEncoderDecoderModel.from_pretrained(
             path, attn_implementation="eager",
         )
+        mdl.encoder.pooler = None
     else:
         ck = torch.load(path / "best.pt", map_location="cpu", weights_only=True)
         mdl = CnnLstm(ck["n"])

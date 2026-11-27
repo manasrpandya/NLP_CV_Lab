@@ -10,6 +10,7 @@ from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 from torch import nn
+from torch.nn import functional as F
 from transformers import PreTrainedTokenizerFast, ViTImageProcessor
 
 from cap.model import decode, load_model
@@ -31,6 +32,10 @@ class Decoder(nn.Module):
         self.head = mdl.decoder.lm_head
         self.heads = mdl.config.decoder.n_head
 
+    @staticmethod
+    def project(layer, x):
+        return F.linear(x, layer.weight.T, layer.bias)
+
     def attention(self, q, k, v, proj, causal=False):
         def split(x):
             return x.unflatten(-1, (self.heads, -1)).transpose(1, 2)
@@ -42,21 +47,22 @@ class Decoder(nn.Module):
             score = score.masked_fill(pos[:, None] < pos[None, :], -1e4)
         a = score.softmax(-1)
         x = (a @ split(v)).transpose(1, 2).flatten(2)
-        return proj(x), a
+        return self.project(proj, x), a
 
     def forward(self, ids, enc):
         pos = torch.arange(ids.shape[1], device=ids.device)
         x = self.net.wte(ids) + self.net.wpe(pos)
         for block in self.net.h:
-            q, k, v = block.attn.c_attn(block.ln_1(x)).chunk(3, -1)
+            q, k, v = self.project(block.attn.c_attn, block.ln_1(x)).chunk(3, -1)
             y, _ = self.attention(q, k, v, block.attn.c_proj, causal=True)
             x = x + y
             cross = block.crossattention
-            q = cross.q_attn(block.ln_cross_attn(x))
-            k, v = cross.c_attn(enc).chunk(2, -1)
+            q = self.project(cross.q_attn, block.ln_cross_attn(x))
+            k, v = self.project(cross.c_attn, enc).chunk(2, -1)
             y, a = self.attention(q, k, v, cross.c_proj)
             x = x + y
-            x = x + block.mlp(block.ln_2(x))
+            inner = block.mlp.act(self.project(block.mlp.c_fc, block.ln_2(x)))
+            x = x + self.project(block.mlp.c_proj, inner)
         return self.head(self.net.ln_f(x)), a.mean(1)[:, :, 1:]
 
 

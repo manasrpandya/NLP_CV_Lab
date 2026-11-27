@@ -1,11 +1,6 @@
 import re
 
 import numpy as np
-from pycocoevalcap.bleu.bleu import Bleu
-from pycocoevalcap.cider.cider import Cider
-from pycocoevalcap.meteor.meteor import Meteor
-from pycocoevalcap.rouge.rouge import Rouge
-from pycocoevalcap.tokenizer.ptbtokenizer import PTBTokenizer
 
 
 def diversity(caps):
@@ -18,6 +13,12 @@ def diversity(caps):
 
 
 def caption_scores(refs, caps):
+    from pycocoevalcap.bleu.bleu import Bleu
+    from pycocoevalcap.cider.cider import Cider
+    from pycocoevalcap.meteor.meteor import Meteor
+    from pycocoevalcap.rouge.rouge import Rouge
+    from pycocoevalcap.tokenizer.ptbtokenizer import PTBTokenizer
+
     tok = PTBTokenizer()
     ref = tok.tokenize({i: [{"caption": s} for s in v] for i, v in enumerate(refs)})
     hyp = tok.tokenize({i: [{"caption": s}] for i, s in enumerate(caps)})

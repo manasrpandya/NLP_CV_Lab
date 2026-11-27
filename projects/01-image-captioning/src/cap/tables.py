@@ -53,7 +53,7 @@ def main():
     out = Path("report/tables")
     out.mkdir(parents=True, exist_ok=True)
     main_rows = [r for r in rows if r["dataset"].startswith("flickr8k")]
-    other = [r for r in rows if r["dataset"] == "flickr30k"]
+    other = [r for r in rows if r["dataset"].startswith("flickr30k")]
     for name, selected, keys in [
         ("overlap", main_rows, ["bleu1", "bleu2", "bleu3", "bleu4", "meteor", "rouge", "cider", "clip"]),
         ("diversity", main_rows, ["vocab", "distinct1", "distinct2", "ms"]),
