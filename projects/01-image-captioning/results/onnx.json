@@ -1,0 +1,30 @@
+{
+  "encoder_bytes": 22291179,
+  "decoder_bytes": 12407941,
+  "cases": [
+    {
+      "batch": 1,
+      "length": 1,
+      "encoder_max_abs": 8.96453857421875e-05,
+      "logits_max_abs": 1.2636184692382812e-05,
+      "attention_max_abs": 3.844499588012695e-06,
+      "same_argmax": true
+    },
+    {
+      "batch": 2,
+      "length": 7,
+      "encoder_max_abs": 0.0001049041748046875,
+      "logits_max_abs": 2.9325485229492188e-05,
+      "attention_max_abs": 2.5480985641479492e-06,
+      "same_argmax": true
+    },
+    {
+      "batch": 3,
+      "length": 19,
+      "encoder_max_abs": 0.00010776519775390625,
+      "logits_max_abs": 3.266334533691406e-05,
+      "attention_max_abs": 5.617737770080566e-06,
+      "same_argmax": true
+    }
+  ]
+}

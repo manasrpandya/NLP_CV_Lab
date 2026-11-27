@@ -1,0 +1,74 @@
+{
+  "kind": "cnn",
+  "seed": 42,
+  "train_images": 1000,
+  "val_images": 128,
+  "params": 1574020,
+  "trainable": 1574020,
+  "device": "cuda",
+  "batch_size": 64,
+  "lr": 0.001,
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 5.160792138386022,
+      "val_loss": 4.35389876961865
+    },
+    {
+      "epoch": 2,
+      "train_loss": 4.261181200277962,
+      "val_loss": 3.955323068930557
+    },
+    {
+      "epoch": 3,
+      "train_loss": 3.9529538429722133,
+      "val_loss": 3.775999627009164
+    },
+    {
+      "epoch": 4,
+      "train_loss": 3.7701347815535007,
+      "val_loss": 3.6541552040318996
+    },
+    {
+      "epoch": 5,
+      "train_loss": 3.6389571003960515,
+      "val_loss": 3.573478102276092
+    },
+    {
+      "epoch": 6,
+      "train_loss": 3.5404797441354035,
+      "val_loss": 3.52130616969515
+    },
+    {
+      "epoch": 7,
+      "train_loss": 3.4601938598091673,
+      "val_loss": 3.489950294022687
+    },
+    {
+      "epoch": 8,
+      "train_loss": 3.3923224304288033,
+      "val_loss": 3.457727812314918
+    },
+    {
+      "epoch": 9,
+      "train_loss": 3.3411905861139695,
+      "val_loss": 3.445999486912674
+    },
+    {
+      "epoch": 10,
+      "train_loss": 3.2972995465929134,
+      "val_loss": 3.439646143259328
+    },
+    {
+      "epoch": 11,
+      "train_loss": 3.267081252645387,
+      "val_loss": 3.4353012884249967
+    },
+    {
+      "epoch": 12,
+      "train_loss": 3.244429817030601,
+      "val_loss": 3.429298539449115
+    }
+  ]
+}

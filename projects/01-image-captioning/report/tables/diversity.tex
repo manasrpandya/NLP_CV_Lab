@@ -1,0 +1,13 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Decoding & Images & Vocab & Dist-1 & Dist-2 & Batch ms/img & Single ms \\
+\midrule
+CNN + LSTM & Greedy & 160 & 22 & 0.013 & 0.022 & 11.9 & 28.1 \\
+ViT + GPT-2 & Greedy & 160 & 151 & 0.092 & 0.231 & 37.0 & 153.2 \\
+ViT + GPT-2 & Beam & 160 & 134 & 0.087 & 0.206 & 32.3 & 140.3 \\
+ViT + GPT-2 & Nucleus & 160 & 291 & 0.171 & 0.494 & 29.8 & 138.4 \\
+BLIP-base & Greedy & 160 & 214 & 0.209 & 0.458 & 133.2 & 138.3 \\
+GIT-base & Greedy & 160 & 194 & 0.221 & 0.524 & 301.2 & 228.6 \\
+ViT-GPT2-COCO & Greedy & 160 & 237 & 0.156 & 0.396 & 58.7 & 160.0 \\
+\bottomrule
+\end{tabular}

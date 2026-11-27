@@ -1,0 +1,11 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+Model & Decoding & Images & B4 & METEOR & ROUGE-L & CIDEr & CLIPScore & Single ms \\
+\midrule
+CNN + LSTM & Greedy & 761 & 0.104 & 0.117 & 0.339 & 0.056 & 0.444 & 36.5 \\
+ViT + GPT-2 & Greedy & 761 & 0.116 & 0.136 & 0.360 & 0.160 & 0.585 & 136.8 \\
+BLIP-base & Greedy & 761 & 0.213 & 0.169 & 0.432 & 0.410 & 0.707 & 159.8 \\
+GIT-base & Greedy & 761 & 0.137 & 0.138 & 0.357 & 0.298 & 0.685 & 220.1 \\
+ViT-GPT2-COCO & Greedy & 761 & 0.160 & 0.173 & 0.417 & 0.357 & 0.695 & 148.1 \\
+\bottomrule
+\end{tabular}
