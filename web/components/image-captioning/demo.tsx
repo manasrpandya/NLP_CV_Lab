@@ -197,8 +197,10 @@ export function Demo() {
           {error && <p role="alert" className="mt-3 break-words text-sm">{error}</p>}
           {status && <p role="status" className="mt-3 text-sm text-mute">{status}</p>}
           {loading && (
-            <div role="status" className="absolute inset-0 flex items-center justify-center rounded-md bg-card/95 p-4 text-center text-sm">
-              {loading}
+            <div role="status" className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-card p-4 text-center text-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={image.src} alt="" className="absolute h-full w-full object-cover opacity-20" />
+              <span className="relative rounded-md bg-card/90 px-3 py-2">{loading}</span>
             </div>
           )}
         </div>
