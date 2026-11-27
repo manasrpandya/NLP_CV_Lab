@@ -91,7 +91,8 @@ def write_summary(m, results, out):
             f" With the browser's int8 encoder graphs and Python preprocessing on {q['n']} test posts, "
             f"the combined label matched the original encoders on {100 * z['label_agreement']:.1f}\\% "
             f"of posts. Macro-F1 was {fmt(z['quantized']['macro_f1'])} for those graphs and "
-            f"{fmt(z['native']['macro_f1'])} for the original encoder features."
+            f"{fmt(z['native']['macro_f1'])} for the original encoder features. "
+            f"The mean absolute change in caption weight was {fmt(q['mean_caption_weight_abs_error'])}."
         )
     for file, value in text.items():
         (out / f"{file}.tex").write_text(value + "\n")
@@ -151,7 +152,7 @@ def make(results, site):
         ],
     }
     for name, t in tabs.items():
-        (out / f"{name}.tex").write_text(tex(t))
+        (out / f"{name}.tex").write_text(tex(t) + r"\bottomrule" + "\n")
     write_summary(m, results, out)
     if site is not None:
         keys = ("text", "image", "late", "late_tuned", "early", "early_matched", "gate")

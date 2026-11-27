@@ -31,3 +31,8 @@ has the training code, split and preprocessing details, test results, and the re
 the head was trained on English social media posts with pooled weak labels. it sometimes flips a correct
 caption prediction and has limited coverage of literal positive/negative conflicts because these were
 excluded when the benchmark labels were pooled.
+
+on the 451-post grouped test split, the gated model scored 0.721 accuracy and 0.655 macro-F1.
+equal late fusion scored 0.666 macro-F1 and matched early fusion scored 0.685.
+with the int8 browser encoder graphs and Python preprocessing, the gate scored 0.654 macro-F1
+and agreed with the original encoders' gated label on 88.2% of posts.

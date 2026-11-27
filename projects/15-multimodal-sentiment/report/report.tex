@@ -63,7 +63,6 @@ The source list already applies the conflict filter.
 Split & Negative & Neutral & Positive & Total \\
 \midrule
 \input{tables/data.tex}
-\bottomrule
 \end{tabular}
 \end{table}
 
@@ -113,7 +112,7 @@ caption and image vectors. A matched variant also gets the three RoBERTa logits.
 
 Each probe is selected on validation macro-F1 across five regularization strengths and two class
 weighting schemes. One scalar temperature per probe is fit on validation cross-entropy after
-selection. This matters for the blends because an overconfident probe can dominate a raw score average.
+selection. Two grid fits reached the iteration cap. The selected probes both used $C=0.001$. This matters for the blends because an overconfident probe can dominate a raw score average.
 
 \subsection{Learned Gate}
 
@@ -139,6 +138,11 @@ logit scales or similar same-class scores.
 
 \input{tables/summary.tex}
 
+The image-only classifier was the stronger standalone baseline. The matched early-fusion model
+had the best point estimate. The learned gate beat the caption-only model, and its interval
+against the equal blend crossed zero. The point estimate was lower than the equal blend, so
+this experiment gives no evidence that per-post weighting is better than a simple average.
+
 \begin{table}[H]
 \centering
 \caption{Test accuracy and macro-F1. Agree and disagree are defined by the standalone predictions.
@@ -148,7 +152,6 @@ The last two rows rerun the trained gate with a zeroed input.}
 Method & Acc. & Macro-F1 & Agree F1 & Disagree F1 \\
 \midrule
 \input{tables/main.tex}
-\bottomrule
 \end{tabular}
 \end{table}
 
@@ -161,30 +164,29 @@ row are in \texttt{results/metrics.json}.}
 Method & Negative & Neutral & Positive \\
 \midrule
 \input{tables/classes.tex}
-\bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.63\linewidth]{figs/confusion.pdf}
-\caption{Gated-fusion confusion matrix. Each cell gives a test count and its share of the true class.}
-\end{figure}
+The confusion matrix appears in the appendix.
 
 \clearpage
 \section{Agreement and Gate Weights}
 
 \input{tables/disagreement.tex}
 
+The gate often committed more strongly to one expert than a constant blend would. On the
+disagreement group, the equal average beat it by 2.8 macro-F1 points. The extra flexibility
+gave the gate a way to override the caption, including on posts where the caption was already right.
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\linewidth]{figs/subsets.pdf}
+\includegraphics[height=0.205\textheight]{figs/subsets.pdf}
 \caption{Macro-F1 on the two groups defined by the standalone predictions.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\linewidth]{figs/gate.pdf}
+\includegraphics[height=0.157\textheight]{figs/gate.pdf}
 \caption{Caption weights for the two groups, normalized within each group.}
 \end{figure}
 
@@ -198,7 +200,6 @@ Method & Negative & Neutral & Positive \\
 Method & Acc. & Macro-F1 & Acc. & Macro-F1 \\
 \midrule
 \input{tables/annotators.tex}
-\bottomrule
 \end{tabular}
 \end{table}
 
@@ -209,7 +210,7 @@ Method & Acc. & Macro-F1 & Acc. & Macro-F1 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figs/examples.pdf}
+\includegraphics[width=0.91\linewidth]{figs/examples.pdf}
 \caption{Held-out posts where the gate changes the caption-only label. Captions are paraphrased,
 and the visual cues are described so the original posts need not be republished. The pooled label
 is shown as the annotation.}
@@ -225,8 +226,8 @@ what each modality can do when trained for that setup.
 
 \subsection{Limitations}
 
-The labels pool two perceived sentiments and come from a single annotator per pair. The neutral class is
-much smaller, and a post with a factual caption can become polar under the pooling rule. A gate that
+The labels pool two perceived sentiments and come from a single annotator per pair. Some legacy captions contain garbled characters, and the set includes non-English text.
+The neutral class is much smaller, and a post with a factual caption can become polar under the pooling rule. A gate that
 leans toward the image can help with an ambiguous or lightly ironic caption, but the data do not label
 sarcasm. A visual sentiment classifier may also learn associations with recurring objects, celebrities,
 or photographic styles. The group split addresses exact duplicates in the supplied media after
@@ -296,7 +297,6 @@ scores in the agreement group because their predicted classes there are identica
 Method & Agree & Disagree \\
 \midrule
 \input{tables/subsets.tex}
-\bottomrule
 \end{tabular}
 \end{table}
 
@@ -308,9 +308,14 @@ Method & Agree & Disagree \\
 Test group & Mean & Median & 10th percentile & 90th percentile \\
 \midrule
 \input{tables/gate.tex}
-\bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.185\textheight]{figs/confusion.pdf}
+\caption{Gated-fusion confusion matrix. Each cell gives a test count and its share of the true class.}
+\end{figure}
 
 \end{document}
 

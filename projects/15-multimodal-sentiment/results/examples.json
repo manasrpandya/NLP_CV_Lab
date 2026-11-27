@@ -1,0 +1,17 @@
+[
+  {
+    "id": "3897",
+    "title": "A menu description with a plated dessert",
+    "description": "The caption lists dessert ingredients. The photo shows a plated dessert with chocolate, fruit and a decorative topping. The gate follows the positive photo score."
+  },
+  {
+    "id": "1451",
+    "title": "Playful words with an unsettling photo",
+    "description": "The caption uses upbeat party and fun tags. The photo shows elaborate Halloween makeup, including a painted red grin. The gate follows the negative photo score."
+  },
+  {
+    "id": "3903",
+    "title": "An excited caption overridden by the photo",
+    "description": "The caption praises a vintage car's paint job. The photo shows the car parked on grass. The gate follows the neutral photo score and loses the positive judgment."
+  }
+]

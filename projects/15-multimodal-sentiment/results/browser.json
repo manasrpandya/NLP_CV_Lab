@@ -1,0 +1,55 @@
+{
+  "n": 451,
+  "quantized_models": {
+    "caption": "Xenova/clip-vit-base-patch32/onnx/text_model_quantized.onnx",
+    "image": "Xenova/clip-vit-base-patch32/onnx/vision_model_quantized.onnx",
+    "tweet": "Xenova/twitter-roberta-base-sentiment-latest/onnx/model_quantized.onnx"
+  },
+  "mean_clip_cosine": {
+    "caption": 0.7778630256652832,
+    "image": 0.9262255430221558
+  },
+  "mean_tweet_abs_error": 0.1661279797554016,
+  "mean_caption_weight_abs_error": 0.154434934258461,
+  "models": {
+    "text": {
+      "label_agreement": 0.9512195121951219,
+      "native": {
+        "n": 451,
+        "accuracy": 0.5676274944567627,
+        "macro_f1": 0.5045778230851384
+      },
+      "quantized": {
+        "n": 451,
+        "accuracy": 0.5720620842572062,
+        "macro_f1": 0.5244838319462637
+      }
+    },
+    "visual": {
+      "label_agreement": 0.9090909090909091,
+      "native": {
+        "n": 451,
+        "accuracy": 0.6718403547671841,
+        "macro_f1": 0.6175775403267733
+      },
+      "quantized": {
+        "n": 451,
+        "accuracy": 0.647450110864745,
+        "macro_f1": 0.5975780846193607
+      }
+    },
+    "fused": {
+      "label_agreement": 0.8824833702882483,
+      "native": {
+        "n": 451,
+        "accuracy": 0.720620842572062,
+        "macro_f1": 0.6550816352203597
+      },
+      "quantized": {
+        "n": 451,
+        "accuracy": 0.7161862527716186,
+        "macro_f1": 0.6536014417917098
+      }
+    }
+  }
+}
