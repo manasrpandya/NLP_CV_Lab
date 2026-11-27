@@ -1,0 +1,133 @@
+import argparse
+import json
+import random
+import subprocess
+import tarfile
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torch.utils.data import Dataset
+
+karpathy = "https://media.githubusercontent.com/media/Delphboy/karpathy-splits/main"
+hub = "https://huggingface.co/datasets"
+specials = ["<pad>", "<bos>", "<eos>", "<unk>"]
+
+
+def fetch(url, dst):
+    if not dst.exists():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dst.with_suffix(dst.suffix + ".part")
+        subprocess.run(["curl", "-fLsS", "--retry", "4", url, "-o", str(tmp)], check=True)
+        tmp.replace(dst)
+    return dst
+
+
+def layout(root, name):
+    p = fetch(f"{karpathy}/dataset_{name}.json", root / f"dataset_{name}.json")
+    return {r["filename"]: r for r in json.loads(p.read_text())["images"]}
+
+
+def prepare(root, name):
+    import pyarrow.parquet as pq
+
+    entries = layout(root, name)
+    out = root / name
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    splits = {"train", "val", "test"} if name == "flickr8k" else {"test"}
+    if all((out / f"{s}.json").exists() for s in splits):
+        return
+    if name == "flickr8k":
+        source = f"{hub}/intro/flickr8k/resolve/refs%2Fconvert%2Fparquet/default"
+        for split, count in [("test", 1), ("dev", 1), ("train", 2)]:
+            for i in range(count):
+                file = f"{i:04d}.parquet"
+                p = fetch(f"{source}/{split}/{file}?download=true", root / f"{split}-{file}")
+                for batch in pq.ParquetFile(p).iter_batches(batch_size=32, columns=["image"]):
+                    for im in batch.column(0).to_pylist():
+                        dst = out / "images" / Path(im["path"]).name
+                        if dst.name in entries and not dst.exists():
+                            dst.write_bytes(im["bytes"])
+    else:
+        source = f"{hub}/clip-benchmark/wds_flickr30k/resolve/main/test"
+        for i in range(5):
+            p = fetch(f"{source}/{i}.tar?download=true", root / f"flickr30k-{i}.tar")
+            with tarfile.open(p) as archive:
+                for item in archive:
+                    filename = Path(item.name).name
+                    if filename in entries and item.isfile():
+                        (out / "images" / filename).write_bytes(archive.extractfile(item).read())
+    for split in sorted(splits):
+        samples = [
+            {"image": name, "refs": [s["raw"].strip() for s in r["sentences"]],
+             "tokens": [s["tokens"] for s in r["sentences"]]}
+            for name, r in entries.items()
+            if r["split"] == split and (out / "images" / name).exists()
+        ]
+        expected = sum(r["split"] == split for r in entries.values())
+        print(f"{name} {split}: {len(samples)}/{expected}", flush=True)
+        if len(samples) != expected:
+            raise ValueError(f"{name}/{split} is missing {expected - len(samples)} images")
+        (out / f"{split}.json").write_text(json.dumps(sorted(samples, key=lambda r: r["image"])))
+
+
+def rows(root, split, limit=0, seed=42):
+    samples = json.loads((root / f"{split}.json").read_text())
+    return sorted(random.Random(seed).sample(samples, limit), key=lambda r: r["image"]) if limit else samples
+
+
+def vocab(samples, min_count=2):
+    counts = Counter(w for r in samples for sent in r["tokens"] for w in sent)
+    return specials + sorted(w for w, n in counts.items() if n >= min_count and w not in specials)
+
+
+def image_tensor(p, size, mean=(0.5,) * 3, std=(0.5,) * 3):
+    with Image.open(p) as im:
+        a = np.asarray(im.convert("RGB").resize((size, size), Image.Resampling.BILINEAR))
+    a = torch.from_numpy(a.copy()).permute(2, 0, 1).float().div_(255)
+    return (a - torch.tensor(mean)[:, None, None]) / torch.tensor(std)[:, None, None]
+
+
+class Images(Dataset):
+    def __init__(self, root, samples, size=224, mean=(0.5,) * 3, std=(0.5,) * 3):
+        self.root, self.samples = root, samples
+        self.size, self.mean, self.std = size, mean, std
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, i):
+        return image_tensor(self.root / "images" / self.samples[i]["image"], self.size, self.mean, self.std)
+
+
+class Captions(Dataset):
+    def __init__(self, images, samples, words, length=26):
+        self.images = images
+        self.ids = {w: i for i, w in enumerate(words)}
+        self.length = length
+        self.pairs = [(i, self.encode(sent)) for i, r in enumerate(samples) for sent in r["tokens"]]
+
+    def encode(self, sent):
+        ids = [1] + [self.ids.get(w, 3) for w in sent[:self.length - 2]] + [2]
+        return torch.tensor(ids + [0] * (self.length - len(ids)))
+
+    def __getitem__(self, i):
+        idx, ids = self.pairs[i]
+        return self.images[idx], ids
+
+    def __len__(self):
+        return len(self.pairs)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--root", type=Path, default=Path("data"))
+    p.add_argument("--name", choices=["flickr8k", "flickr30k"], default="flickr8k")
+    args = p.parse_args()
+    prepare(args.root, args.name)
+
+
+if __name__ == "__main__":
+    main()
