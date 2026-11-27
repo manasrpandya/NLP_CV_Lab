@@ -9,7 +9,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from cap.data import Captions, Images, rows, vocab
-from cap.model import CnnLstm, make_vit
+from cap.model import CnnLstm, encoder_id, make_vit
 
 
 @torch.inference_mode()
@@ -64,7 +64,7 @@ def run(args):
     words = vocab(train)
     (args.out / "words.json").write_text(json.dumps(words))
     scratch = args.kind == "cnn"
-    model = (CnnLstm(len(words)) if scratch else make_vit(len(words))).to(device)
+    model = (CnnLstm(len(words)) if scratch else make_vit(len(words), args.encoder)).to(device)
     net = model if scratch else model.decoder
     loaders = []
     for split, samples in [("train", train), ("val", val)]:
@@ -121,6 +121,7 @@ def main():
     p.add_argument("kind", choices=["cnn", "vit"])
     p.add_argument("--data", type=Path, default=Path("data/flickr8k"))
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--encoder", default=encoder_id)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--train-limit", type=int, default=0)
     p.add_argument("--val-limit", type=int, default=0)

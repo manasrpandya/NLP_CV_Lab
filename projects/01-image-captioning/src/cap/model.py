@@ -58,8 +58,8 @@ class CnnLstm(nn.Module):
         return self.decode(self.encode(x), ids)[0]
 
 
-def make_vit(n):
-    enc = ViTModel.from_pretrained(encoder_id, add_pooling_layer=False)
+def make_vit(n, encoder=encoder_id):
+    enc = ViTModel.from_pretrained(encoder, add_pooling_layer=False)
     dec = GPT2LMHeadModel(GPT2Config(
         vocab_size=n, n_positions=32, n_embd=192, n_layer=4, n_head=4,
         is_decoder=True, add_cross_attention=True, use_cache=False,
