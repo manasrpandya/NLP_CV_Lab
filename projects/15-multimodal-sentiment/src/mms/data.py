@@ -88,7 +88,8 @@ def prepare(data):
     counts = Counter()
     rows = []
     with ZipFile(data / "mvsa.zip") as archive, (data / "labels.csv").open() as f:
-        members = {Path(n).name: n for n in archive.namelist() if "/__MACOSX/" not in n}
+        members = {Path(n).name: n for n in archive.namelist() if "__MACOSX" not in Path(n).parts}
+        media_pairs = sum(key.endswith(".jpg") and f"{key[:-4]}.txt" in members for key in members)
         for ident, yy, tt, ii in csv.reader(f):
             counts["label_rows"] += 1
             y, t, im = (label_ids[int(k)] for k in (yy, tt, ii))
@@ -137,7 +138,7 @@ def prepare(data):
             rows[i]["split"] = split
             rows[i]["group"] = int(groups[i])
     stats = {
-        "cleaning": dict(counts),
+        "cleaning": {"media_pairs": media_pairs, **dict(counts)},
         "groups": len(set(groups)),
         "modality_annotations_disagree": sum(r["txt_y"] != r["im_y"] for r in rows),
         "split_labels": {
