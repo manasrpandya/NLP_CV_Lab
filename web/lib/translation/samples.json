@@ -1,0 +1,26 @@
+[
+  {
+    "source": "The train leaves at seven in the morning.",
+    "label": "travel",
+    "scratch": "",
+    "tuned": ""
+  },
+  {
+    "source": "Where can I buy fresh vegetables?",
+    "label": "shopping",
+    "scratch": "",
+    "tuned": ""
+  },
+  {
+    "source": "Please save your work before closing the window.",
+    "label": "computers",
+    "scratch": "",
+    "tuned": ""
+  },
+  {
+    "source": "The children played outside after the rain stopped.",
+    "label": "everyday",
+    "scratch": "",
+    "tuned": ""
+  }
+]
