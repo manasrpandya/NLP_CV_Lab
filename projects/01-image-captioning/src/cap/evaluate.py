@@ -141,7 +141,8 @@ def run(args):
     if device.type == "cuda":
         torch.cuda.empty_cache()
     scores, each = caption_scores([s["refs"] for s in samples], caps)
-    clip = clip_scores(paths, caps, device, args.batch_size, args.clip_graph) if args.clip else [None] * len(caps)
+    clip = clip_scores(paths, caps, device, args.batch_size, args.clip_graph) if args.clip else None
+    clip = clip if clip is not None else [None] * len(caps)
     out = {"kind": args.kind, "mode": "greedy" if is_ref else args.mode, "images": len(samples),
            "dataset": args.data.name, "split": args.split, "seed": args.seed, "params": params,
            "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,

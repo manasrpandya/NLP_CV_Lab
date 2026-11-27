@@ -121,11 +121,13 @@ Scores use all five references. BLEU-1 through BLEU-4 measure clipped n-gram pre
 brevity penalty \cite{bleu}. METEOR gives partial credit for lexical variants and accounts for
 word order \cite{meteor}. ROUGE-L uses the longest common subsequence \cite{rouge}. CIDEr measures
 TF-IDF weighted n-gram agreement \cite{cider}. CLIPScore uses $2.5\max(0,\cos(v_I,v_y))$
-from CLIP ViT-B/32 image and caption embeddings \cite{clipscore}. It needs no reference and may
+from CLIP ViT-B/32 image and caption embeddings \cite{clipscore}. I prefix each candidate with
+A photo depicts before encoding it. The score may
 give a high score to a broad description that misses the activity. Diversity is the number of
 generated word types and the ratios of unique to total unigrams and bigrams. Speed measures
 preprocessing and generation after a warm-up, divided by the number of images in each batch.
-Model loading and metric calculation are excluded.
+I also report the median of 12 single-image calls with attention capture off. Model loading
+and metric calculation are outside these timings.
 
 \section{Results}
 
@@ -166,9 +168,8 @@ per-image CIDEr range. The reference shown is the first of the five used in scor
 \figurefile{attention}{0.97}{Cross-attention for selected output words, averaged over the four heads of the
 final decoder layer. I omit the image-level token and normalise colour intensity within each overlay.}
 
-The heatmaps tell where the final cross-attention layer reads, which can make good cases and
-failure cases easier to inspect. They are not a segmentation mask or a test of which regions
-caused a word. Residual paths carry information from previous layers, and the ViT patches have
+The heatmaps show the patch weights of the final cross-attention layer. Interpreting them as
+segmentation masks or evidence of which patches caused a word would require additional tests. Residual paths carry information from previous layers, and the ViT patches have
 already mixed information. Text may also reflect frequent training patterns even when the image
 only weakly supports a prediction.
 
