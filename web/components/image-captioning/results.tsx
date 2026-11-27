@@ -44,6 +44,9 @@ export function Results() {
           ))}
         </div>
       )}
+      {subset === "flickr30k" && (
+        <p className="mb-3 text-sm text-mute">this test excludes photos that also appear in Flickr8k.</p>
+      )}
       <div className="space-y-2">
         {main.map((r) => (
           <div key={r.kind} className="grid grid-cols-[minmax(7.5rem,auto)_1fr_3rem] items-center gap-2 text-sm">

@@ -16,8 +16,8 @@ export const projs: proj[] = [
     slug: "image-captioning",
     title: "image caption generation",
     area: "multi",
-    blurb: "describe an image in one sentence.",
-    status: "todo",
+    blurb: "turn a photo into a caption and tap a word to see where the model looked, in your browser.",
+    status: "live",
   },
 
   {
