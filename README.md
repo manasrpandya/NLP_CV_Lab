@@ -21,7 +21,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 12 | table detection & extraction | live | [pdf](projects/12-table-extraction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/table-extraction) |
 | 13 | signboard text recognition & translation | todo | | |
 | 14 | product recognition & description | todo | | |
-| 15 | multimodal sentiment analysis | todo | | |
+| 15 | multimodal sentiment analysis | live | [pdf](projects/15-multimodal-sentiment/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/multimodal-sentiment) |
 
 ## layout
 

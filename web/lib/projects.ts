@@ -142,8 +142,8 @@ export const projs: proj[] = [
     slug: "multimodal-sentiment",
     title: "multimodal sentiment analysis",
     area: "multi",
-    blurb: "sentiment from text and image together.",
-    status: "todo",
+    blurb: "see what changes when a photo and a caption tell different stories.",
+    status: "live",
   },
 ];
 
