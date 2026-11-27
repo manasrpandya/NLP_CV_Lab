@@ -1,5 +1,6 @@
 import { Shell } from "@/components/shell";
 import { Demo } from "@/components/image-captioning/demo";
+import { Results } from "@/components/image-captioning/results";
 import { More } from "@/components/ui/tip";
 
 export const metadata = { title: "image caption generation / nlp & cv lab" };
@@ -15,6 +16,7 @@ export default function Page() {
         turn a photo into a caption and tap a word to see which parts of the picture got attention, right in your browser.
       </p>
       <Demo />
+      <Results />
       <section className="mt-12 max-w-2xl border-t border-line">
         <More title="how does the model write?">
           <p>the image encoder divides the photo into a grid. the text decoder reads the grid and adds one word at a time.</p>
