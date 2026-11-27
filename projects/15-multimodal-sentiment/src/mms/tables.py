@@ -28,6 +28,74 @@ def tex(rows):
     return "".join(" & ".join(map(str, row)) + r" \\" + "\n" for row in rows)
 
 
+def write_summary(m, results, out):
+    ms = m["models"]
+    data = m["data"]
+    clean = data["cleaning"]
+    top = max(ms, key=lambda k: ms[k]["macro_f1"])
+    gt = ms["gate"]
+    ci = m["gate_ci_vs_equal"]
+    ci_t = m["gate_ci_vs_text"]
+    ci_e = m["gate_ci_vs_matched"]
+    wt = m["gate_weight"]
+    ch = m["changes"]
+    group_a, group_d = gt["agree"], gt["disagree"]
+    text = {
+        "cleaning": (
+            f"The mirror contains {clean['media_pairs']:,} text--image pairs. All "
+            f"{clean['label_rows']:,} IDs in the valid-pair list had a readable caption and image. "
+            f"The retained posts span {data['groups']:,} duplicate groups. "
+            f"The two modality annotations differ for {data['modality_annotations_disagree']:,} retained posts."
+        ),
+        "summary": (
+            f"Gated fusion scored {fmt(gt['accuracy'])} accuracy and {fmt(gt['macro_f1'])} macro-F1 "
+            f"across {gt['n']} held-out posts. The highest macro-F1 was {fmt(ms[top]['macro_f1'])} "
+            f"from {cap[top]}. The paired 95\\% group bootstrap interval for the macro-F1 difference "
+            f"(gate minus comparator) was [{fmt(ci[0])}, {fmt(ci[1])}] relative to the equal average, "
+            f"[{fmt(ci_t[0])}, {fmt(ci_t[1])}] relative to the caption, and "
+            f"[{fmt(ci_e[0])}, {fmt(ci_e[1])}] relative to matched early fusion. "
+            f"These intervals use 2,000 draws from the fixed test split."
+        ),
+        "disagreement": (
+            f"The standalone predictions matched on {group_a['n']} test posts and disagreed on "
+            f"{group_d['n']}. On disagreements the gate scored {fmt(group_d['macro_f1'])} macro-F1, "
+            f"compared with {fmt(ms['late']['disagree']['macro_f1'])} for the equal average and "
+            f"{fmt(ms['late_tuned']['disagree']['macro_f1'])} for the tuned constant blend. "
+            f"The mean caption weight was {fmt(wt['agree']['mean'])} on agreements and "
+            f"{fmt(wt['disagree']['mean'])} on disagreements. The 10th to 90th percentile range across "
+            f"all posts was {fmt(wt['all']['quantiles'][0])} to {fmt(wt['all']['quantiles'][1])}."
+        ),
+        "changes": (
+            f"Adding the image changed the caption-only label on {ch['n']} posts. "
+            f"{ch['fixes']} changes matched the pooled annotation after an initial caption error. "
+            f"{ch['breaks']} changed a correct caption prediction into an error. On disagreements the "
+            f"gate matched the standalone image prediction {ch['gate_chooses_image_when_disagree']} times. "
+            f"Zeroing the caption features gave {fmt(ms['no_text']['macro_f1'])} macro-F1. "
+            f"Zeroing image features gave {fmt(ms['no_image']['macro_f1'])}."
+        ),
+    }
+    onnx = load(results / "onnx.json")
+    err = max(max(p["max_abs_error"].values()) for p in onnx["parity"])
+    text["deployment"] = (
+        f"The export contains {m['gate_parameters']:,} learned parameters, including both probes, "
+        f"and occupies {onnx['bytes'] / 1000:.1f} kB. I checked ONNX Runtime against PyTorch on held-out "
+        f"batches of size 1 and 17. The largest absolute difference across all outputs was "
+        f"${err:.2g}$."
+    )
+    p = results / "browser.json"
+    if p.exists():
+        q = load(p)
+        z = q["models"]["fused"]
+        text["deployment"] += (
+            f" With the browser's int8 encoder graphs and Python preprocessing on {q['n']} test posts, "
+            f"the combined label matched the original encoders on {100 * z['label_agreement']:.1f}\\% "
+            f"of posts. Macro-F1 was {fmt(z['quantized']['macro_f1'])} for those graphs and "
+            f"{fmt(z['native']['macro_f1'])} for the original encoder features."
+        )
+    for file, value in text.items():
+        (out / f"{file}.tex").write_text(value + "\n")
+
+
 def make(results, site):
     m = load(results / "metrics.json")
     ms = m["models"]
@@ -83,6 +151,7 @@ def make(results, site):
     }
     for name, t in tabs.items():
         (out / f"{name}.tex").write_text(tex(t))
+    write_summary(m, results, out)
     if site is not None:
         keys = ("text", "image", "late", "late_tuned", "early", "early_matched", "gate")
         fields = ("n", "accuracy", "macro_f1")
