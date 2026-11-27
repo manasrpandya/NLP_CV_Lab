@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Automatic Image Captioning:\\A Spatial LSTM and a Vision Transformer}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 01}
+\date{November 2026}
+
+\newcommand{\figurefile}[3]{%
+  \IfFileExists{figs/#1.pdf}{%
+    \begin{figure}[H]\centering\includegraphics[width=#2\linewidth]{figs/#1.pdf}\caption{#3}\end{figure}%
+  }{}%
+}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Live demo: \url{https://nlp-cv-lab.vercel.app/p/image-captioning}\\
+Code: \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/01-image-captioning}\\
+Model: \url{https://huggingface.co/manasrpandya/flickr-cap-onnx}
+\end{center}
+
+\section{Aim}
+
+An image captioner must recognise what is present and decide which details belong in one sentence.
+A fluent sentence can still be wrong. A photo of a child sitting on a swing can produce a plausible
+caption about playing in a park, even if the swing is the main object. I wanted to see how much
+a small captioner could learn from Flickr8k and how its errors varied with the way it picked words.
+
+I built two captioners. The first jointly learns a convolutional image encoder and a recurrent decoder
+from Flickr8k. The second freezes a Vision Transformer (ViT) pretrained for image classification and
+learns a GPT-2 style cross-attention decoder. Both produce spatial attention weights for each output
+word. BLIP-base, GIT-base and ViT-GPT2-COCO are the pretrained reference checkpoints used by the
+evaluation code. The browser demo uses the smaller ViT and the decoder trained on Flickr8k.
+
+\section{Background}
+
+Show, Attend and Tell \cite{xu} replaces a single pooled image vector with a grid of features.
+The decoder uses its previous hidden state to pick a weighted combination of the grid cells. The
+attention distribution varies with the next word. ViT \cite{vit} also keeps a grid, represented as a
+sequence of image patches. A language model with cross-attention can read those patches at every
+text position and in several layers.
+
+The pretrained reference models learned from different sources. BLIP \cite{blip} uses image-text
+pretraining with caption bootstrapping, GIT \cite{git} trains generation directly from image-text
+pairs, and ViT-GPT2-COCO pairs a ViT with a GPT-2 decoder fine-tuned on COCO captions. A comparison
+on the same test images measures how those particular checkpoints transfer to Flickr. Their
+training sets, parameter counts and image sizes differ, so the comparison cannot isolate the
+effect of the architecture.
+
+\section{Data}
+
+Flickr8k contains outdoor and everyday photographs with five independently written captions per
+image \cite{flickr8k}. I matched the image files by filename to the Karpathy and Fei-Fei split
+\cite{karpathy}. The prescribed split contains 6,000 train, 1,000 validation and 1,000 test images.
+The data loader checks split coverage and can prepare a seeded subsample without mixing images
+between splits. Table~\ref{tab:overlap} states the test size for each run. Flickr30k transfer uses
+a separate set of test photos and no fitting on that set. Flickr30k images are matched to their
+Karpathy entries by the set of five normalised references.
+
+Each sampled image contributes all five sentences to the training data. The word vocabulary is
+built only from training captions, using the published tokens and a minimum frequency of two.
+I add beginning, end, unknown and padding symbols. A caption is capped at 26 positions including
+the beginning and end markers. Validation cross-entropy ignores padding. During scoring, the
+five raw references are sent to the same PTB tokenizer as the output captions. Test references
+are also kept outside the browser model and the decoder vocabulary.
+
+\section{Method}
+
+\subsection{Convolutional Encoder and LSTM}
+
+Four stride-two convolutions reduce a 96 by 96 RGB image to a $6\times6$ grid. At step $t$, the
+model scores each cell $f_i$ against the previous LSTM state $h_{t-1}$:
+\begin{equation}
+ e_{ti} = u^\top \tanh(W_f f_i+W_h h_{t-1}), \qquad
+ a_{ti} = \operatorname{softmax}_i(e_{ti}), \qquad
+ g_t = \sum_i a_{ti} f_i.
+\end{equation}
+The decoder gates $g_t$ with a projection of the previous state and passes it to an LSTM cell
+together with the embedding of the previous word. The average of the grid initializes the
+hidden and cell states. All weights, including the image encoder, start from random initialization.
+
+\subsection{Frozen ViT and GPT-2 Decoder}
+
+The second model resizes RGB images to 224 by 224 and normalises each channel to $[-1,1]$.
+A ViT-Tiny image classifier supplies its final hidden states. These contain 196 patch vectors
+of width 192 and one image-level token. I remove the classifier head and freeze the encoder.
+The training loop caches those vectors once in half precision. A four-layer GPT-2 decoder
+with a width of 192 and four heads is initialized from scratch. At every layer, masked self-attention
+reads the preceding caption tokens, then cross-attention reads the image vectors. The input
+embedding and language-model head share weights.
+
+The decoder estimates
+\begin{equation}
+  p(y\mid I) = \prod_{t=1}^{T} p(y_t \mid y_{<t}, f(I)).
+\end{equation}
+I use teacher forcing and minimise per-token cross-entropy. AdamW, a cosine learning rate schedule
+and gradient clipping at 1 are the same for both captioners. Model selection uses the lowest
+validation loss. I used a local RTX 2050 after Colab failed to assign a T4.
+
+\figurefile{learning}{0.86}{Training and validation cross-entropy. The validation minima select checkpoints.}
+
+\section{Experiments}
+
+I compare greedy generation, beam search of width three, and nucleus sampling with temperature
+0.85 and cumulative probability 0.9. Greedy generation makes one locally best choice per step.
+Beam search keeps three partial sentences by accumulated log probability and uses a length
+penalty to rank the final candidates. Nucleus sampling draws from the smallest probability mass
+containing at least $90\%$ of the distribution. The own-model decoders mask the unknown, padding
+and start symbols, write at least two words and stop after the end token or 22 generation steps.
+The pretrained references use their own tokenizers and greedy generation.
+
+Scores use all five references. BLEU-1 through BLEU-4 measure clipped n-gram precision with a
+brevity penalty \cite{bleu}. METEOR gives partial credit for lexical variants and accounts for
+word order \cite{meteor}. ROUGE-L uses the longest common subsequence \cite{rouge}. CIDEr measures
+TF-IDF weighted n-gram agreement \cite{cider}. CLIPScore uses $2.5\max(0,\cos(v_I,v_y))$
+from CLIP ViT-B/32 image and caption embeddings \cite{clipscore}. It needs no reference and may
+give a high score to a broad description that misses the activity. Diversity is the number of
+generated word types and the ratios of unique to total unigrams and bigrams. Speed measures
+preprocessing and generation after a warm-up, divided by the number of images in each batch.
+Model loading and metric calculation are excluded.
+
+\section{Results}
+
+\begin{table}[H]
+\centering\scriptsize
+\IfFileExists{tables/overlap.tex}{\input{tables/overlap}}{Evaluation pending.}
+\caption{Flickr8k caption scores. BLEU columns correspond to orders one through four.
+Scores use the same five references per evaluated image.}
+\label{tab:overlap}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\IfFileExists{tables/diversity.tex}{\input{tables/diversity}}{Evaluation pending.}
+\caption{Flickr8k diversity and warm throughput as milliseconds per image. Dist-1 and Dist-2 depend
+on corpus size and caption length, so compare them on the same images.}
+\end{table}
+
+\figurefile{size}{0.89}{CIDEr versus parameter count for the greedy runs. Parameter count includes
+the frozen image encoder.}
+
+\IfFileExists{tables/discussion.tex}{\input{tables/discussion}}{}
+
+\IfFileExists{tables/has-transfer.tex}{
+  \begin{table}[H]
+  \centering\small
+  \input{tables/transfer}
+  \caption{Transfer to the Flickr30k Karpathy test split. No weights or decoding parameters are fitted
+  on the Flickr30k data.}
+  \end{table}
+}{}
+
+\subsection{Examples and Attention}
+
+\figurefile{examples}{0.91}{Examples from the evaluated test images ordered at opposite ends of the
+per-image CIDEr range. The reference shown is the first of the five used in scoring.}
+
+\figurefile{attention}{0.97}{Cross-attention for selected output words, averaged over the four heads of the
+final decoder layer. I omit the image-level token and normalise colour intensity within each overlay.}
+
+The heatmaps tell where the final cross-attention layer reads, which can make good cases and
+failure cases easier to inspect. They are not a segmentation mask or a test of which regions
+caused a word. Residual paths carry information from previous layers, and the ViT patches have
+already mixed information. Text may also reflect frequent training patterns even when the image
+only weakly supports a prediction.
+
+\section{Browser Demo}
+
+I export the trained ViT encoder and the GPT-2 decoder as two ONNX graphs. The encoder runs once
+per image. The decoder takes the entire current prefix and returns logits and spatial weights for
+every prefix position. The export tests ONNX against PyTorch at several batch sizes and prefix
+lengths. Independently of the overlap scores, this checks whether export changes the numerical
+outputs or the maximum-logit token.
+
+The page downloads the model through Transformers.js and does inference in a worker, using
+WebGPU where it runs and WebAssembly as a fallback. Safe mode uses greedy generation. Creative
+mode samples the next word. Three more passes sample alternative sentences, with repeated
+captions filtered out. A tap on a word overlays its stored patch weights on the photo. Uploaded
+photos are decoded in the browser.
+
+\section{Reproduction and Limits}
+
+Run the commands in the project README to prepare the data, train the two models, evaluate the
+five checkpoints, export ONNX and regenerate the figures and tables. A Java runtime is needed
+by the PTB tokenizer and METEOR. The training scripts save the latest optimizer state and the
+best weights separately so a job can continue after a disconnect.
+
+Flickr captions routinely omit background objects and may disagree about details such as colours
+or a person's role. The scores reflect agreement with these descriptions. The dataset has little
+coverage of indoor objects, text in images, or unusual scenes. The browser model can overuse
+phrases from the training set. The ViT baseline compresses each image to a fixed grid and the
+scratch CNN uses an even smaller image, so small subjects may be missed.
+
+\begin{thebibliography}{12}\small
+\bibitem{flickr8k} M. Hodosh, P. Young and J. Hockenmaier. Framing Image Description as a Ranking Task.
+JAIR, 2013.
+\bibitem{karpathy} A. Karpathy and L. Fei-Fei. Deep Visual-Semantic Alignments for Generating Image
+Descriptions. CVPR, 2015.
+\bibitem{xu} K. Xu et al. Show, Attend and Tell: Neural Image Caption Generation with Visual Attention.
+ICML, 2015.
+\bibitem{vit} A. Dosovitskiy et al. An Image Is Worth 16x16 Words: Transformers for Image Recognition
+at Scale. ICLR, 2021.
+\bibitem{blip} J. Li et al. BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language
+Understanding and Generation. ICML, 2022.
+\bibitem{git} J. Wang et al. GIT: A Generative Image-to-Text Transformer for Vision and Language.
+TMLR, 2022.
+\bibitem{bleu} K. Papineni et al. BLEU: A Method for Automatic Evaluation of Machine Translation.
+ACL, 2002.
+\bibitem{meteor} S. Banerjee and A. Lavie. METEOR: An Automatic Metric for MT Evaluation with Improved
+Correlation with Human Judgments. ACL Workshop, 2005.
+\bibitem{rouge} C.-Y. Lin. ROUGE: A Package for Automatic Evaluation of Summaries. ACL Workshop, 2004.
+\bibitem{cider} R. Vedantam, C. L. Zitnick and D. Parikh. CIDEr: Consensus-Based Image Description
+Evaluation. CVPR, 2015.
+\bibitem{clipscore} J. Hessel et al. CLIPScore: A Reference-free Evaluation Metric for Image Captioning.
+EMNLP, 2021.
+\end{thebibliography}
+\end{document}
