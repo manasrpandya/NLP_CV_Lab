@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export hf_repo=manasrpandya/flickr-caption-runs
+repo=manasrpandya/flickr-caption-runs
 python -m cap.data
 
 run() {
-  local kind="$1"
-  shift
-  mkdir -p "runs/$kind"
-  hf download "$hf_repo" --repo-type model --local-dir runs --include "$kind/*" -q || true
-  python -m cap.train "$kind" --out "runs/$kind" "$@"
-  hf upload "$hf_repo" "runs/$kind" "$kind" --commit-message "save $kind captioner"
+  local kind="$1" epochs="$2" dst="full/$1"
+  hf download "$repo" --repo-type model --local-dir runs --include "$dst/*" -q || true
+  if python -c 'import json,sys; assert len(json.load(open(sys.argv[1]))["epochs"]) == int(sys.argv[2])' \
+      "runs/$dst/train.json" "$epochs" 2>/dev/null; then
+    return
+  fi
+  python -m cap.train "$kind" --out "runs/$dst" --epochs "$epochs" --batch-size 96
+  hf upload "$repo" "runs/$dst" "$dst" --commit-message "save full $kind run"
 }
 
-run vit --epochs 8 --batch-size 64
-run cnn --epochs 10 --batch-size 64
+run vit 14
+run cnn 12

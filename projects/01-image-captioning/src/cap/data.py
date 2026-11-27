@@ -137,8 +137,14 @@ def prepare(root, name):
         (out / f"{split}.json").write_text(json.dumps(sorted(samples, key=lambda r: r["image"])))
 
 
-def rows(root, split, limit=0, seed=42):
+def photo_id(filename):
+    return Path(filename).stem.split("_", 1)[0]
+
+
+def rows(root, split, limit=0, seed=42, exclude=None):
     samples = json.loads((root / f"{split}.json").read_text())
+    if exclude:
+        samples = [r for r in samples if photo_id(r["image"]) not in exclude]
     return sorted(random.Random(seed).sample(samples, limit), key=lambda r: r["image"]) if limit else samples
 
 

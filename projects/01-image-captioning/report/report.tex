@@ -62,9 +62,9 @@ image \cite{flickr8k}. I matched the image files by filename to the Karpathy and
 \cite{karpathy}. The prescribed split contains 6,000 train, 1,000 validation and 1,000 test images.
 The reported Flickr8k runs use 1,000 training, 128 validation and 160 test images sampled
 within their respective splits with seed 42. The caption vocabulary comes from the sampled
-training images. The reference models see the same 160 test images as the trained models. Flickr30k transfer uses
-a separate set of test photos and no fitting on that set. Flickr30k images are matched to their
-Karpathy entries by the set of five normalised references.
+training images. The reference models see the same 160 test images as the trained models. I match the Flickr30k test images to their Karpathy entries by the set of five normalised
+references. Flickr8k shares 239 photo IDs with those 1,000 test images. I exclude all 239,
+including overlaps with the unused portion of Flickr8k, and evaluate on the 761 remaining photos.
 
 Each sampled image contributes all five sentences to the training data. The word vocabulary is
 built only from training captions, using the published tokens and a minimum frequency of two.
@@ -159,8 +159,7 @@ the frozen image encoder.}
   \begin{table}[H]
   \centering\small
   \input{tables/transfer}
-  \caption{Transfer to the Flickr30k Karpathy test split. No weights or decoding parameters are fitted
-  on the Flickr30k data.}
+  \caption{Transfer to the Flickr30k Karpathy test split with Flickr8k photo IDs excluded.}
   \end{table}
 }{}
 

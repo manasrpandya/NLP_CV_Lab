@@ -23,10 +23,10 @@ uv run python -m cap.train vit --data data/flickr8k-sample --out runs/vit --epoc
 uv run bash scripts/eval.sh data/flickr8k-sample
 uv run python -m cap.data --name flickr30k
 uv run python -m cap.evaluate vit --model runs/vit --data data/flickr30k \
-  --clip --out results/transfer_vit.json --details runs/details/transfer_vit.json
+  --clip --exclude-flickr8k --out results/transfer_vit.json --details runs/details/transfer_vit.json
 ```
 
-the queue evaluates the two trained models and the pretrained BLIP-base, GIT-base and ViT-GPT2-COCO references. it tries greedy, beam and nucleus decoding on the ViT + GPT-2 captioner. the Flickr30k images come from the [CLIP Benchmark test shards](https://huggingface.co/datasets/clip-benchmark/wds_flickr30k) and are matched to the Karpathy test references. use `--flickr30k-shards 1` with `cap.data` for the first 200 images.
+the queue evaluates the two trained models and the pretrained BLIP-base, GIT-base and ViT-GPT2-COCO references. it tries greedy, beam and nucleus decoding on the ViT + GPT-2 captioner. the Flickr30k images come from the [CLIP Benchmark test shards](https://huggingface.co/datasets/clip-benchmark/wds_flickr30k) and are matched to the Karpathy test references. excluding image IDs present anywhere in Flickr8k leaves 761 transfer images. use `--flickr30k-shards 1` with `cap.data` for the first 200 images.
 
 evaluation saves BLEU-1 through BLEU-4, METEOR, ROUGE-L, CIDEr, CLIPScore, vocabulary size, distinct-1/2, and warm inference latency. `--clip` uses the original float32 CLIP model. `--clip-graph` accepts a local [ViT-B/32 ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/main/onnx) and records its precision in the result JSON.
 

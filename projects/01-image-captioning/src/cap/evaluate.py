@@ -19,7 +19,7 @@ from transformers import (
     VisionEncoderDecoderModel,
 )
 
-from cap.data import image_tensor, rows
+from cap.data import image_tensor, layout, photo_id, rows
 from cap.generate import describe, encode, generate
 from cap.metrics import caption_scores
 from cap.model import decode, load_model
@@ -100,7 +100,10 @@ def run(args):
     torch.manual_seed(args.seed)
     torch.set_num_threads(4)
     device = torch.device(args.device)
-    samples = rows(args.data, args.split, args.limit, args.seed)
+    seen = None
+    if args.exclude_flickr8k:
+        seen = {photo_id(name) for name in layout(args.data.parent, "flickr8k")}
+    samples = rows(args.data, args.split, args.limit, args.seed, exclude=seen)
     paths = [args.data / "images" / s["image"] for s in samples]
     is_ref = args.kind in refs
     if is_ref:
@@ -145,6 +148,7 @@ def run(args):
             if args.clip else [None] * len(caps))
     out = {"kind": args.kind, "mode": "greedy" if is_ref else args.mode, "images": len(samples),
            "dataset": args.data.name, "split": args.split, "seed": args.seed, "params": params,
+           "flickr8k_disjoint": args.exclude_flickr8k,
            "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
            "device": str(device), "batch_size": args.batch_size, "ms": statistics.mean(latency),
            "ms_median": statistics.median(latency), "single_ms_median": statistics.median(single),
@@ -170,6 +174,7 @@ def main():
     p.add_argument("--data", type=Path, default=Path("data/flickr8k"))
     p.add_argument("--split", default="test")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--exclude-flickr8k", action="store_true")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--details", type=Path)
     p.add_argument("--seed", type=int, default=42)
