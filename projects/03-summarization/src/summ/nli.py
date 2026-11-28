@@ -19,18 +19,21 @@ def load(d="cpu"):
 @torch.no_grad()
 def entail(tok, mdl, ent, prem, hyp, bs=64, max_len=256):
     d = next(mdl.parameters()).device
-    out = []
+    # batches of similar length waste far less time on padding, results go back in the original order
+    order = np.argsort([len(a) + len(b) for a, b in zip(prem, hyp)], kind="stable")
+    out = np.zeros(len(prem), np.float32)
     for i in range(0, len(prem), bs):
+        ix = order[i : i + bs]
         enc = tok(
-            prem[i : i + bs],
-            hyp[i : i + bs],
+            [prem[j] for j in ix],
+            [hyp[j] for j in ix],
             truncation=True,
             max_length=max_len,
             padding=True,
             return_tensors="pt",
         ).to(d)
-        out.append(mdl(**enc).logits.softmax(-1)[:, ent].float().cpu().numpy())
-    return np.concatenate(out) if out else np.zeros(0)
+        out[ix] = mdl(**enc).logits.softmax(-1)[:, ent].float().cpu().numpy()
+    return out
 
 
 def matrices(tok, mdl, ent, srcs, hyps, bs=64):

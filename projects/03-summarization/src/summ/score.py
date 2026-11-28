@@ -70,7 +70,17 @@ def main():
             c = nli.score(*nli_m, src[:n], hyp[:n])
             o["consistency"] = float(np.mean(c))
             o["consistency_n"] = n
-            o["consistency_ref"] = float(np.mean(nli.score(*nli_m, src[:n], ref[:n])))
+            # the human summaries only need scoring once per set of articles
+            same = [
+                v["consistency_ref"]
+                for k, v in res.items()
+                if "consistency_ref" in v
+                and "bertscore" in v
+                and v["consistency_n"] == n
+                and k.startswith("xsum") == name.startswith("xsum")
+                and v["n"] == len(rows)
+            ]
+            o["consistency_ref"] = same[0] if same else float(np.mean(nli.score(*nli_m, src[:n], ref[:n])))
         if not a.no_bs:
             from bert_score import score as bs
 
