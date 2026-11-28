@@ -124,8 +124,8 @@ export const projs: proj[] = [
     slug: "signboard-ocr",
     title: "signboard text recognition & translation",
     area: "multi",
-    blurb: "read sign text and translate it.",
-    status: "todo",
+    blurb: "find words in sign photos and translate between english and hindi.",
+    status: "live",
   },
 
   {
