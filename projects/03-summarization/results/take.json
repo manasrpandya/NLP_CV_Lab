@@ -1,0 +1,4 @@
+{
+  "rouge": "as it runs in your browser, our small model (16.8) lands just under copying the first three sentences (17.2), which is a strong baseline for news. its full-size version gets 18.0 and the big model 20.9.",
+  "faith": "copying scores near 100% almost by definition. our in-browser model gets 55% against 75% for the big model, and it does make mistakes, so use the fact check. human-written summaries only get 41%, so a low score alone does not prove a sentence is wrong."
+}

@@ -1,0 +1,16 @@
+{
+  "n": 2000,
+  "short_lt_medium": 0.958,
+  "medium_lt_long": 0.953,
+  "strictly_ordered": 0.9125,
+  "median_words": {
+    "short": 41.0,
+    "medium": 56.0,
+    "long": 77.0
+  },
+  "in_bucket": {
+    "short": 0.5405,
+    "medium": 0.4725,
+    "long": 0.9625
+  }
+}

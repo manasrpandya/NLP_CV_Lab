@@ -3,7 +3,6 @@
   "vocab": 18001,
   "token_inflation": 1.0577678263114383,
   "params_full_m": 139.420416,
-  "params_trimmed_m": null,
   "torch": {
     "rouge1": 37.5290328540218,
     "rouge2": 16.283858933486695,
@@ -27,5 +26,10 @@
     "mb": 136.862322807312,
     "same": 0.006666666666666667,
     "words": 48.32666666666667
+  },
+  "trim_check": {
+    "n": 40,
+    "onnx_fp32_same_as_trimmed_torch": 1.0,
+    "trimmed_torch_same_as_full_torch": 0.025
   }
 }
