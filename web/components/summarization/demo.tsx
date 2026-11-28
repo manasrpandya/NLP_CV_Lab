@@ -109,7 +109,8 @@ export function Demo() {
         const m = outSents.map((_, a) => Array.from(z.slice(a * ss.length, (a + 1) * ss.length)));
         setMat({ key: k, m });
       })
-      .catch((e) => !dead && setErr(`the fact checker failed: ${e.message}`));
+      // the hook keeps the message in nst, so the summary itself stays on screen
+      .catch(() => {});
     return () => {
       dead = true;
     };
@@ -265,7 +266,7 @@ export function Demo() {
               </p>
             </div>
           ) : err ? (
-            <p className="text-sm text-acc">something went wrong: {err}</p>
+            <p className="text-sm text-acc">{err} the quick method above still works.</p>
           ) : !cur ? (
             <p className="text-sm text-mute">
               {res ? "the text or settings changed. press summarize to update." : "press summarize."}
@@ -311,7 +312,7 @@ export function Demo() {
               {facts && cur.done && !checked && (
                 <p className="mt-3 font-mono text-xs text-mute">
                   {nst.phase === "error"
-                    ? "the fact checker could not be loaded."
+                    ? `the fact check didn't work: ${nst.msg} untick and tick the box to retry.`
                     : nst.total && nst.loaded < nst.total
                       ? `downloading the fact checker ${Math.round((nst.loaded / nst.total) * 100)}% (${(nst.total / 2 ** 20).toFixed(0)} mb, only the first time)`
                       : "checking..."}

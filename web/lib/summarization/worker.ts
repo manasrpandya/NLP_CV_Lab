@@ -13,6 +13,8 @@ import {
 const repo = "manasrpandya/cnndm-summ-onnx";
 const nrepo = "Xenova/nli-deberta-v3-xsmall";
 env.allowLocalModels = false;
+const wasm = env.backends.onnx.wasm;
+if (wasm) wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
 
 let tok: PreTrainedTokenizer | null = null;
 let mdl: PreTrainedModel | null = null;
@@ -95,6 +97,14 @@ async function nli(pairs: [string, string][]) {
   return Float32Array.from(out);
 }
 
+// raw runtime errors mean nothing to a visitor, so they only go to the console
+const nice = (e: unknown) => {
+  const s = e instanceof Error ? e.message : String(e);
+  if (/fetch|network|http|load file/i.test(s)) return "the model didn't download. check your connection and try again.";
+  if (/memory|alloc|rangeerror/i.test(s)) return "the browser ran out of memory. close some tabs and try again.";
+  return "your browser couldn't run the model. try reloading the page, or use another browser.";
+};
+
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   try {
@@ -110,6 +120,7 @@ self.onmessage = async (e: MessageEvent) => {
       postMessage({ type: "nli", id: m.id, z });
     }
   } catch (err) {
-    postMessage({ type: "error", id: m.id, msg: String(err) });
+    console.error(err);
+    postMessage({ type: "error", id: m.id, msg: nice(err) });
   }
 };

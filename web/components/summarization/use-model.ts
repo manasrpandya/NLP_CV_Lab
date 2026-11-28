@@ -47,7 +47,15 @@ export function useModel() {
       }
     };
     wk.onerror = (e) => {
-      setSt((s) => ({ ...s, phase: "error", msg: e.message || "worker failed to start" }));
+      // the worker is gone, so fail whatever is waiting and start a fresh one next time
+      console.error(e.message);
+      const msg = "your browser couldn't start the model. try reloading the page, or use another browser.";
+      for (const p of pd.values()) p.no(new Error(msg));
+      pd.clear();
+      wk.terminate();
+      w.current = null;
+      ld.current = null;
+      setSt((s) => ({ ...s, phase: "error", msg }));
     };
     w.current = wk;
     return wk;
