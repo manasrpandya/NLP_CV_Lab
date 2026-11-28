@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--seed", type=int, default=8)
     ap.add_argument("--out", type=Path, default=here / "ckpt")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--disjoint", action="store_true")
     a = ap.parse_args()
     seed_all(a.seed)
     cv2.setNumThreads(1)
@@ -47,7 +48,11 @@ def main():
     torch.backends.cudnn.benchmark = amp
     with np.load(root / "train.npz") as b:
         ims, xy, names = b["ims"], b["xy"], b["names"]
-    tr, va = split_idx(names)
+    pool = np.arange(len(names))
+    if a.disjoint:
+        with np.load(root / "test.npz") as b:
+            pool = pool[~np.isin(names, b["names"])]
+    tr, va = (pool[idx] for idx in split_idx(names[pool], a.seed))
     train = DataLoader(
         Faces(ims, xy, tr, aug=True),
         batch_size=a.batch,

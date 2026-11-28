@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from labcore import dump, load
 
-from lmk.data import attrs, here, image, indexes, root, split_idx
+from lmk.data import attrs, crop, here, image, indexes, root, size, split_idx
 from lmk.infer import PipNet, detect_eyes, detect_faces, haar, in_frames, landmarks, load_detector, session
 from lmk.metrics import ear, eye_boxes, iou, match_eyes, point_errors, scores
 
@@ -43,7 +43,7 @@ def summarize(xy, flags, preds, haar_iou):
     return dict(landmarks=methods, eyes=eyes), by_pt
 
 
-def reference(ims, xy):
+def reference(ims, xy, names, frames):
     eye_ref = eye_boxes(xy * ims.shape[1])
     cascade = haar()
     start = time.perf_counter()
@@ -51,7 +51,12 @@ def reference(ims, xy):
     print("haar", round(time.perf_counter() - start, 1), sides(overlaps), flush=True)
     pip = PipNet()
     start = time.perf_counter()
-    preds = np.array([pip(im) for im in ims])
+    banks, paths = indexes()
+    try:
+        preds = np.array([pip(crop(image(n, paths), f, n=256)) for n, f in zip(names, frames, strict=True)])
+    finally:
+        for bank in banks:
+            bank.close()
     print(
         "pipnet", round(time.perf_counter() - start, 1), scores(point_errors(preds, xy).mean(-1)), flush=True
     )
@@ -114,28 +119,34 @@ def eye_state(mdl, det, cew_dir):
         if len(files) < 160:
             raise ValueError(f"expected at least 160 {folder} images")
         for i, p in enumerate(rng.choice(files, 160, replace=False)):
-            im = cv2.imread(str(p))
-            im = cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
+            im = cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB)
+            direct = cv2.resize(im, (size, size), interpolation=cv2.INTER_LINEAR)
+            ratio = float(ear(landmarks(mdl, direct[None])).mean())
             found = detect_faces(det, im)
-            ratio = None
+            detected = None
             if len(found):
                 largest = np.argmax(np.prod(found[:, 2:] - found[:, :2], axis=-1))
-                ratio = float(ear(in_frames(mdl, im, found[largest : largest + 1])).mean())
-            rows.append(dict(name=p.name, closed=folder == "ClosedFace", cal=i < 80, ear=ratio))
-    cal = [r for r in rows if r["cal"] and r["ear"] is not None]
+                detected = float(ear(in_frames(mdl, im, found[largest : largest + 1])).mean())
+            rows.append(
+                dict(name=p.name, closed=folder == "ClosedFace", cal=i < 80, ear=ratio, detected_ear=detected)
+            )
+    cal = [r for r in rows if r["cal"]]
     y = np.array([r["closed"] for r in cal])
     s = np.array([r["ear"] for r in cal])
     options = np.arange(0.04, 0.351, 0.005)
     ba = [((s[y] < t).mean() + (s[~y] >= t).mean()) / 2 for t in options]
     threshold = round(float(options[np.argmax(ba)]), 3)
-    out = dict(threshold=threshold, cal_balanced=max(ba), cal_detected=len(cal))
-    for cls in ("closed", "open"):
-        subset = [r for r in rows if not r["cal"] and r["closed"] == (cls == "closed")]
-        dets = [r for r in subset if r["ear"] is not None]
-        correct = sum((r["ear"] < threshold) == r["closed"] for r in dets)
-        out[cls] = dict(n=len(subset), detected=len(dets), correct=correct, recall=correct / len(dets))
-    out["balanced"] = (out["closed"]["recall"] + out["open"]["recall"]) / 2
-    out["all_correct"] = (out["closed"]["correct"] + out["open"]["correct"]) / 160
+    out = dict(threshold=threshold, cal_balanced=max(ba), cal_n=len(cal))
+    for key, metric in (("crops", "ear"), ("full_pipeline", "detected_ear")):
+        test = {}
+        for cls in ("closed", "open"):
+            subset = [r for r in rows if not r["cal"] and r["closed"] == (cls == "closed")]
+            scored = [r for r in subset if r[metric] is not None]
+            correct = sum((r[metric] < threshold) == r["closed"] for r in scored)
+            test[cls] = dict(n=len(subset), scored=len(scored), correct=correct, recall=correct / len(scored))
+        test["balanced"] = (test["closed"]["recall"] + test["open"]["recall"]) / 2
+        test["all_correct"] = (test["closed"]["correct"] + test["open"]["correct"]) / 160
+        out[key] = test
     dump(rows, res / "cew-scores.json")
     return out
 
@@ -153,7 +164,7 @@ def main():
     runs.mkdir(exist_ok=True)
     ref_path = runs / "reference.npz"
     if a.reference or not ref_path.is_file():
-        reference(ims, xy)
+        reference(ims, xy, names, frames)
     if a.reference:
         return
 
