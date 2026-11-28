@@ -59,6 +59,7 @@ const fwd: qa.fwd = async (ids, padId) => {
 
 async function load(forceWasm: boolean) {
   const r = await fetch(`https://huggingface.co/${repo}/resolve/main/calib.json`);
+  if (!r.ok) throw new Error(`fetch calib.json ${r.status}`);
   calib = await r.json();
   tok = await AutoTokenizer.from_pretrained(repo);
   pad = tok.convert_tokens_to_ids(["<pad>"])[0];
@@ -164,6 +165,17 @@ async function askOne(q: string, text: string) {
   };
 }
 
+// raw backend errors mean nothing to a visitor, keep them in the console only
+function nice(e: unknown) {
+  console.warn(e);
+  const m = String(e);
+  if (/fetch|network|load failed|404|401/i.test(m)) return "the model couldn't be downloaded. check your connection and reload the page.";
+  if (/memory|allocation/i.test(m)) return "your browser ran out of memory. close a few tabs, or try a shorter text.";
+  return "your browser couldn't run the model. try reloading the page, or another browser.";
+}
+
+const ask = (m: { q: string; text: string; mode: string }) => (m.mode === "doc" ? askDoc(m.q, m.text) : askOne(m.q, m.text));
+
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   try {
@@ -172,10 +184,19 @@ self.onmessage = async (e: MessageEvent) => {
       postMessage({ type: "ready", backend });
     } else if (m.type === "ask") {
       const t0 = performance.now();
-      const out = m.mode === "doc" ? await askDoc(m.q, m.text) : await askOne(m.q, m.text);
+      let out;
+      try {
+        out = await ask(m);
+      } catch (err) {
+        if (!backend.startsWith("webgpu")) throw err;
+        console.warn("webgpu failed mid-run, switching to wasm", err);
+        await load(true);
+        postMessage({ type: "ready", backend });
+        out = await ask(m);
+      }
       postMessage({ type: "answer", id: m.id, ms: performance.now() - t0, ...out });
     }
   } catch (err) {
-    postMessage({ type: "error", id: m.id, msg: String(err) });
+    postMessage({ type: "error", id: m.id, msg: nice(err) });
   }
 };

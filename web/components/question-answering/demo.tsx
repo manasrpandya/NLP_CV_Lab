@@ -99,7 +99,7 @@ function Busy({ st, mode, txt }: { st: mstate; mode: mode; txt: string }) {
 
 function Loading({ st }: { st: mstate }) {
   if (st.phase === "error")
-    return <p className="p-6 text-sm text-acc">the model could not be loaded: {st.msg}. try reloading the page.</p>;
+    return <p className="p-6 text-sm text-acc">{st.msg}</p>;
   const f = st.reader.total ? st.reader.loaded / st.reader.total : 0;
   return (
     <div className="flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-sm text-mute">
@@ -398,7 +398,7 @@ export function Demo() {
             <Loading st={st} />
           </div>
         ) : err ? (
-          <p className="rounded-lg border border-line bg-card p-4 text-sm text-acc">something went wrong: {err}</p>
+          <p className="rounded-lg border border-line bg-card p-4 text-sm text-acc">{err}</p>
         ) : busy ? (
           <div className="rounded-lg border border-line bg-card">
             <Busy st={st} mode={mode} txt={`question: ${q.trim()}`} />

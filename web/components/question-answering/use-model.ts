@@ -56,7 +56,10 @@ export function useModel() {
         } else setSt((s) => ({ ...s, phase: "error", msg: m.msg }));
       }
     };
-    wk.onerror = (e) => setSt((s) => ({ ...s, phase: "error", msg: e.message || "worker failed to start" }));
+    wk.onerror = (e) => {
+      console.warn(e.message);
+      setSt((s) => ({ ...s, phase: "error", msg: "your browser couldn't start the model. try reloading the page, or another browser." }));
+    };
     wk.postMessage({ type: "load", wasm });
     w.current = wk;
     return () => {
