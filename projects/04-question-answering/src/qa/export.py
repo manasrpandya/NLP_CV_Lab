@@ -87,8 +87,8 @@ MiniLMv2-L12-H384 (distilled from RoBERTa-large) fine-tuned on SQuAD 2.0 with kn
 transformers.js. `onnx/model_quantized.onnx` is int8 ({mb:.0f} mb), `onnx/model_fp16.onnx` is for webgpu,
 `onnx/model.onnx` is fp32. pytorch weights: [squad2-qa-student]({hub}-student).
 
-SQuAD 2.0 dev (half held out from tuning, int8 model): EM {r["tuned"]["em"]:.1f}, F1 {r["tuned"]["f1"]:.1f},
-HasAns F1 {r["tuned"]["has_f1"]:.1f}, NoAns accuracy {r["tuned"]["no_acc"]:.1f}.
+SQuAD 2.0 dev (half held out from tuning, int8 model): EM {r["em"]:.1f}, F1 {r["f1"]:.1f},
+HasAns F1 {r["has_f1"]:.1f}, NoAns accuracy {r["no_acc"]:.1f}.
 
 the model outputs start / end logits. an answer is the span with the best start + end score, and the
 question is treated as unanswerable when that score does not beat the null score (cls start + cls end)
