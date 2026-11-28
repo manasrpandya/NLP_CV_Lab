@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Tip } from "@/components/ui/tip";
 import { eyeInfo, gaze, type Mode } from "@/lib/facial-landmarks/geometry";
@@ -35,11 +35,15 @@ export function Demo() {
   const [im, setIm] = useState<HTMLImageElement | null>(null);
   const [fileError, setFileError] = useState("");
   const worker = useRef<Worker | null>(null);
+  const loadedImage = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete && node.naturalWidth) setIm(node);
+  }, []);
   const { source, mode } = req;
   const current = status.id === req.id ? status : null;
   const done = current?.kind === "done" ? current : null;
   const err = current?.kind === "error" ? current.text : "";
   const progress = !done && !err ? current?.kind === "progress" ? current.text : "opening the photo" : "";
+  const openingPhoto = !im && !!progress;
   const face = done?.faces[active];
   const pair = face?.points ? eyeInfo(face.points, model.earThreshold) : null;
 
@@ -77,7 +81,7 @@ export function Demo() {
       <h2 className="mb-3 font-serif text-2xl">1. pick a photo</h2>
       <div className="flex flex-wrap items-stretch gap-2">
         {samples.map((s, i) => (
-          <button key={s.src} type="button" aria-pressed={source.url === s.src}
+          <button key={s.src} type="button" disabled={openingPhoto} aria-pressed={source.url === s.src}
             className={`inline-flex min-h-12 items-center gap-2 rounded-md border pr-3 text-sm hover:border-acc ${source.url === s.src ? "border-acc bg-acc/8" : "border-line bg-card"}`}
             onClick={() => { if (source.url !== s.src) start(fromSample(i), mode); }}>
             <img src={s.src} alt="" className="size-12 rounded-l-md object-cover" />
@@ -86,7 +90,7 @@ export function Demo() {
         ))}
         <label className="inline-flex min-h-12 cursor-pointer items-center rounded-md border border-dashed border-line px-4 text-sm hover:border-acc focus-within:outline-2 focus-within:outline-acc">
           upload a photo
-          <input className="sr-only" type="file" accept="image/*" onChange={(e) => {
+          <input className="sr-only" type="file" accept="image/*" disabled={openingPhoto} onChange={(e) => {
             const file = e.currentTarget.files?.[0];
             e.currentTarget.value = "";
             if (!file) return;
@@ -103,7 +107,7 @@ export function Demo() {
       <h2 className="mt-7 mb-3 font-serif text-2xl">2. pick a method</h2>
       <div className="grid grid-cols-2 gap-2" aria-label="method">
         {modes.map((m) => (
-          <button key={m.id} type="button" aria-pressed={mode === m.id}
+          <button key={m.id} type="button" disabled={openingPhoto} aria-pressed={mode === m.id}
             className={`rounded-md border px-3 py-3 text-left hover:border-acc sm:px-4 ${mode === m.id ? "border-acc bg-acc/8" : "border-line bg-card"}`}
             onClick={() => { if (mode !== m.id) start(source, m.id); }}>
             <span className="flex flex-wrap items-center gap-x-2 font-serif text-xl leading-none">
@@ -129,7 +133,7 @@ export function Demo() {
             </span>}
           </figcaption>
           <div className={err && !im ? "relative min-h-32" : "relative"}>
-            <img key={source.url} src={source.url} alt="photo with detection overlays"
+            <img ref={loadedImage} key={source.url} src={source.url} alt="photo with detection overlays"
               onLoad={(e) => setIm(e.currentTarget)} className="block w-full" />
             {done && <Overlay {...done} active={active} threshold={model.earThreshold} onSelect={setActive} />}
             {progress && <div role="status" className="absolute inset-0 grid place-items-center bg-ink/35 p-3">

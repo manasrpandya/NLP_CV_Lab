@@ -12,7 +12,7 @@ export default function Page() {
   return (
     <Shell slug="facial-landmarks">
       <p className="-mt-4 mb-7 max-w-2xl text-sm leading-relaxed">
-        pick a photo to find faces, trace their features and see which eyes look open. it runs in your browser.
+        find faces, trace their features and check whether their eyes look open, all in your browser.
       </p>
       <Demo />
       <Results />

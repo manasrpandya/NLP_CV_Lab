@@ -48,9 +48,9 @@ export function Results() {
           </div>;
         })}
       </div>
-      <p className="my-3 flex flex-wrap items-center gap-x-2 text-sm leading-relaxed text-mute">
+      <p className="my-3 text-sm leading-relaxed text-mute">
         {subset === "all" ? "the landmark model places the points much closer than a fixed average face." :
-          `showing faces in the ${sets[subset]} group. a face may belong to more than one group.`}
+          `showing faces in the ${sets[subset]} group. a face may belong to more than one group.`}{" "}
         <Tip label="about the comparison">these WFLW results start from annotation boxes. the pretrained PIPNet reference used the same face crops and was evaluated outside the browser.</Tip>
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
