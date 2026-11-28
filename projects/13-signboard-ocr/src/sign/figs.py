@@ -118,8 +118,10 @@ def plot_overlay(runs):
 
 
 def gallery(runs):
-    font_path = subprocess.check_output(["fc-match", "-f", "%{file}", "Noto Sans Devanagari"], text=True)
-    font = ImageFont.truetype(font_path, 25)
+    fonts = {}
+    for key, family in (("en", "sans-serif"), ("hi", "Noto Sans Devanagari")):
+        path = subprocess.check_output(["fc-match", "-f", "%{file}", family], text=True)
+        fonts[key] = ImageFont.truetype(path, 25)
     canvas = Image.new("RGB", (1020, 400), "#f4f6f7")
     draw = ImageDraw.Draw(canvas)
     cases = []
@@ -144,10 +146,11 @@ def gallery(runs):
             patch = patch.resize((patch.width * 2, patch.height * 2))
             patch.thumbnail((465, 87), Image.Resampling.LANCZOS)
             x, y = 18 + k * 510, 9 + j * 200
-            draw.text((x, y), f"{langs[lang]} · {label}", fill="#005f57", font=font)
+            draw.text((x, y), f"{langs[lang]} · {label}", fill="#005f57", font=fonts["en"])
             canvas.paste(patch, (x, y + 42))
-            draw.text((x, y + 133), f"Reference  {ref}", fill="#202a30", font=font)
-            draw.text((x, y + 161), f"Crop read  {pred}", fill="#202a30", font=font)
+            for dy, heading, token in ((133, "Reference", ref), (161, "Crop read", pred)):
+                draw.text((x, y + dy), heading, fill="#202a30", font=fonts["en"])
+                draw.text((x + 143, y + dy), token, fill="#202a30", font=fonts[lang])
             cases.append(dict(lang=lang, image=name, kind=label, reference=norm(ref), crop_read=norm(pred)))
     canvas.save(out / "errors.png")
     return cases
