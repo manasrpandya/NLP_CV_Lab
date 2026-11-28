@@ -34,7 +34,7 @@ def main():
     torch.set_num_threads(a.threads)
     exs = data.load_squad("validation")[::150][: a.n]
     res = {"threads": a.threads, "n": len(exs)}
-    for k, (p, _, pm) in readers.items():
+    for k, (p, _, _) in readers.items():
         if k == "student-hard" or not (Path(p).exists() or "/" in p and not p.startswith("ckpt")):
             continue
         tok = AutoTokenizer.from_pretrained(p)

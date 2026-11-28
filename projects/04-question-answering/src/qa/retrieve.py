@@ -5,7 +5,8 @@ from collections import Counter
 import numpy as np
 
 stop = set(
-    "a an the of in on at to for from by with and or is are was were be been it its this that as which who whom what when where why how did do does".split()
+    "a an the of in on at to for from by with and or is are was were be been it its this that as which "
+    "who whom what when where why how did do does".split()
 )
 
 

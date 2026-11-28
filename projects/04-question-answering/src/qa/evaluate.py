@@ -71,7 +71,7 @@ def correct(r, thr, golds):
 
 def one(key, tune, test):
     # tune the null threshold on one half of dev, report on the other (halves split by article)
-    # squad 1.1 models were never trained to say no, their null score means nothing so as-is they always answer
+    # squad 1.1 models never learnt to say no, their null score means nothing so as-is they always answer
     base_thr = -1e9 if key == "distilbert" else 0.0
     ids = {e["id"] for e in tune}
     r = get(key, "dev")

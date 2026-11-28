@@ -133,7 +133,7 @@ def main():
     for key in doc_readers:
         for m in ["bm25", "dense", "hybrid"]:
             rs = {}
-            for (qs, arts), h in zip(halves, names):
+            for (qs, _), h in zip(halves, names):
                 ch, rk = rk100[h]
                 rs[h] = cache_read(key, f"{m}_{h}", qs, ch, rk[m]), qs
             for k in ks:
@@ -141,7 +141,7 @@ def main():
                 r, _ = evaluate(rs["test"][0], rs["test"][1], k, thr)
                 out["read"][f"{key}|{m}|{k}"] = {**r, "thr": thr}
             print(key, m, {k: round(out["read"][f"{key}|{m}|{k}"]["f1"], 1) for k in ks}, flush=True)
-    # same questions with the gold paragraph as the only context (the usual squad setting) and with every chunk read
+    # same questions with only the gold paragraph (the usual squad setting) and with every chunk read
     out["oracle"], out["all"] = {}, {}
     for key in doc_readers:
         dv = {x["id"]: x for x in get(key, "dev")}

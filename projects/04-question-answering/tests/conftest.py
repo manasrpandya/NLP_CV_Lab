@@ -7,7 +7,8 @@ def tok():
     from tokenizers import Tokenizer, models, pre_tokenizers, processors
     from transformers import PreTrainedTokenizerFast
 
-    words = "what is the capital of france paris a city in europe berlin germany it big old and has people".split()
+    words = "what is the capital of france paris a city in europe berlin germany it big old and has people"
+    words = words.split()
     vocab = {w: i for i, w in enumerate(["[PAD]", "[UNK]", "[CLS]", "[SEP]"] + words)}
     t = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
     t.pre_tokenizer = pre_tokenizers.Whitespace()

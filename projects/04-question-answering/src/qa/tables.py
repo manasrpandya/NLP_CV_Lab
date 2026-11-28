@@ -53,7 +53,7 @@ def tex_esc(s):
 
 
 def stats(m, b, o):
-    # one flat record per ladder row. the int8 onnx row comes from onnx.json (same threshold as the torch student)
+    # one flat record per ladder row. the int8 row comes from onnx.json, same threshold as the torch student
     rows = {}
     for k in order:
         if k == "student-int8":
@@ -110,10 +110,9 @@ def tex_main(rows, m):
         r = rows[k]
         f = fm(r["f1"])
         f = rf"\textbf{{{f}}}" if r["f1"] == best else f
-        ls.append(
-            f"{cap[k]} & {fm(r['params_m'], 0)} & {fm(r['mb'], 0)} & {fm(r['ms'], 0)} & {fm(r['em'])} & {f} & "
-            f"{fm(r['has_f1'])} & {fm(r['no_acc'])} & {fm(r['asis_f1'])} \\\\"
-        )
+        cells = [cap[k], *(fm(r[c], 0) for c in ("params_m", "mb", "ms")), fm(r["em"]), f]
+        cells += [fm(r[c]) for c in ("has_f1", "no_acc", "asis_f1")]
+        ls.append(" & ".join(cells) + " \\\\")
     return "\n".join(ls) + "\n"
 
 
@@ -138,7 +137,7 @@ def tex_ood(rows, m):
 def tex_doc(d):
     ls = []
     for key in ["student", "roberta-base", "roberta-large"]:
-        g = lambda m, k: d["read"].get(f"{key}|{m}|{k}", {}).get("f1")  # noqa: E731
+        g = lambda m, k, key=key: d["read"].get(f"{key}|{m}|{k}", {}).get("f1")  # noqa: E731
         ls.append(
             f"{cap[key]} & {fm(d['oracle'].get(key))} & {fm(d['all'].get(key))} & {fm(g('bm25', 3))} & "
             f"{fm(g('dense', 3))} & {fm(g('hybrid', 3))} & {fm(g('hybrid', 5))} \\\\"
@@ -172,9 +171,8 @@ def tex_ablate(rows, tr, o):
             ls.append(f"{nm} & {fm(r['em'])} & {fm(r['f1'])} & {fm(r['has_f1'])} & {fm(r['no_acc'])} \\\\")
     if "student-int8" in rows:
         r = rows["student-int8"]
-        ls.append(
-            f"Distilled, int8 ONNX & {fm(r['em'])} & {fm(r['f1'])} & {fm(r['has_f1'])} & {fm(r['no_acc'])} \\\\"
-        )
+        cells = ["Distilled, int8 ONNX", *(fm(r[c]) for c in ("em", "f1", "has_f1", "no_acc"))]
+        ls.append(" & ".join(cells) + " \\\\")
     return "\n".join(ls) + "\n"
 
 
@@ -195,7 +193,7 @@ def md(rows):
 
 
 def examples(m, n=3):
-    # a few worked examples from the held-out half: confident right answers, confident wrong ones, and abstentions
+    # worked examples from the held-out half: confident right and wrong answers, and abstentions
     dev = data.load_squad("validation")
     tune, test = data.halves(dev)
     by = {e["id"]: e for e in test}
@@ -296,7 +294,7 @@ def main():
         k = d.get("site_k", 3)
         drows = []
         for key in ["student", "roberta-base", "roberta-large"]:
-            g = lambda mth: d["read"][f"{key}|{mth}|{k}"]["f1"]  # noqa: E731
+            g = lambda mth, key=key: d["read"][f"{key}|{mth}|{k}"]["f1"]  # noqa: E731
             drows.append(
                 {
                     "k": key,

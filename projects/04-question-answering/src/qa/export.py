@@ -68,7 +68,9 @@ def toy_feeds(tok):
 
 
 def card(res, m, thr):
-    r = m["student"]
+    r = res["test_int8"]
+    mb = res["parity"]["int8"]["mb"]
+    hub = "https://huggingface.co/manasrpandya/squad2-qa"
     return f"""---
 license: mit
 datasets: [rajpurkar/squad_v2]
@@ -82,15 +84,15 @@ tags: [onnx, question-answering, squad_v2, extractive]
 
 MiniLMv2-L12-H384 (distilled from RoBERTa-large) fine-tuned on SQuAD 2.0 with knowledge distillation from
 [deepset/roberta-large-squad2](https://huggingface.co/deepset/roberta-large-squad2), exported to ONNX for
-transformers.js. `onnx/model_quantized.onnx` is int8 ({res["parity"]["int8"]["mb"]:.0f} mb), `onnx/model_fp16.onnx`
-is for webgpu, `onnx/model.onnx` is fp32. pytorch weights: [squad2-qa-student](https://huggingface.co/manasrpandya/squad2-qa-student).
+transformers.js. `onnx/model_quantized.onnx` is int8 ({mb:.0f} mb), `onnx/model_fp16.onnx` is for webgpu,
+`onnx/model.onnx` is fp32. pytorch weights: [squad2-qa-student]({hub}-student).
 
 SQuAD 2.0 dev (half held out from tuning, int8 model): EM {r["tuned"]["em"]:.1f}, F1 {r["tuned"]["f1"]:.1f},
 HasAns F1 {r["tuned"]["has_f1"]:.1f}, NoAns accuracy {r["tuned"]["no_acc"]:.1f}.
 
-the model outputs start / end logits. an answer is the span with the best start + end score, and the question is
-treated as unanswerable when that score does not beat the null score (cls start + cls end) by more than
-`thr` in `calib.json`. `calib.json` also holds the coefficients that turn the scores into probabilities.
+the model outputs start / end logits. an answer is the span with the best start + end score, and the
+question is treated as unanswerable when that score does not beat the null score (cls start + cls end)
+by more than `thr` in `calib.json`, which also holds the coefficients that turn scores into probabilities.
 live demo: https://nlp-cv-lab.vercel.app/p/question-answering,
 code: https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/04-question-answering
 """
