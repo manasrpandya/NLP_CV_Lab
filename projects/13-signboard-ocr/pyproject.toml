@@ -1,0 +1,32 @@
+[project]
+name = "sign"
+version = "0.1.0"
+description = "english and hindi scene text recognition and translation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "labcore",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.10",
+  "onnxruntime>=1.20",
+  "huggingface-hub>=0.26",
+  "pyarrow>=18",
+  "pyyaml>=6",
+  "rapidfuzz>=3",
+  "sacrebleu>=2.5",
+  "tokenizers>=0.21",
+  "matplotlib>=3.9",
+  "pillow>=11",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+labcore = { path = "../../packages/labcore", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
