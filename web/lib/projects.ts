@@ -34,8 +34,8 @@ export const projs: proj[] = [
     slug: "summarization",
     title: "text summarization",
     area: "nlp",
-    blurb: "shorten long text with a transformer.",
-    status: "todo",
+    blurb: "shorten news to a few sentences, then check them against the text.",
+    status: "live",
   },
 
   {
