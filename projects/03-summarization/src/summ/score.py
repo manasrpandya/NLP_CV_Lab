@@ -11,7 +11,11 @@ from summ.text import words
 
 
 def read(p):
-    return [json.loads(x) for x in Path(p).read_text().splitlines()]
+    rows = [json.loads(x) for x in Path(p).read_text().splitlines()]
+    for r in rows:
+        # pegasus writes <n> between sentences, which rouge would count as a word
+        r["hyp"] = r["hyp"].replace("<n>", " ")
+    return rows
 
 
 def srcs_for(name, ids):

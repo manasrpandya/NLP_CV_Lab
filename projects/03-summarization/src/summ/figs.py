@@ -30,7 +30,10 @@ col = {"extractive": "#888888", "pretrained": "#3b6ea5", "ours": "#c2410c"}
 
 
 def lens(name):
-    return [len(words(json.loads(x)["hyp"])) for x in (runs / name / "gens.jsonl").read_text().splitlines()]
+    return [
+        len(words(json.loads(x)["hyp"].replace("<n>", " ")))
+        for x in (runs / name / "gens.jsonl").read_text().splitlines()
+    ]
 
 
 def rouge_cost():
