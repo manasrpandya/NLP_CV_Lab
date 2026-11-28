@@ -87,9 +87,28 @@ async function translate(id: number, text: string, device: Backend) {
   out.past_key_values?.dispose();
 }
 
+
+// chrome exposes navigator.gpu even when there's no usable adapter, so ask for one first
+let gpu: Promise<boolean> | null = null;
+const hasGpu = () =>
+  (gpu ??= (async () => {
+    try {
+      return !!(await (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter());
+    } catch {
+      return false;
+    }
+  })());
+
+const nice = (e: unknown) => {
+  const m = e instanceof Error ? e.message : String(e);
+  return /backend|webgpu|adapter/i.test(m)
+    ? "your browser couldn't start the model. try reloading the page, or another browser."
+    : m;
+};
+
 self.onmessage = async ({ data }: MessageEvent<{ id: number; text: string; forceWasm?: boolean }>) => {
   const { id, text, forceWasm } = data;
-  const preferred = !forceWasm && backend !== "wasm" && "gpu" in navigator ? "webgpu" : "wasm";
+  const preferred = !forceWasm && backend !== "wasm" && (await hasGpu()) ? "webgpu" : "wasm";
   try {
     try {
       await translate(id, text, preferred);
@@ -99,6 +118,6 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; text: string; force
       await translate(id, text, "wasm");
     }
   } catch (error) {
-    postMessage({ id, kind: "error", message: error instanceof Error ? error.message : String(error) });
+    postMessage({ id, kind: "error", message: nice(error) });
   }
 };

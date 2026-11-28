@@ -135,10 +135,29 @@ async function run(req: Request, backend: Backend) {
   }
 }
 
+
+// chrome exposes navigator.gpu even when there's no usable adapter, so ask for one first
+let gpu: Promise<boolean> | null = null;
+const hasGpu = () =>
+  (gpu ??= (async () => {
+    try {
+      return !!(await (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter());
+    } catch {
+      return false;
+    }
+  })());
+
+const nice = (e: unknown) => {
+  const m = e instanceof Error ? e.message : String(e);
+  return /backend|webgpu|adapter/i.test(m)
+    ? "your browser couldn't start the model. try reloading the page, or another browser."
+    : m;
+};
+
 async function solve(req: Request) {
   if (req.id !== latest.id) return;
   try {
-    if (!req.wasm && "gpu" in navigator) {
+    if (!req.wasm && (await hasGpu())) {
       try {
         await run(req, "webgpu");
         return;
@@ -148,7 +167,7 @@ async function solve(req: Request) {
     }
     await run(req, "wasm");
   } catch (err) {
-    post({ id: req.id, type: "error", message: err instanceof Error ? err.message : "could not caption this photo" });
+    post({ id: req.id, type: "error", message: nice(err) });
   }
 }
 
