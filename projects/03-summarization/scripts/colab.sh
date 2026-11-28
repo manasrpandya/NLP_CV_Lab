@@ -8,7 +8,7 @@ g="python -m summ.gen --runs-repo $runs"
 t="python -m summ.train --runs-repo $runs"
 
 have() {
-  hf download $runs --repo-type dataset --local-dir runs --include "$1/*" -q >/dev/null 2>&1 || true
+  hf download $runs --repo-type dataset --local-dir runs --include "$1/*" >/dev/null 2>&1 || true
   [ -f "runs/$1/$2" ] && echo "skip $1 (already on the hub)"
 }
 gen() { have "$1" gens.jsonl || $g --name "$@"; }
