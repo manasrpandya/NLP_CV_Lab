@@ -169,9 +169,9 @@ chunking and calibration are ported to TypeScript. The thresholds and fit coeffi
 \subsection{Compute}
 
 Training and the large inference runs used a laptop RTX 2050 (4\,GB), shared with other jobs. The teacher pass
-over the training windows took about 25 minutes and the distilled student 33 minutes. The hard-label run had
-the same settings but took much longer in its second epoch, about 80 minutes in total, so wall-clock times on
-this machine say little. The readers' predictions on all four sets took a few minutes each. ONNX evaluation
+over the training windows took about 25 minutes and the distilled student 33 minutes. The hard-label run took 82 minutes of
+wall-clock time, but about 48 of those were a single stall between two log lines. At its normal speed it matched
+the distilled run. The readers' predictions on all four sets took a few minutes each. ONNX evaluation
 and latency measurements ran on the CPU.
 
 \section{Experiments and Results}
