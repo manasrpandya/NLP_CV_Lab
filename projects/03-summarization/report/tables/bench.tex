@@ -1,0 +1,14 @@
+\begin{tabular}{lrrr}
+\toprule
+Method & Mean (ms) & Median (ms) & Articles \\
+\midrule
+Lead-3 & 0 & 0 & 20 \\
+TextRank & 180 & 2 & 20 \\
+DistilBART-12-6 & 6885 & 6697 & 5 \\
+BART-large-CNN & 9930 & 10134 & 5 \\
+PEGASUS-large & 12167 & 11155 & 5 \\
+Ours, PyTorch, beam 4 & 5237 & 5120 & 20 \\
+Ours, PyTorch, greedy & 1972 & 1944 & 20 \\
+Ours, ONNX int8, greedy & 456 & 458 & 20 \\
+\bottomrule
+\end{tabular}

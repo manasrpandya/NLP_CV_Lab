@@ -27,7 +27,11 @@ def samples():
 
 def results(m, b, take):
     # rows for the results component on the demo page
-    bk = {"ours-medium-b4": "torch-ours-b4", "ours-medium-greedy": "onnx-int8-greedy"}
+    bk = {
+        "ours-medium-b4": "torch-ours-b4",
+        "ours-medium-greedy": "torch-ours-greedy",
+        "ours-int8": "onnx-int8-greedy",
+    }
     out = []
     for k in names.main:
         if k not in m:
@@ -36,7 +40,7 @@ def results(m, b, take):
         r = m[k]
         row = {
             "k": k,
-            "label": lab if k != "ours-medium-greedy" else "ours, as in the browser",
+            "label": lab,
             "group": grp,
             "rouge1": r["rouge1"],
             "rouge2": r["rouge2"],

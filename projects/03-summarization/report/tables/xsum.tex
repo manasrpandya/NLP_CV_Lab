@@ -1,0 +1,11 @@
+\begin{tabular}{lrcccccccc}
+\toprule
+Method & Params (M) & R-1 & R-2 & R-Lsum & BERTScore & Faith. & Novel & Words \\
+\midrule
+Lead-1 & -- & 16.4 & 1.5 & 12.0 & 85.5 & 99 & 0 & 22 \\
+Lead-3 & -- & 19.2 & 2.6 & 14.9 & 85.6 & 99 & 0 & 58 \\
+TextRank, 1 sentence & -- & 18.5 & 2.7 & 13.3 & 85.8 & 99 & 0 & 24 \\
+BART-large-XSum & 406 & 46.0 & 22.7 & 38.0 & 91.8 & 8 & 75 & 19 \\
+Ours (BART-base) & 139 & 36.8 & 14.5 & 29.7 & 90.3 & 12 & 66 & 17 \\
+\bottomrule
+\end{tabular}

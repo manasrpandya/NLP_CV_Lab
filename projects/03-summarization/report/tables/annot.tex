@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrr}
+\toprule
+System & Summaries & No error & Wrong number & Wrong name & Unsupported claim \\
+\midrule
+Ours, beam 4 & 20 & 19 & 0 & 1 & 0 \\
+Ours, greedy (PyTorch) & 20 & 11 & 2 & 2 & 6 \\
+Ours, int8 ONNX, greedy (browser) & 20 & 7 & 3 & 6 & 13 \\
+BART-large-CNN & 20 & 20 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,9 @@
+\begin{tabular}{lccccc}
+\toprule
+Model & Size (MB) & R-1 & R-2 & R-Lsum & Same as PyTorch (\%) \\
+\midrule
+PyTorch, fp32 & 532 & 37.5 & 16.3 & 34.6 & 100 \\
+ONNX, fp32 & 543 & 37.0 & 15.8 & 34.1 & 6 \\
+ONNX, int8 & 137 & 36.2 & 14.5 & 33.4 & 1 \\
+\bottomrule
+\end{tabular}

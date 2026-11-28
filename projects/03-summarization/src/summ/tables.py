@@ -21,6 +21,9 @@ def cap(t):
         .replace("pegasus", "PEGASUS")
         .replace("textrank", "TextRank")
         .replace("kd", "KD")
+        .replace("-cnn", "-CNN")
+        .replace("-xsum", "-XSum")
+        .replace("int8 onnx", "int8 ONNX")
     )
     return t[:1].upper() + t[1:]
 
@@ -37,11 +40,16 @@ def tab(head, body, spec):
 
 
 def best(m, ks, key):
-    return max(m[k][key] for k in ks if k in m and key in m[k])
+    # only rows scored on all 2000 articles compete for bold
+    return max(m[k][key] for k in ks if k in m and key in m[k] and m[k]["n"] == 2000)
 
 
 def tex_main(m, b):
-    bk = {"ours-medium-b4": "torch-ours-b4", "ours-medium-greedy": "onnx-int8-greedy"}
+    bk = {
+        "ours-medium-b4": "torch-ours-b4",
+        "ours-medium-greedy": "torch-ours-greedy",
+        "ours-int8": "onnx-int8-greedy",
+    }
     ks = [k for k in main if k in m]
     body = []
     for k in ks:
@@ -54,7 +62,7 @@ def tex_main(m, b):
         for key, d in [("rouge1", 1), ("rouge2", 1), ("rougeLsum", 1), ("bertscore", 1)]:
             v = r.get(key)
             s = f(v, d)
-            cells.append(rf"\textbf{{{s}}}" if v is not None and abs(v - best(m, ks, key)) < 1e-9 else s)
+            cells.append(rf"\textbf{{{s}}}" if r["n"] == 2000 and abs(v - best(m, ks, key)) < 1e-9 else s)
         c = r.get("consistency")
         cells += [f(c * 100 if c is not None else None, 0), f(r["novel_bigram"], 0), f(r["words"], 0)]
         body.append([cap(lab), str(pm) if pm else "--"] + cells + [f(t / 1000 if t else None, 2)])
@@ -71,6 +79,17 @@ def tex_main(m, b):
         "CPU (s)",
     ]
     return tab(head, body, "lrcccccccc")
+
+
+def tex_head(h):
+    body = []
+    for k in main:
+        if k in h:
+            body.append(
+                [cap(rows[k][0].replace(" (300 articles)", ""))]
+                + [f(h[k][x]) for x in ["rouge1", "rouge2", "rougeLsum"]]
+            )
+    return tab(["Method", "R-1", "R-2", "R-Lsum"], body, "lccc")
 
 
 def tex_xsum(m):
@@ -191,7 +210,8 @@ def tex_annot(a):
     body = []
     for k, lab in [
         ("ours_b4", "Ours, beam 4"),
-        ("ours_greedy", "Ours, greedy (browser)"),
+        ("ours_greedy", "Ours, greedy (PyTorch)"),
+        ("ours_int8", "Ours, int8 ONNX, greedy (browser)"),
         ("bart", "BART-large-CNN"),
     ]:
         r = a.get("systems", {}).get(k)
@@ -237,6 +257,8 @@ def main_():
         w["onnx.tex"] = tex_onnx(o)
     if (res / "annot.json").exists():
         w["annot.tex"] = tex_annot(load(res / "annot.json"))
+    if (res / "head.json").exists():
+        w["head.tex"] = tex_head(load(res / "head.json"))
     for k, v in w.items():
         (tabs / k).write_text(v + "\n")
         print("wrote", k)

@@ -1,0 +1,454 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Text Summarization with Transformers:\\A Small Length-Controlled BART for the Browser}
+\author{Manas Pandya\\[0.2em]\small NLP \& CV Lab, Task 03}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Live demo: \url{https://nlp-cv-lab.vercel.app/p/summarization}\\
+Code: \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/03-summarization}\\
+Models: \url{https://huggingface.co/manasrpandya/cnndm-summ-onnx} (browser),
+\url{https://huggingface.co/manasrpandya/cnndm-summ} (PyTorch)
+\end{center}
+
+\section{Aim}
+
+The task is to summarize text with transformer models. The usual quick answer is to run
+\texttt{facebook/bart-large-cnn} through the Hugging Face pipeline, print one summary and maybe a ROUGE
+score. I wanted to know a bit more than that, so the plan was a ladder of methods and a proper evaluation
+of each:
+
+\begin{enumerate}
+\itemsep0em
+\item[(a)] extractive baselines: Lead-3 and TextRank,
+\item[(b)] pretrained abstractive models used as they are: BART-large-CNN, PEGASUS-large and
+DistilBART-CNN-12-6,
+\item[(c)] my own model, a BART-base fine-tuned on CNN/DailyMail that is small enough to run in a browser
+tab (a 137~MB download after quantization),
+\item[(d)] length control: a prefix (\texttt{summarize short:}, \texttt{medium:} or \texttt{long:}) so that
+the user can choose how long the summary is, and a check that the output length really follows it,
+\item[(e)] sequence-level knowledge distillation from BART-large-CNN, to see if it helps a small model.
+\end{enumerate}
+
+Every method is scored with ROUGE, BERTScore, abstractiveness (share of novel bigrams) and a factual
+consistency score from an NLI model, and I read twenty summaries by hand to count hallucinations. The
+trained model is exported to ONNX and runs on the demo page, which can also check the summary against the
+source with a small NLI model, in the browser as well.
+
+\section{Background}
+
+\textbf{Extractive and abstractive.} Extractive summarizers pick sentences from the source. On news they
+are strong, because journalists put the key facts at the start: simply taking the first three sentences
+(Lead-3) is a baseline that many neural models only just beat \cite{see17}. TextRank \cite{mihalcea04}
+scores sentences by running PageRank on a graph where sentences are nodes and edges are weighted by
+similarity. Abstractive summarizers write new text. Modern ones are encoder-decoder transformers
+pretrained with a denoising or gap-sentence objective and then fine-tuned: BART \cite{lewis20} reconstructs
+corrupted text, PEGASUS \cite{zhang20} masks whole sentences and generates them, and T5 \cite{raffel20}
+casts everything as text to text. Shleifer and Rush \cite{shleifer20} compare ways to shrink such models
+and the ``shrink and fine-tune'' DistilBART models come from that work.
+
+\textbf{Evaluation.} ROUGE \cite{lin04} counts n-gram overlap with a human summary. It is cheap and standard,
+but it rewards copying and says nothing about whether the summary is true. BERTScore \cite{zhang20bs}
+compares contextual embeddings and is more forgiving of paraphrase. Abstractive models are known to
+hallucinate: Maynez et al.\ \cite{maynez20} found that a large share of the output of models on XSum
+contains content that is not in the source. A common automatic check is to ask an NLI model whether the
+source entails each summary sentence; SummaC \cite{laban22} does this for every pair of summary and source
+sentences and aggregates. I use its zero-shot variant.
+
+\textbf{Distillation and length.} Sequence-level distillation \cite{kim16} trains the small model on the
+outputs of a big one instead of on the human references. Length control can be done by giving the length
+class as an extra input token, as in Fan et al.\ \cite{fan18}, which is what I do with a text prefix.
+
+\section{Data}
+
+\textbf{CNN/DailyMail 3.0.0} \cite{hermann15,see17}: 287k training articles with bullet-point highlights as
+the summary, 13k validation and 11.5k test. Articles average about 780 words and reference summaries about
+52. I train on a random 40,000 article subset of the training set for one epoch, which fits the Colab
+budget. Models are scored on the same fixed random subset of 2,000 test articles (NumPy seed 0, the
+indices are recomputed in \texttt{summ.data.subset}). The one exception is PEGASUS-large, which has to run
+in fp32 and was too slow for that, so it only covers the first 300 of those articles in dataset order. Its
+row is compared with the others on exactly those 300 (Table~\ref{tab:head}). The faithfulness score is the slowest to compute, so
+it uses the first 500 of those 2,000. The human reference summaries are the highlights with sentences joined
+by newlines.
+
+\textbf{XSum} \cite{narayan18} as the second set: BBC articles with a single abstractive sentence as the
+summary, so it is the opposite of CNN/DailyMail, where copying works well. It loaded without trouble, so I
+did not need the SAMSum fallback. I fine-tune BART-base on 20,000 articles and score on a fixed random 1,000
+test articles.
+
+\section{Method}
+
+\subsection{Extractive baselines}
+
+Lead-3 returns the first three sentences. TextRank builds a TF-IDF cosine similarity graph between sentences,
+runs PageRank (damping 0.85) and returns the top three sentences in source order. Sentences are split with
+a small regex splitter (\texttt{summ.text.sents}) that knows a few abbreviations; the same rule is
+implemented in JavaScript for the ``quick'' mode of the demo.
+
+\subsection{Pretrained references}
+
+BART-large-CNN, PEGASUS-large (\texttt{google/pegasus-cnn\_dailymail}) and DistilBART-CNN-12-6 are used with
+the generation settings in their own hub configs (beam search with 4 beams, length penalties and minimum
+lengths as released) and sources cut at 1024 tokens. PEGASUS gives empty output in fp16, a known issue, so it
+runs in fp32; the other two run in fp16.
+
+\subsection{My model}
+
+\textbf{Choice of model.} The browser limit I set was about 150~MB after int8 quantization. T5-small would
+fit easily, but T5-family models overflow in fp16 and the Colab T4 has no bf16, so they have to be trained in
+fp32, which is several times slower. BART trains fine in fp16, so I took \texttt{facebook/bart-base}
+(6+6 layers, $d=768$, 139M parameters). Its problem is size: exported naively, the int8 encoder is 79~MB and the
+merged decoder 129~MB. The embedding matrix ($50{,}265\times768$) appears three times, in the encoder, in the
+decoder and in the output layer, so I trimmed the vocabulary (Section~\ref{sec:trim}).
+
+\textbf{Training.} One epoch over 40,000 articles, batch size 16, AdamW with learning rate $5\cdot10^{-5}$,
+5\% warm-up and linear decay, label smoothing 0.1, fp16 autocast with a gradient scaler. Inputs are cut at
+512 tokens, targets at 128. I keep the epoch whose ROUGE-1 on 200 validation articles is best, which with a
+single epoch is the last one. Training took about 20 minutes on a T4.
+
+\textbf{Length prefix.} Every training input starts with \texttt{summarize short: },
+\texttt{summarize medium: } or \texttt{summarize long: }. The bucket is taken from the number of words in the
+human reference using the tertiles of the training set (41 and 55 words), so each bucket holds a third of the
+data. At test time the user picks the prefix. There is no change to the model or the loss.
+
+\textbf{Sequence-level distillation.} For 8,000 training articles I generated BART-large-CNN summaries (beam 2)
+and trained a second BART-base on them, next to a control trained on the human summaries of the same 8,000
+articles. The bucket for the prefix still comes from the human summary length.
+
+\subsection{Metrics}
+
+\textbf{ROUGE-1/2/Lsum} F1 from the \texttt{rouge\_score} package with stemming; for Lsum each summary is
+split into sentences, one per line. 95\% intervals are bootstrap intervals over articles.
+\textbf{BERTScore} F1 with \texttt{roberta-large}. \textbf{Novel bigrams} is the share of summary bigrams
+(lowercased word tokens) that do not occur in the article. \textbf{Faithfulness} follows SummaC-ZS: an NLI
+model (\texttt{cross-encoder/nli-deberta-v3-xsmall}, the same one the demo runs in the browser) scores
+every (source sentence, summary sentence) pair, each summary sentence takes its maximum entailment
+probability over source sentences, and the summary score is the mean over its sentences. I report it as a
+percentage. The original SummaC-ZS uses entailment minus contradiction; I use the plain entailment
+probability. For the human references the same score is computed to show what a ``normal'' value is.
+\textbf{Length} is the mean number of words, and \textbf{speed} is CPU time per summary with 4 threads on my
+laptop, including tokenization, on the first 20 articles of the subset (5 for the large PyTorch models).
+
+\subsection{Getting it into the browser}
+\label{sec:trim}
+
+\textbf{Vocabulary trimming.} I counted the BPE token types that occur in the 40,000 training articles and
+their summaries (47,819 of 50,265 types appear at least once, mostly rare names) and kept the 18,000 most
+frequent ones, all single-byte tokens and the merge ancestors needed to build them. Embeddings, the output
+layer and its bias were sliced to those rows, and the tokenizer was rebuilt with the same ids order, so the
+special tokens keep ids 0--3. Text that uses a dropped token is split into smaller pieces by BPE. On
+test articles this makes the input about 6\% longer in tokens.
+
+\textbf{Export.} Optimum exports the encoder and a decoder with and without the key/value cache. The decoders are
+quantized one by one (dynamic 8-bit for matrix multiplications and the embedding gather) and merged
+afterwards into one graph with an \texttt{If} node, which is the layout transformers.js expects. Quantizing the
+merged graph directly left the decoder in fp32, because the quantizer does not go into the \texttt{If}
+branches. Weights are stored unsigned: signed int8 weights lost about 2.4 ROUGE-1 on a 100 article test
+and unsigned ones about 1.1, and per-channel quantization gave garbage in this graph.
+
+\textbf{Demo.} The page runs the model in a web worker through transformers.js on the WASM backend with greedy
+decoding (no repeated trigrams, at most 140 new tokens) and streams tokens as they are produced. I did not
+ship a WebGPU build: it would need fp16 weights, and the fp16 conversion of the merged decoder kept producing
+graphs that did not load. A second small
+model runs on request for the fact check: the ONNX build of the same NLI model, 8-bit. The ``quick'' mode is
+TextRank in plain JavaScript.
+
+
+\section{Results}
+
+\subsection{CNN/DailyMail}
+
+Table~\ref{tab:main} is the main comparison. The ROUGE intervals over 2,000 articles are about half a point
+on each side (for example 40.5 [40.0, 41.1] ROUGE-1 for my model with beam 4).
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{\input{tables/main.tex}}
+\caption{CNN/DailyMail test subset, 2,000 articles (PEGASUS: 300, see Table~\ref{tab:head}). R: ROUGE F1.
+Faith.: NLI consistency in percent, first 500 articles. Novel: summary bigrams not in the article, percent.
+CPU: mean seconds per summary, 4 threads. The three rows for my model are the full PyTorch weights with beam
+4, the same weights with greedy decoding, and the trimmed int8 ONNX model that the demo runs. Bold: best ROUGE
+and BERTScore among the rows scored on all 2,000 articles.}
+\label{tab:main}
+\end{table}
+
+\textbf{Pretrained models.} DistilBART and BART-large-CNN are close, at about 44 ROUGE-1. My BART-large-CNN
+number (43.7 / 20.9 / 40.6) is close to the 44.16 / 21.28 / 40.90 that the BART paper reports on the full
+test set \cite{lewis20}, which is a useful check of the pipeline. It is slightly surprising that
+DistilBART, with three quarters of the parameters, scores a little higher on ROUGE. It is much weaker on
+faithfulness (53 against 75).
+
+\textbf{Lead-3 is hard to beat.} Three copied sentences reach 39.8 ROUGE-1 and 17.2 ROUGE-2, well above
+TextRank. TextRank picks central sentences from anywhere in the article, while news highlights mostly
+summarise its beginning. A paired bootstrap over the same articles says that my model with beam 4 is ahead
+of Lead-3 by 0.75 ROUGE-1 (95\% interval [0.33, 1.17]), 0.84 ROUGE-2 [0.42, 1.28] and 1.23 ROUGE-Lsum
+[0.81, 1.68]. The margin is real but small. The version in the browser does not keep it: it is 0.66 ROUGE-1
+\emph{below} Lead-3 ([$-1.19$, $-0.15$]), level on ROUGE-2 ($-0.42$, [$-0.92$, 0.02]) and still a little
+ahead on ROUGE-Lsum (0.54, [0.04, 1.03]). It does write shorter summaries (48 words against 78), but by
+ROUGE-1 the deployed model is not better than copying the first three sentences.
+
+\textbf{Gap to the large models.} With beam 4, a 139M model trained for one epoch on 40k articles is about
+3 ROUGE points behind BART-large-CNN, which was trained on the whole training set. It is about twice as fast
+on the CPU with the same beam width in PyTorch, and the int8 greedy version takes under half a second.
+
+\textbf{PEGASUS.} Table~\ref{tab:head} scores every system on the 300 articles that PEGASUS covers. These are
+not a random part of the subset: the test set lists its CNN articles first, so 57\% of these 300 are from
+CNN and none of the other 1,700 are. Every system scores lower on them, and the order among the large models
+changes (PEGASUS ahead, BART-large-CNN behind DistilBART), so the numbers should only be compared within this
+table. PEGASUS is also the most abstractive of the CNN/DailyMail models, with 24\% novel bigrams.
+
+\begin{table}[H]
+\centering\small
+\input{tables/head.tex}
+\caption{ROUGE on the first 300 articles of the subset, which is all that PEGASUS was run on.}
+\label{tab:head}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/rouge_cost.pdf}
+\caption{ROUGE-2 against CPU time (left) and model size (right). The hollow point (*) is PEGASUS on 300
+articles, so its height is not directly comparable.}
+\end{figure}
+
+\subsection{Faithfulness}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/faith.pdf}
+\caption{NLI consistency against abstractiveness. The star is the human highlights scored the same way.
+*: 300 articles.}
+\end{figure}
+
+The faithfulness score has to be read with care. The extractive methods get 99\%, which is true almost by
+construction: each of their sentences is in the source, so the source entails it. The human highlights get
+only 41\%. A highlight often merges facts from several sentences or adds a word of context, and a score that
+takes the best \emph{single} source sentence cannot see that support. So the number measures closeness to
+single source sentences as much as truth, and a higher score is not automatically better.
+
+Among models of similar abstractiveness it is still informative. BART-large-CNN (75\%) is far above
+DistilBART (53\%) at a similar share of new bigrams, and my model sits at 61\% with beam 4. Going to greedy
+decoding gives 58\%, and the int8 browser model 55\% with 22\% novel bigrams, four times the 6\% of beam 4.
+For this model the extra ``novelty'' is mostly not good paraphrasing. Reading the outputs shows garbled names
+(``Mengenger'', ``Abendanons'') and statements that glue two sentences together wrongly.
+
+\subsection{Reading the Summaries}
+
+I read the summaries for the same 20 articles (a fixed random choice from the first 500 of the subset)
+against the source and counted wrong numbers, wrong or garbled names (including a claim given to the wrong
+person by name) and unsupported or false claims. A summary can have several errors.
+
+\begin{table}[H]
+\centering\small
+\resizebox{0.92\textwidth}{!}{\input{tables/annot.tex}}
+\caption{Hand counts on 20 summaries per system. One reader, small sample. The int8 summaries were read in a
+later pass than the other three.}
+\end{table}
+
+This is the clearest difference in the whole study, and ROUGE hardly shows it. With beam 4 my model made one
+error in 20 summaries, but greedy decoding left only 11 without errors, and the int8 browser model only 7.
+ROUGE-1 moves by just 1.4 points between the first and the last of these. With 20 summaries the exact
+proportions are very uncertain (a 95\% interval for 7 of 20 is roughly 18\% to 57\%), and I judged them
+alone, so I only trust the ordering. Typical errors of the browser model: ``Nigeria's Premier League
+survival bid'' where the article is about the manager Nigel Pearson, an opinion piece attributed to a
+``John O'Brien'' (the name appears nowhere in the article, which never names its author), and a football score of 2--0 for a match that
+Swansea's own scorer list puts at 3--1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/errors.pdf}
+\caption{A greedy summary (PyTorch weights). The article gives 220,000 as the U.N.'s estimate of the
+dead; the figure for people in need is missing from the text, and the model fills the gap with the number it
+has seen.}
+\end{figure}
+
+\textbf{Does the automatic check catch these?} I ran the NLI check on the 20 int8 summaries and compared it
+with my labels. With the demo's lower level (some sentence scores under 0.1, shown as ``not found in text'')
+it flags 14 summaries: 12 of the 13 that have an error and 2 of the 7 that do not. Counting ``weak''
+sentences too (under 0.5) it flags 16, still catching 12, with 4 false alarms. That is better than chance,
+but since most of these summaries are wrong, flagging everything would already be right 65\% of the time
+against 86\% for the lower level. It also works per sentence and cannot say which word is wrong. This run
+used the PyTorch NLI model; the demo uses its 8-bit ONNX build, which I did not evaluate separately.
+
+\subsection{Length Control}
+
+\begin{table}[H]
+\centering\small
+\input{tables/len.tex}
+\caption{The same model and articles with each of the three prefixes, beam 4.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/length.pdf}
+\caption{Left: summary length by prefix, with the human highlights for comparison; the dashed lines are the
+bucket limits of 41 and 55 words. Right: ROUGE by prefix.}
+\end{figure}
+
+The prefix works. The median length is 41, 56 and 77 words, and for 91\% of articles the three summaries come
+out strictly in order of length (96\% for short below medium, 95\% for medium below long). It is a soft
+control and not a word limit: counted against the training buckets, only 54\% of short and 47\% of medium
+summaries land inside their bucket, because the typical output sits close to a bucket edge. The long bucket
+has no upper limit and 96\% fall in it. ROUGE-1 drops by 1.6 points for the short prefix, presumably because
+42 words cannot cover as much of references that average 52, and faithfulness does not depend on the length.
+
+\subsection{Distillation}
+
+\begin{table}[H]
+\centering\small
+\input{tables/kd.tex}
+\caption{BART-base trained on different targets, all with beam 4.}
+\end{table}
+
+Sequence-level distillation did not help here. On the same 8,000 articles, training on BART-large-CNN's
+summaries gives the same ROUGE as training on the human highlights (40.6 against 40.7 ROUGE-1) and lower
+BERTScore (87.3 against 88.1). What changed is the style: the distilled model copies more (3\% novel bigrams
+against 6\%), so its faithfulness score jumps to 86\%. Given how that score treats copying, I do not read it
+as a model that is more truthful, and I did not hand-check these outputs. The more unexpected row is the last
+one: five times more human data (40k against 8k, one epoch each) did not move ROUGE either. A BART-base
+seems to reach this level on CNN/DailyMail very early, and my guess is that 8k articles are already enough to learn to pick out the lead
+of an article. I deployed the 40k model.
+
+\subsection{XSum}
+
+\begin{table}[H]
+\centering\footnotesize
+\resizebox{0.95\textwidth}{!}{\input{tables/xsum.tex}}
+\caption{XSum, 1,000 test articles. References are single sentences.}
+\end{table}
+
+XSum turns the picture around. Copying is useless (Lead-1 has 1.5 ROUGE-2), while my BART-base, trained for
+one epoch on 20,000 articles, reaches 36.8 ROUGE-1, about 9 points below BART-large-XSum. Both abstractive
+models write mostly new bigrams (66 to 75\%), and the NLI score collapses to 8--12\%, with the human
+sentences at 4\%. An XSum summary compresses a whole article into one sentence that no single source sentence
+entails, so this version of the metric says almost nothing on this dataset. A check that uses several source
+sentences at once as the premise would be needed.
+
+\section{Deployment}
+
+\begin{table}[H]
+\centering\small
+\input{tables/onnx.tex}
+\caption{Greedy decoding on the same 300 articles. ``Same'' is the share of summaries identical to the full
+PyTorch model.}
+\label{tab:onnx}
+\end{table}
+
+Almost no ONNX fp32 summary is identical to the full PyTorch one, which looked like an export bug. It is not:
+on 40 articles the ONNX fp32 model gives exactly the same text as the \emph{trimmed} PyTorch model for all
+40, while the trimmed and full PyTorch models agree on only 1 of 40. All of the fp32 difference comes from
+the smaller vocabulary, which costs 0.5 ROUGE-1 here. Int8 quantization costs another 0.8 ROUGE-1 and 1.2
+ROUGE-2. In total the download shrinks from 532~MB to 137~MB for 1.3 ROUGE-1. The int8 numbers over 2,000
+articles in Table~\ref{tab:main} were made with the same decoding loop, and its first 300 give exactly the
+score in this table.
+
+\begin{table}[H]
+\centering\small
+\input{tables/bench.tex}
+\caption{CPU time per summary on my laptop with 4 threads. BART-large-CNN, DistilBART and PEGASUS were timed
+on 5 articles.}
+\end{table}
+
+These are native timings. In the browser the model runs on WebAssembly, which is slower, and the speed depends
+on the device. The tokens are streamed, so the summary appears as it is written.
+
+\section{Discussion and Limitations}
+
+\textbf{What the numbers say together.} By ROUGE, the deployed model is about as good as Lead-3. What it adds
+is shorter, rewritten summaries with a length choice, and what it costs is reliability. The hand count shows
+that the cost is large for the int8 greedy version. For a real product I would not ship these outputs without
+a check against the source. The obvious next steps are beam search in the browser (the full weights make far
+fewer errors with it, though I have not measured int8 with beam 4), finding out which of trimming and int8
+causes the garbled names, and quantizing only parts of the model, at the price of a larger download.
+
+\textbf{Other limits.}
+\begin{itemize}
+\itemsep0em
+\item Everything was trained once with one seed, on 40k of 287k articles for a single epoch.
+\item My models read 512 tokens, about the first 360 words of a news article. That suits news and hurts long
+documents. The pretrained references read 1024 tokens, so the comparison favours them.
+\item PEGASUS was only run on 300 articles, which are mostly from CNN.
+\item The faithfulness score rewards copying, uses single-sentence premises and plain entailment
+probability, so it is not comparable with published SummaC numbers.
+\item The hand counts come from one reader and 20 articles.
+\item The model learned from CNN and Daily Mail. On other kinds of text it will do worse, and it picks up the
+style of those highlights (and sometimes labels like ``NEW:'').
+\item No WebGPU build, so the demo uses the CPU through WebAssembly.
+\end{itemize}
+
+\section{How to Run}
+
+\begin{small}
+\begin{verbatim}
+cd projects/03-summarization
+uv sync
+bash scripts/colab.sh                # training and generation (Colab T4, resumable)
+bash scripts/score.sh                # ROUGE, BERTScore, NLI score -> results/metrics.json
+uv run python -m summ.trim --k 18000 # smaller vocabulary
+uv run python -m summ.export --src runs/trimmed     # ONNX, int8
+uv run python -m summ.check          # ONNX against PyTorch
+uv run python -m summ.trimcheck      # is the fp32 gap the trim or the export?
+uv run python -m summ.onnxgen        # int8 summaries for all 2000 articles
+uv run python -m summ.score ours-int8
+uv run python -m summ.bench
+uv run python -m summ.head && uv run python -m summ.lencheck && uv run python -m summ.extra
+uv run python -m summ.figs && uv run python -m summ.tables
+uv run pytest -q
+cd report && tectonic report.tex
+\end{verbatim}
+\end{small}
+
+The extractive runs come from \texttt{summ.baselines}. Models, generated summaries and training logs are on
+the Hugging Face Hub (\texttt{manasrpandya/cnndm-summ}, \texttt{cnndm-summ-onnx} and the dataset
+\texttt{cnndm-summ-runs}). Training and generation ran on a Colab T4; the final scoring ran on a laptop RTX
+2050.
+
+\begin{thebibliography}{99}
+\small
+\itemsep0.1em
+\bibitem{see17} A. See, P. J. Liu and C. D. Manning. Get To The Point: Summarization with Pointer-Generator
+Networks. ACL 2017.
+\bibitem{mihalcea04} R. Mihalcea and P. Tarau. TextRank: Bringing Order into Texts. EMNLP 2004.
+\bibitem{lewis20} M. Lewis, Y. Liu, N. Goyal, M. Ghazvininejad, A. Mohamed, O. Levy, V. Stoyanov and
+L. Zettlemoyer. BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation,
+Translation, and Comprehension. ACL 2020.
+\bibitem{zhang20} J. Zhang, Y. Zhao, M. Saleh and P. J. Liu. PEGASUS: Pre-training with Extracted
+Gap-sentences for Abstractive Summarization. ICML 2020.
+\bibitem{raffel20} C. Raffel et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text
+Transformer. JMLR 21, 2020.
+\bibitem{shleifer20} S. Shleifer and A. M. Rush. Pre-trained Summarization Distillation. arXiv:2010.13002,
+2020.
+\bibitem{lin04} C.-Y. Lin. ROUGE: A Package for Automatic Evaluation of Summaries. ACL Workshop on Text
+Summarization Branches Out, 2004.
+\bibitem{zhang20bs} T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger and Y. Artzi. BERTScore: Evaluating Text
+Generation with BERT. ICLR 2020.
+\bibitem{maynez20} J. Maynez, S. Narayan, B. Bohnet and R. McDonald. On Faithfulness and Factuality in
+Abstractive Summarization. ACL 2020.
+\bibitem{laban22} P. Laban, T. Schnabel, P. N. Bennett and M. A. Hearst. SummaC: Re-Visiting NLI-based Models
+for Inconsistency Detection in Summarization. TACL 10, 2022.
+\bibitem{kim16} Y. Kim and A. M. Rush. Sequence-Level Knowledge Distillation. EMNLP 2016.
+\bibitem{fan18} A. Fan, D. Grangier and M. Auli. Controllable Abstractive Summarization. ACL Workshop on
+Neural Machine Translation and Generation, 2018.
+\bibitem{hermann15} K. M. Hermann, T. Ko\v{c}isk\'y, E. Grefenstette, L. Espeholt, W. Kay, M. Suleyman and
+P. Blunsom. Teaching Machines to Read and Comprehend. NeurIPS 2015.
+\bibitem{narayan18} S. Narayan, S. B. Cohen and M. Lapata. Don't Give Me the Details, Just the Summary!
+Topic-Aware Convolutional Neural Networks for Extreme Summarization. EMNLP 2018.
+\end{thebibliography}
+\end{document}
