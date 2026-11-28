@@ -5,7 +5,7 @@ from labcore import load
 
 
 def card_onnx(m, o):
-    r = m["ours-medium-greedy"]
+    r = m["ours-int8"]
     return f"""---
 license: apache-2.0
 datasets: [abisee/cnn_dailymail]
@@ -20,8 +20,9 @@ tags: [onnx, summarization, bart, cnn-dailymail, length-control]
 
 bart-base fine-tuned on 40k CNN/DailyMail articles with a length prefix (`summarize short: `,
 `summarize medium: ` or `summarize long: ` in front of the article), exported to ONNX for transformers.js.
-the vocabulary was trimmed from 50,265 to {o["vocab"]:,} tokens (the ones the training set uses, plus
-everything bpe needs to build them), which together with int8 quantization brings the model to
+the vocabulary was trimmed from 50,265 to {o["vocab"]:,} tokens (the most frequent ones in the
+training data, plus everything bpe needs to build them), which together with int8
+quantization brings the model to
 {o["onnx_int8"]["mb"]:.0f} mb.
 
 `onnx/encoder_model_quantized.onnx` and `onnx/decoder_model_merged_quantized.onnx` are the int8 files
@@ -30,9 +31,10 @@ everything bpe needs to build them), which together with int8 quantization bring
 
 results on a fixed random 2,000-article subset of the cnn/dailymail test set, medium prefix: rouge-1
 {m["ours-medium-b4"]["rouge1"]:.1f} / rouge-2 {m["ours-medium-b4"]["rouge2"]:.1f} / rouge-lsum
-{m["ours-medium-b4"]["rougeLsum"]:.1f} with beam 4, {r["rouge1"]:.1f} / {r["rouge2"]:.1f} /
-{r["rougeLsum"]:.1f} with greedy decoding (what the demo uses). on a 300 article check the int8 onnx model
-gives rouge-1 {o["onnx_int8"]["rouge1"]:.1f} against {o["torch"]["rouge1"]:.1f} for the pytorch model.
+{m["ours-medium-b4"]["rougeLsum"]:.1f} for the pytorch model with beam 4, and
+{r["rouge1"]:.1f} / {r["rouge2"]:.1f} / {r["rougeLsum"]:.1f} for these int8 files with
+greedy decoding, which is what the demo runs. on a 40 article check the unquantized onnx export gave
+the same text as the trimmed pytorch model, so the losses come from trimming and from int8.
 
 ```js
 import {{ pipeline }} from "@huggingface/transformers";
@@ -77,6 +79,45 @@ code: https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/03-summariza
 """
 
 
+# the side experiments: repo -> (run in metrics.json, dataset, what it is)
+side = {
+    "cnndm-summ-kd8k": (
+        "kd8k-medium-b4",
+        "abisee/cnn_dailymail",
+        "bart-base trained on bart-large-cnn's summaries of 8k CNN/DailyMail articles (sequence-level "
+        "distillation), with the length prefix.",
+    ),
+    "cnndm-summ-gold8k": (
+        "gold8k-medium-b4",
+        "abisee/cnn_dailymail",
+        "the control for cnndm-summ-kd8k: bart-base trained on the human highlights of the same 8k articles.",
+    ),
+    "xsum-summ": ("xsum-ours", "EdinburghNLP/xsum", "bart-base trained on 20k XSum articles, no prefix."),
+}
+
+
+def card_side(name, m):
+    run, ds, what = side[name]
+    r = m[run]
+    return f"""---
+license: apache-2.0
+datasets: [{ds}]
+language: [en]
+pipeline_tag: summarization
+base_model: facebook/bart-base
+tags: [summarization, bart]
+---
+
+# {name}
+
+{what}
+
+on {r["n"]:,} fixed random test articles with beam 4: rouge-1 {r["rouge1"]:.1f}, rouge-2 {r["rouge2"]:.1f},
+rouge-lsum {r["rougeLsum"]:.1f}. a side experiment of
+[this lab task](https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/03-summarization).
+"""
+
+
 def main():
     from huggingface_hub import HfApi
 
@@ -104,6 +145,12 @@ def main():
     api.upload_file(
         path_or_fileobj=card_pt(m).encode(), path_in_repo="README.md", repo_id="manasrpandya/cnndm-summ"
     )
+    for name in side:
+        api.upload_file(
+            path_or_fileobj=card_side(name, m).encode(),
+            path_in_repo="README.md",
+            repo_id=f"manasrpandya/{name}",
+        )
     print("pushed")
 
 

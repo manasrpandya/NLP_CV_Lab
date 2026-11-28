@@ -3,10 +3,11 @@ rows = {
     "lead3": ("lead-3", "extractive", 0),
     "textrank3": ("textrank, 3 sentences", "extractive", 0),
     "distilbart-cnn": ("distilbart-cnn-12-6", "pretrained", 306),
-    "pegasus-cnndm": ("pegasus-large", "pretrained", 568),
+    "pegasus-cnndm": ("pegasus-large (300 articles)", "pretrained", 568),
     "bart-large-cnn": ("bart-large-cnn", "pretrained", 406),
     "ours-medium-b4": ("ours, beam 4", "ours", 139),
     "ours-medium-greedy": ("ours, greedy", "ours", 139),
+    "ours-int8": ("ours, int8 onnx, greedy (browser)", "ours", 139),
 }
 main = [
     "lead3",
@@ -16,6 +17,7 @@ main = [
     "bart-large-cnn",
     "ours-medium-b4",
     "ours-medium-greedy",
+    "ours-int8",
 ]
 xs = {
     "xsum-lead1": ("lead-1", "extractive", 0),

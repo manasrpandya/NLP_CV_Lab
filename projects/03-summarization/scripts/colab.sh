@@ -36,6 +36,6 @@ gen gold8k-medium-b4 --mdl manasrpandya/cnndm-summ-gold8k --prefix medium
 
 # xsum as the second set
 trn xsum-ours --mdl facebook/bart-base --data xsum --n 20000 --plain --max-tgt 64 --push manasrpandya/xsum-summ
-gen xsum-ours --mdl manasrpandya/xsum-summ --data xsum --n 1000 --plain --max-len 64 --lp 1.0 --bs 32
+gen xsum-ours --mdl manasrpandya/xsum-summ --data xsum --n 1000 --max-len 64 --lp 1.0 --bs 32
 gen xsum-bart-large --mdl facebook/bart-large-xsum --data xsum --n 1000 --hub-defaults --max-src 1024 --bs 16
 echo all done
