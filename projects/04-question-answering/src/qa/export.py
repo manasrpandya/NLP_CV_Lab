@@ -98,6 +98,40 @@ code: https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/04-question-
 """
 
 
+def student_card(m):
+    t = m["student"]["tuned"]
+    return f"""---
+license: mit
+datasets: [rajpurkar/squad_v2]
+language: [en]
+pipeline_tag: question-answering
+library_name: transformers
+base_model: nreimers/MiniLMv2-L12-H384-distilled-from-RoBERTa-Large
+tags: [question-answering, squad_v2, extractive, distillation]
+---
+
+# squad2-qa-student
+
+pytorch weights of a MiniLMv2-L12-H384 reader fine-tuned on SQuAD 2.0 for 2 epochs with knowledge distillation
+from [deepset/roberta-large-squad2](https://huggingface.co/deepset/roberta-large-squad2) (alpha 0.5, T 2).
+
+SQuAD 2.0 dev, on the half not used to tune the null threshold ({m["student"]["thr"]:.2f}): EM {t["em"]:.1f},
+F1 {t["f1"]:.1f}, HasAns F1 {t["has_f1"]:.1f}, NoAns accuracy {t["no_acc"]:.1f}.
+
+onnx / transformers.js version: [squad2-qa-onnx](https://huggingface.co/manasrpandya/squad2-qa-onnx).
+code: https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/04-question-answering
+"""
+
+
+def push_student(src, repo="manasrpandya/squad2-qa-student"):
+    from huggingface_hub import HfApi
+
+    (Path(src) / "README.md").write_text(student_card(load("results/metrics.json")))
+    api = HfApi()
+    api.create_repo(repo, exist_ok=True)
+    api.upload_folder(repo_id=repo, folder_path=src, commit_message="student weights")
+
+
 def push(out, repo="manasrpandya/squad2-qa-onnx"):
     from huggingface_hub import HfApi
 
@@ -122,6 +156,7 @@ def main():
     ap.add_argument("--no-eval", action="store_true")
     a = ap.parse_args()
     if a.push:
+        push_student(a.src)
         return push(a.out)
 
     tok = AutoTokenizer.from_pretrained(a.src)
