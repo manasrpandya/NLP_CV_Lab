@@ -143,6 +143,23 @@ def baseline(tune, test):
     return res
 
 
+def per_f1(key, thr, test):
+    ids = {e["id"] for e in test}
+    b, d = arrs([x for x in get(key, "dev") if x["id"] in ids])
+    return metrics.scores(metrics.pick(b, d, thr), [e["answers"] for e in test])[1]
+
+
+def paired(m, test):
+    # paired bootstrap of the f1 difference, same resampled questions for both models
+    out = {}
+    for a, b in [("student", "student-hard"), ("student", "roberta-base"), ("student", "tinyroberta")]:
+        if a in m and b in m:
+            x = 100 * (per_f1(a, m[a]["thr"], test) - per_f1(b, m[b]["thr"], test))
+            out[f"{a}|{b}"] = {"diff": float(x.mean()), "ci": list(metrics.boot_ci(x, nb=10000))}
+            print(a, "-", b, out[f"{a}|{b}"], flush=True)
+    return out
+
+
 def main():
     dev = data.load_squad("validation")
     tune, test = data.halves(dev)
@@ -163,6 +180,7 @@ def main():
             round(r["ece_cal"], 3),
             flush=True,
         )
+    dump(paired(m, test), "results/paired.json")
     dump(m, "results/metrics.json")
 
 

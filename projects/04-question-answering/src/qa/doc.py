@@ -173,9 +173,10 @@ def main():
         _, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
         out["all"][key] = evaluate(rs["test"][0], rs["test"][1], k, thr)[0]["f1"]
         print(key, "read all", round(out["all"][key], 1), flush=True)
-    # setting for the browser: best on the tuning half among k <= 5, more chunks are too slow on a phone
-    cands = [(m, k) for m in ["bm25", "dense", "hybrid"] for k in ks if k <= 5]
-    m, k = max(cands, key=lambda c: out["read"][f"student|{c[0]}|{c[1]}"]["tune_f1"])
+    # setting for the browser. on the tuning half k = 1..3 are within noise, so k is fixed at 3 (the demo can
+    # then show other candidates) and only the search method is picked there
+    k = 3
+    m = max(["bm25", "dense", "hybrid"], key=lambda m: out["read"][f"student|{m}|{k}"]["tune_f1"])
     out["site_method"], out["site_k"] = m, k
     dump(out, "results/doc.json")
     dump(browser_calib(m, k, out["read"][f"student|{m}|{k}"]["thr"], halves[0][0]), "results/calib.json")

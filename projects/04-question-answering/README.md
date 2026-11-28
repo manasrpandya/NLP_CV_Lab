@@ -16,6 +16,17 @@ are on the other half (6,133 questions). the first two rows cannot abstain, so t
 is the median per question on 4 threads.
 
 <!-- res -->
+| model | params (m) | size (mb) | cpu ms | EM | F1 | HasAns F1 | NoAns acc | F1 as-is |
+|---|---|---|---|---|---|---|---|---|
+| bm25 best sentence | -- | -- | -- | 0.2 | 9.8 | 20.0 | 0.0 | 9.8 |
+| distilbert (squad 1.1) | 65 | 249 | 92 | 57.0 | 58.5 | 50.9 | 65.6 | 42.4 |
+| tinyroberta | 82 | 311 | 93 | 80.4 | 83.4 | 83.9 | 82.9 | 83.0 |
+| roberta-base | 124 | 473 | 161 | 81.0 | 83.9 | 81.9 | 85.8 | 83.4 |
+| deberta-v3-base | 184 | 701 | 312 | 85.1 | 88.4 | 87.1 | 89.6 | 88.2 |
+| roberta-large | 355 | 1352 | 580 | 86.0 | 89.0 | 87.9 | 90.1 | 89.0 |
+| minilmv2, hard labels | 40 | -- | -- | 80.0 | 83.0 | 81.9 | 84.1 | 82.6 |
+| minilmv2 + kd (ours) | 40 | 156 | 52 | 80.7 | 83.7 | 82.2 | 85.1 | 83.4 |
+| minilmv2 + kd, int8 onnx | 40 | 39 | 21 | 80.1 | 83.1 | 81.2 | 85.0 | -- |
 <!-- /res -->
 
 <!-- more -->
