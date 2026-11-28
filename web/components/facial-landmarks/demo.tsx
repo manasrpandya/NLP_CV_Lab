@@ -117,18 +117,18 @@ export function Demo() {
       <p className="mt-2 mb-4 text-sm text-mute">{describe[mode]}</p>
 
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        <figure className="overflow-hidden rounded-md border border-line bg-card">
+        <figure className="order-2 overflow-hidden rounded-md border border-line bg-card sm:order-1">
           <figcaption className="border-b border-line px-3 py-2 text-xs text-mute">photo</figcaption>
           <img src={source.url} alt={source.alt} className="block w-full" />
         </figure>
-        <figure className="overflow-hidden rounded-md border border-line bg-card">
+        <figure data-backend={done?.backend} className="order-1 overflow-hidden rounded-md border border-line bg-card sm:order-2">
           <figcaption className="flex flex-wrap justify-between gap-2 border-b border-line px-3 py-2 text-xs text-mute">
             <span>result</span>
             {done && <span aria-live="polite">
               {done.faces.length ? `${done.faces.length} ${done.faces.length === 1 ? "face" : "faces"} found` : "no faces found"}
             </span>}
           </figcaption>
-          <div className="relative">
+          <div className={err && !im ? "relative min-h-32" : "relative"}>
             <img key={source.url} src={source.url} alt="photo with detection overlays"
               onLoad={(e) => setIm(e.currentTarget)} className="block w-full" />
             {done && <Overlay {...done} active={active} threshold={model.earThreshold} onSelect={setActive} />}

@@ -79,8 +79,8 @@ export const projs: proj[] = [
     slug: "facial-landmarks",
     title: "eye detection & facial landmarks",
     area: "cv",
-    blurb: "locate eyes and face keypoints.",
-    status: "todo",
+    blurb: "compare a classic eye detector with a trained landmark model.",
+    status: "live",
   },
 
   {

@@ -10,18 +10,12 @@ const sets = {
   makeup: "makeup", occlusion: "occlusion", blur: "blur",
 } as const;
 type Subset = keyof typeof sets;
-type Scores = { n: number; nme: number; failure: number; auc: number };
-type Eyes = { recall: number; matched_iou: number };
 const methods = [["mean_shape", "mean face"], ["ours", "landmark model"], ["pipnet", "PIPNet reference"]] as const;
 const fmt = (n: number) => `${(100 * n).toFixed(1)}%`;
 
 export function Results() {
   const [subset, setSubset] = useState<Subset>("all");
-  const { landmarks, eyes, cewBalanced } = model as typeof model & {
-    landmarks: Record<(typeof methods)[number][0], Record<Subset, Scores>>;
-    eyes: Record<Subset, { haar: Eyes; ours: Eyes }>;
-    cewBalanced: number;
-  };
+  const { landmarks, eyes, cewBalanced } = model;
   const scale = Math.max(...methods.map(([k]) => landmarks[k][subset].nme));
   return (
     <section className="mt-12" aria-labelledby="face-test-scores">
@@ -56,7 +50,7 @@ export function Results() {
       </div>
       <p className="my-3 flex flex-wrap items-center gap-x-2 text-sm leading-relaxed text-mute">
         {subset === "all" ? "the landmark model places the points much closer than a fixed average face." :
-          `the chart shows only ${sets[subset]} faces. the same face may belong to more than one group.`}
+          `showing faces in the ${sets[subset]} group. a face may belong to more than one group.`}
         <Tip label="about the comparison">these WFLW results start from annotation boxes. the pretrained PIPNet reference used the same face crops and was evaluated outside the browser.</Tip>
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -66,7 +60,7 @@ export function Results() {
           <Tip label="about an eye box match">the predicted box must overlap the labelled box by at least 30% of their combined area. each box can match one eye.</Tip>
         </p>
         <p className="rounded-md border border-line px-3 py-2 text-sm leading-relaxed">
-          the open or closed rule averaged <span className="font-mono">{fmt(cewBalanced)}</span> across classes on detected CEW test faces.{" "}
+          the open or closed rule averaged <span className="font-mono">{fmt(cewBalanced)}</span> across classes on the supplied CEW face crops.{" "}
           <Tip label="about the eye state test">CEW is a separate photo set in which both eyes have the same label. the test averages the two eye ratios before classifying the face.</Tip>
         </p>
       </div>
