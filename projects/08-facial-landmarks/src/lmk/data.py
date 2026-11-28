@@ -131,7 +131,7 @@ def key(name, ann):
 
 def indexes():
     paths = [root / f"WIDER_{s}.zip" for s in ("train", "val", "test")]
-    banks = [zipfile.ZipFile(p) for p in paths if p.exists()]
+    banks = [zipfile.ZipFile(p) for p in paths if zipfile.is_zipfile(p)]
     images = {}
     for bank in banks:
         for member in bank.namelist():
@@ -152,7 +152,18 @@ def image(name, images):
     return cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
 
 
-def prepare():
+def annotation_box(box, xy, shape):
+    x, y, w, h = box
+    lo = np.array([x, y])
+    hi = lo + [w, h]
+    size = np.array(shape[:2][::-1])
+    xy_lo, xy_hi = xy.min(axis=0), xy.max(axis=0)
+    # the converted annotation archive clips some portrait boxes at the wrong height
+    invalid = (hi <= lo) | (lo > size) | (hi < 0) | (xy_lo < lo - 0.01) | (xy_hi > hi + 0.01)
+    return np.r_[np.where(invalid, xy_lo, lo), np.where(invalid, xy_hi, hi)], invalid.any()
+
+
+def prepare(rebuild=False):
     if not (root / "annotations" / "face_landmarks_wflw_test.json").is_file():
         with tarfile.open(fetch(wflw, root / "wflw_annotations.tar")) as tar:
             tar.extractall(root, filter="data")
@@ -171,26 +182,38 @@ def prepare():
         sub = [{key(name, ann) for name, ann in annotations(s)} for s in attrs]
         for split in ("train", "test"):
             out = root / f"{split}.npz"
-            if out.exists():
+            if out.exists() and not rebuild:
                 continue
-            ims, ys, names, flags, frames, boxes = [], [], [], [], [], []
+            ims, ys, names, flags, frames, boxes, repaired = [], [], [], [], [], [], []
             last_name = None
             for name, ann in annotations(split):
                 if name != last_name:
                     im = image(name, images)
                     last_name = name
-                x, y, w, h = ann["bbox"]
-                box = (x, y, x + w, y + h)
-                frame = square(box)
                 xy = np.array(ann["keypoints"], np.float32).reshape(98, 3)[:, :2]
+                box, fixed = annotation_box(ann["bbox"], xy, im.shape)
+                frame = square(box)
+                repaired.append(fixed)
                 ims.append(crop(im, frame))
                 ys.append((xy - np.array(frame[:2], np.float32)) / frame[2])
                 frames.append(frame)
                 boxes.append(box)
                 names.append(name)
                 flags.append([key(name, ann) in group for group in sub])
-            np.savez(out, ims=ims, xy=ys, names=names, flags=flags, frames=frames, boxes=boxes)
-            print(split, len(ims), np.sum(flags, axis=0), flush=True)
+            tmp = out.with_suffix(".part")
+            with tmp.open("wb") as fp:
+                np.savez(
+                    fp,
+                    ims=ims,
+                    xy=ys,
+                    names=names,
+                    flags=flags,
+                    frames=frames,
+                    boxes=boxes,
+                    repaired=repaired,
+                )
+            tmp.replace(out)
+            print(split, len(ims), np.sum(flags, axis=0), f"{sum(repaired)} box repairs", flush=True)
     finally:
         for bank in banks:
             bank.close()
@@ -240,6 +263,7 @@ class Faces:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cew", action="store_true")
+    ap.add_argument("--rebuild", action="store_true")
     args = ap.parse_args()
     if args.cew:
         import subprocess
@@ -247,7 +271,7 @@ def main():
         subprocess.run(["bsdtar", "-xf", str(fetch(cew, root / "cew-warped.rar"))], cwd=root, check=True)
     else:
         cv2.setNumThreads(1)
-        prepare()
+        prepare(args.rebuild)
 
 
 if __name__ == "__main__":
