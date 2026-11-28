@@ -129,7 +129,7 @@ def main():
     ap.add_argument("--teacher", default="deepset/roberta-large-squad2")
     ap.add_argument("--out", default="student")
     ap.add_argument("--hard", action="store_true", help="no distillation, labels only")
-    ap.add_argument("--ep", type=int, default=3)
+    ap.add_argument("--ep", type=int, default=2)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--alpha", type=float, default=0.5)

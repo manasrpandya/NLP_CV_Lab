@@ -163,8 +163,8 @@ def tex_recall(r):
 def tex_ablate(rows, tr, o):
     ls = []
     for k, nm in [
-        ("student-hard", "Hard labels only (2 epochs)"),
-        ("student", "Hard labels + distillation (3 epochs)"),
+        ("student-hard", "Hard labels only"),
+        ("student", "Hard labels + distillation"),
     ]:
         if k in rows:
             r = rows[k]
