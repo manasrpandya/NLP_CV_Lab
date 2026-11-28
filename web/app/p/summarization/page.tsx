@@ -40,17 +40,20 @@ export default function Page() {
               a second, much smaller model (deberta-v3-xsmall, trained to tell whether one sentence follows from another)
               reads each summary sentence together with every sentence of the text and keeps the best match. a score
               above 0.5 is &ldquo;ok&rdquo;, between 0.1 and 0.5 &ldquo;weak&rdquo;, below that &ldquo;not found in
-              text&rdquo;. clicking a summary sentence highlights the text sentences it matched best.
+              text&rdquo;. clicking a summary sentence highlights the text sentences it matched best. treat it as a rough
+              filter: on 20 summaries we checked by hand, it marked 12 of the 13 that had a mistake, but also marked 4
+              of the 7 that were fine.
             </p>
           </More>
           <More title="where does it fall short?">
             <p>
               it only reads roughly the first 360 words, which is fine for news (the key facts come first) but not for
-              long reports. it learned from news, so emails, papers or stories come out worse. the in-browser version
-              writes its summary word by word without trying alternatives, which is a bit more error-prone than the
-              version used for the scores in the report: it sometimes mixes up who said what or swaps a number. the
-              fact check catches some of these but not all, and it can also flag correct summary sentences that
-              paraphrase heavily.
+              long reports. it learned from news, so emails, papers or stories come out worse. the biggest weakness is
+              accuracy: the shrunken in-browser model writes word by word without trying alternatives, and when we read
+              20 of its summaries only 7 had no factual mistake. typical ones are misspelt or swapped names, claims
+              given to the wrong person and mixed-up numbers. the full-size version used with a wider search got 19 of
+              20 right. the fact check catches some of these mistakes but not all, and it can also flag correct summary
+              sentences that paraphrase heavily. treat the summary as a draft and check it against the text.
             </p>
           </More>
           <More title="report, code and model">

@@ -8,7 +8,10 @@
       "rouge2": 17.184791127048403,
       "rougeLsum": 35.88703564995728,
       "novel_bigram": 0.0,
-      "words": 78.254
+      "words": 78.254,
+      "bertscore": 86.88347625732422,
+      "consistency": 0.9880818156003952,
+      "ms": 0.4665576998377219
     },
     {
       "k": "textrank3",
@@ -18,7 +21,49 @@
       "rouge2": 14.144205841234868,
       "rougeLsum": 31.539397835190552,
       "novel_bigram": 2.4647861245032985,
-      "words": 81.3145
+      "words": 81.3145,
+      "bertscore": 86.40794372558594,
+      "consistency": 0.986057072819521,
+      "ms": 179.60857770231087
+    },
+    {
+      "k": "distilbart-cnn",
+      "label": "distilbart-cnn-12-6",
+      "group": "pretrained",
+      "rouge1": 44.060157802682355,
+      "rouge2": 21.134585041365572,
+      "rougeLsum": 40.845585529676335,
+      "novel_bigram": 12.60596561582491,
+      "words": 69.8835,
+      "bertscore": 88.34540557861328,
+      "consistency": 0.5316431931535636,
+      "ms": 6885.437135398388
+    },
+    {
+      "k": "pegasus-cnndm",
+      "label": "pegasus-large (300 articles)",
+      "group": "pretrained",
+      "rouge1": 41.868513359788665,
+      "rouge2": 20.786523260689762,
+      "rougeLsum": 38.93832060268097,
+      "novel_bigram": 23.88500286487918,
+      "words": 40.303333333333335,
+      "bertscore": 88.73175048828125,
+      "consistency": 0.55370842359378,
+      "ms": 12166.732142789988
+    },
+    {
+      "k": "bart-large-cnn",
+      "label": "bart-large-cnn",
+      "group": "pretrained",
+      "rouge1": 43.736873951333635,
+      "rouge2": 20.933297696865164,
+      "rougeLsum": 40.574233784895114,
+      "novel_bigram": 10.367329718281756,
+      "words": 65.2265,
+      "bertscore": 87.97845458984375,
+      "consistency": 0.7459099160261355,
+      "ms": 9930.43259740225
     },
     {
       "k": "ours-medium-b4",
@@ -28,21 +73,40 @@
       "rouge2": 18.019958062295764,
       "rougeLsum": 37.11513767831992,
       "novel_bigram": 5.5568077373268485,
-      "words": 56.7325
+      "words": 56.7325,
+      "bertscore": 88.11797332763672,
+      "consistency": 0.6104709967646942,
+      "ms": 5237.202359747607
     },
     {
       "k": "ours-medium-greedy",
-      "label": "ours, as in the browser",
+      "label": "ours, greedy",
       "group": "ours",
       "rouge1": 40.327537065095306,
       "rouge2": 17.81847377791977,
       "rougeLsum": 37.32251851045228,
       "novel_bigram": 13.088356234601264,
-      "words": 54.1495
+      "words": 54.1495,
+      "bertscore": 88.24617004394531,
+      "consistency": 0.5839297800537858,
+      "ms": 1972.0574687045882
+    },
+    {
+      "k": "ours-int8",
+      "label": "ours, int8 onnx, greedy (browser)",
+      "group": "ours",
+      "rouge1": 39.128640876726905,
+      "rouge2": 16.763201553567395,
+      "rougeLsum": 36.43202843984134,
+      "novel_bigram": 21.53182337351514,
+      "words": 48.176,
+      "bertscore": 88.1019058227539,
+      "consistency": 0.5528214350659943,
+      "ms": 455.6965280949953
     }
   ],
   "take": {
-    "rouge": "",
-    "faith": ""
+    "rouge": "as it runs in your browser, our small model (16.8) lands just under copying the first three sentences (17.2), which is a strong baseline for news. its full-size version gets 18.0 and the big model 20.9.",
+    "faith": "copying scores near 100% almost by definition. our in-browser model gets 55% against 75% for the big model, and it does make mistakes, so use the fact check. human-written summaries only get 41%, so a low score alone does not prove a sentence is wrong."
   }
 }

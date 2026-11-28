@@ -25,8 +25,8 @@ const get = (k: string) => rows.find((r) => r.k === k);
 const plain: [string, string, string?][] = [
   ["lead3", "first 3 sentences", "just copies the first three sentences of the article. a surprisingly strong baseline for news."],
   ["textrank3", "quick (textrank)", "the quick method on this page: copies the 3 most central sentences."],
-  ["ours-medium-greedy", "ai summary (this page)", "our small model, run the way it runs in your browser (greedy decoding, 8-bit)."],
-  ["bart-large-cnn", "big model", "facebook's bart-large-cnn, the usual choice for this task. 3x larger, about 2.5 gb in memory."],
+  ["ours-int8", "ai summary (this page)", "our small model, run the way it runs in your browser (greedy decoding, 8-bit)."],
+  ["bart-large-cnn", "big model", "facebook's bart-large-cnn, the usual choice for this task. 3x larger, about 1.6 gb of weights."],
 ];
 
 type view = "rouge" | "faith";

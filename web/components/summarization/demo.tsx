@@ -247,9 +247,9 @@ export function Demo() {
             <input type="checkbox" checked={facts} onChange={(e) => setFacts(e.target.checked)} className="accent-[var(--acc)]" />
             check the facts
             <Tip label="what is the fact check">
-              a small language-inference model (deberta, 8-bit, about 70 mb) is asked, for every summary sentence,
+              a small language-inference model (deberta, 8-bit, about 90 mb) is asked, for every summary sentence,
               whether any sentence of the text implies it. sentences it cannot find support for get a warning mark. it
-              catches wrong numbers and invented claims fairly often, but it is not perfect.
+              can catch wrong numbers and invented claims, but it misses some and also doubts some correct sentences.
             </Tip>
           </label>
         </div>
