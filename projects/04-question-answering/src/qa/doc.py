@@ -5,6 +5,7 @@ import numpy as np
 from labcore import dump, load
 
 from qa import data, metrics, reader, retrieve
+from qa.evaluate import fit_conf
 from qa.runs import get, readers
 
 kmax = 10
@@ -95,6 +96,15 @@ def cache_read(key, name, *a):
     return r
 
 
+def browser_calib(method, k, thr, qs):
+    # null threshold + confidence fits for both modes of the demo, all from tuning-half questions
+    one = load("results/metrics.json")["student"]
+    res = load(data.root / "doc" / f"student_{method}_tune.json")
+    best = [max(rs[:k], key=lambda r: r["score"] - r["null"]) for rs in res]
+    cal = fit_conf(best, [q["answers"] for q in qs], thr)
+    return {"one": {"thr": one["thr"], **one["cal"]}, "doc": {"thr": thr, "method": method, "k": k, **cal}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=600)
@@ -137,9 +147,9 @@ def main():
                 ch, rk = rk100[h]
                 rs[h] = cache_read(key, f"{m}_{h}", qs, ch, rk[m]), qs
             for k in ks:
-                _, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
+                rt, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
                 r, _ = evaluate(rs["test"][0], rs["test"][1], k, thr)
-                out["read"][f"{key}|{m}|{k}"] = {**r, "thr": thr}
+                out["read"][f"{key}|{m}|{k}"] = {**r, "thr": thr, "tune_f1": rt["f1"]}
             print(key, m, {k: round(out["read"][f"{key}|{m}|{k}"]["f1"], 1) for k in ks}, flush=True)
     # same questions with only the gold paragraph (the usual squad setting) and with every chunk read
     out["oracle"], out["all"] = {}, {}
@@ -163,7 +173,12 @@ def main():
         _, thr = evaluate(rs["tune"][0], rs["tune"][1], k)
         out["all"][key] = evaluate(rs["test"][0], rs["test"][1], k, thr)[0]["f1"]
         print(key, "read all", round(out["all"][key], 1), flush=True)
+    # setting for the browser: best on the tuning half among k <= 5, more chunks are too slow on a phone
+    cands = [(m, k) for m in ["bm25", "dense", "hybrid"] for k in ks if k <= 5]
+    m, k = max(cands, key=lambda c: out["read"][f"student|{c[0]}|{c[1]}"]["tune_f1"])
+    out["site_method"], out["site_k"] = m, k
     dump(out, "results/doc.json")
+    dump(browser_calib(m, k, out["read"][f"student|{m}|{k}"]["thr"], halves[0][0]), "results/calib.json")
 
 
 if __name__ == "__main__":

@@ -306,7 +306,7 @@ def main():
                     "hybrid": g("hybrid"),
                 }
             )
-        site_d["doc"] = {"rows": drows, "k": k, "method": "hybrid", "reader": "student"}
+        site_d["doc"] = {"rows": drows, "k": k, "method": d.get("site_method", "hybrid"), "reader": "student"}
     dump(site_d, site)
 
 
