@@ -27,10 +27,13 @@ let calib: { one: qa.cal; doc: qa.cal & { method: "bm25" | "dense" | "hybrid"; k
 const timed = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
+// chrome exposes navigator.gpu without a usable adapter, and the gpu model is fp16, so check for both
+// before downloading it
 async function hasGpu() {
   try {
-    const g = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu;
-    return !!(g && (await g.requestAdapter()));
+    type adapter = { features: { has: (f: string) => boolean } };
+    const g = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<adapter | null> } }).gpu;
+    return !!(await g?.requestAdapter())?.features.has("shader-f16");
   } catch {
     return false;
   }

@@ -11,7 +11,7 @@ const get = (k: string) => rows.find((r) => r.k === k);
 const plain: [string, string, string?][] = [
   ["baseline", "word matching", "picks the sentence that shares the most (rare) words with the question and returns it whole. no neural network, and it can't tell when there's no answer."],
   ["distilbert", "older model", "DistilBERT trained on SQuAD 1.1. it was never taught that a question can be unanswerable, so it always answers."],
-  ["student", "this page (41 mb)"],
+  ["student-int8", "this page (41 mb)"],
   ["roberta-base", "mid-size model (500 mb)", "RoBERTa-base trained on SQuAD 2.0, about 3x the size of the model on this page."],
   ["roberta-large", "big model (1.4 gb)", "RoBERTa-large trained on SQuAD 2.0. the model on this page learned from it."],
 ];
@@ -23,9 +23,9 @@ const views: [view, string][] = [
   ["doc", "long documents"],
 ];
 const sub: Record<view, string> = {
-  squad: "score on about 6,100 held-out questions from the SQuAD 2.0 validation set, a third of which have no answer in the text. 100 would be a perfect match with the human answers.",
-  ood: "the same models, never trained on it, answering questions about news stories, google searches and trivia pages. average over three datasets (1,500 questions each), always forced to give an answer.",
-  doc: "questions asked about a whole wikipedia article instead of the one paragraph that holds the answer. the model on this page only reads the chunks that a search step picks.",
+  squad: "score on about 6,100 held-out questions from the SQuAD 2.0 validation set, about half of which have no answer in the text. 100 would be a perfect match with the human answers.",
+  ood: "the same models, never trained on these, answering questions about news stories, google searches and trivia pages. average over three datasets (1,500 questions each), always forced to give an answer. the bar for this page is the model before 8-bit compression.",
+  doc: "600 questions asked about a whole wikipedia article instead of the one paragraph that holds the answer. measured with the model on this page before 8-bit compression.",
 };
 
 function Bars({ items, lo = 0, hi = 100, hl }: { items: { k: string; name: string; note?: string; s: number }[]; lo?: number; hi?: number; hl: string }) {
@@ -58,7 +58,7 @@ function Full() {
       <p className="max-w-2xl">
         SQuAD 2.0 validation, split by article: the no-answer threshold of every model was tuned on one half and the numbers
         below are on the other half (6,133 questions). ci = 95% bootstrap interval of F1. ood = F1 on three out-of-domain
-        sets with the model forced to answer. ece = calibration error of the confidence before / after a small logistic fit.
+        sets with the model forced to answer (not rerun for int8, that row repeats the PyTorch value). ece = calibration error of the confidence before / after a small logistic fit.
         latency is the median per question on 4 cpu threads.
       </p>
       <div className="mt-4 overflow-x-auto">
@@ -79,7 +79,7 @@ function Full() {
           </thead>
           <tbody className="font-mono">
             {rows.map((r: row) => (
-              <tr key={r.k} className={`border-b border-line/60 ${r.k === "student" ? "text-acc" : ""}`}>
+              <tr key={r.k} className={`border-b border-line/60 ${r.k === "student-int8" ? "text-acc" : ""}`}>
                 <td className="py-1.5 pr-2 font-sans">{r.label}</td>
                 <td className="py-1.5 pr-2 text-right">{f(r.em)}</td>
                 <td className="py-1.5 pr-2 text-right">{f(r.f1)}</td>
@@ -105,6 +105,8 @@ export function Results() {
   const [v, setV] = useState<view>("squad");
   if (!rows.length) return null;
   const st = get("student")!;
+  const q8 = get("student-int8") ?? st;
+  const dr = data.doc.rows.find((r) => r.k === data.doc.reader);
   const lg = get("roberta-large")!;
   const items =
     v === "squad"
@@ -115,16 +117,16 @@ export function Results() {
             .filter((r) => r.k === data.doc.reader)
             .flatMap((r) => [
               { k: "oracle", name: "given the right paragraph", note: "the easy setting: the model is handed the one paragraph that holds the answer. an upper bound for the others.", s: r.oracle },
-              { k: "student", name: "search, then read (this page)", note: "word matching and a small meaning-based search model are combined to pick 3 chunks of about 100 words, and only those are read.", s: r[data.doc.method as "hybrid"] },
+              { k: "student", name: "search, then read (this page)", note: `word matching and a small meaning-based search model are combined to pick ${data.doc.k} chunks of about 100 words, and only those are read.`, s: r[data.doc.method as "hybrid"] },
               { k: "bm25", name: "word matching search only", s: r.bm25 },
               { k: "dense", name: "meaning search only", note: "a small sentence-embedding model (all-MiniLM-L6-v2) compares the question with each chunk.", s: r.dense },
-              ...(r.all !== null ? [{ k: "all", name: "read every chunk (slow)", note: "no search at all: every chunk of the article is read. the most accurate way to read, but it takes the longest.", s: r.all }] : []),
+              ...(r.all !== null ? [{ k: "all", name: "read every chunk (slow)", note: "no search at all: every chunk of the article is read and the strongest answer wins. it takes the longest.", s: r.all }] : []),
             ]);
   const ok = items.filter((i) => !Number.isNaN(i.s));
   const take: Record<view, string> = {
-    squad: `the model on this page scores ${f(st.main_f1)}, about ${f(lg.main_f1 - st.main_f1)} points below the big model it learned from, at 1/35 of the size. a model that only matches words scores around ${f(get("baseline")?.main_f1 ?? 0)}.`,
+    squad: `the model on this page scores ${f(q8.main_f1)}, about ${f(lg.main_f1 - q8.main_f1, 0)} points below the big model it learned from, at about 1/34 of the file size. just matching words scores ${f(get("baseline")?.main_f1 ?? 0)}.`,
     ood: `every model loses a lot on text it wasn't trained on (about ${f(st.has_f1 - st.ood_f1, 0)} points for this one), and the ranking stays the same. bigger models hold up a little better.`,
-    doc: `searching first costs little accuracy compared to reading every chunk, and mixing the two search methods beats either alone.`,
+    doc: `searching first beats reading everything (${f(dr?.hybrid ?? 0)} against ${f(dr?.all ?? 0)}): with about 90 chunks per article there are many more chances to pick a convincing wrong answer. combining the two searches did a little better than either alone.`,
   };
   return (
     <section className="mt-16">
@@ -144,7 +146,7 @@ export function Results() {
       </div>
       <p className="mt-3 max-w-2xl text-sm text-mute">{sub[v]}</p>
       <div className="mt-5 max-w-2xl">
-        <Bars items={ok} hl={v === "doc" ? "student" : "student"} />
+        <Bars items={ok} hl={v === "doc" ? "student" : "student-int8"} />
       </div>
       <p className="mt-4 max-w-2xl text-sm">{take[v]}</p>
       <div className="mt-6 max-w-5xl border-t border-line">

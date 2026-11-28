@@ -4,6 +4,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 from labcore import load  # noqa: E402
 
@@ -47,21 +48,40 @@ short = {
 }
 
 
-def tradeoff(m, b):
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    for k in short:
-        if k not in m or k == "baseline":
-            continue
-        key = "onnx-int8" if k == "student" and "onnx-int8" in b else k
-        if key not in b:
-            continue
-        x, y = b[key]["ms"], m[k]["tuned"]["f1"]
-        ax.scatter(x, y, s=max(m[k]["params_m"], 20) * 1.6, color=col[k], alpha=0.85, zorder=3)
-        lab = short[k] + (", int8 ONNX" if key == "onnx-int8" else "")
-        ax.annotate(
-            lab, (x, y), xytext=(6, -3 if k != "student" else 8), textcoords="offset points", fontsize=8
+def tradeoff(m, b, o):
+    fig, ax = plt.subplots(figsize=(6.2, 3.8))
+    # (model key, latency key, f1, label, label offset in points, alignment)
+    pts = [(k, k, m[k]["tuned"]["f1"], short[k], (0, 10), "center") for k in short if k in m and k in b]
+    pts = [p for p in pts if p[0] not in ("baseline", "student", "student-hard")]
+    pts.append(("student", "student", m["student"]["tuned"]["f1"], "ours, PyTorch", (6, 8), "left"))
+    if "onnx-int8" in b and "test_int8" in o:
+        pts.append(("student", "onnx-int8", o["test_int8"]["f1"], "ours, int8 ONNX", (0, -15), "center"))
+    place = {
+        "roberta-large": ((0, -20), "center"),
+        "deberta-base": ((0, 13), "center"),
+        "roberta-base": ((0, 11), "center"),
+        "tinyroberta": ((0, -17), "center"),
+        "distilbert": ((10, -3), "left"),
+    }
+    for k, lat, y, lab, off, ha in pts:
+        off, ha = place.get(k, (off, ha))
+        hollow = lat == "student"
+        ax.scatter(
+            b[lat]["ms"],
+            y,
+            s=max(m[k]["params_m"], 20) * 1.3,
+            facecolor="white" if hollow else col[k],
+            edgecolor=col[k],
+            linewidth=1.4,
+            alpha=0.9,
+            zorder=3,
         )
+        ax.annotate(lab, (b[lat]["ms"], y), xytext=off, textcoords="offset points", fontsize=8, ha=ha)
     ax.set_xscale("log")
+    ax.set_xticks([20, 50, 100, 200, 400, 800], ["20", "50", "100", "200", "400", "800"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlim(15, 950)
+    ax.set_ylim(55, 95)
     ax.set_xlabel("CPU latency per question (ms, 4 threads, log scale)")
     ax.set_ylabel("SQuAD 2.0 F1 (held-out half)")
     ax.set_title("Marker area is the parameter count", fontsize=8.5, loc="left")
@@ -104,7 +124,7 @@ def recall(r):
                     color=cm[k],
                     label={"bm25": "BM25", "dense": "MiniLM", "hybrid": "BM25 + MiniLM"}[k],
                 )
-        ax.set_title(f"{w}-word chunks ({d['n_chunks']:.0f} per article)", fontsize=8.5)
+        ax.set_title(f"{w}-word chunks\n({d['n_chunks']:.0f} per article)", fontsize=8.5)
         ax.set_xlabel("k (chunks retrieved)")
         ax.set_xticks(ks)
         ax.set_ylim(0, 1.02)
@@ -137,7 +157,7 @@ def ood(m):
         v = []
         for k in ks:
             if j == 0:
-                v.append(m[k]["tuned"].get("has_f1", np.nan) if k != "baseline" else np.nan)
+                v.append(m[k]["asis" if k == "baseline" else "tuned"]["has_f1"])
             else:
                 v.append(m[k]["ood"][s]["forced"]["f1"])
         ax.bar(
@@ -201,7 +221,13 @@ def docfig(d):
         ax.set_xlabel("k (chunks read)")
         ax.set_xticks(ks)
     axs[0].set_ylabel("End-to-end F1 (%)")
-    axs[0].legend(fontsize=7.5, loc="lower right")
+    fig.legend(
+        *axs[0].get_legend_handles_labels(),
+        fontsize=7.5,
+        ncol=4,
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.12),
+    )
     fig.savefig(out / "doc.png")
     plt.close(fig)
 
@@ -210,7 +236,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     m = load("results/metrics.json")
     b = load("results/bench.json") if Path("results/bench.json").exists() else {}
-    tradeoff(m, b)
+    o = load("results/onnx.json") if Path("results/onnx.json").exists() else {}
+    tradeoff(m, b, o)
     hasno(m)
     ood(m)
     reliability(m)

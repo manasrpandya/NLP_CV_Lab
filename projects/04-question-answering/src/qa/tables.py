@@ -176,6 +176,16 @@ def tex_ablate(rows, tr, o):
     return "\n".join(ls) + "\n"
 
 
+def tex_ece(rows):
+    ls = []
+    for k in order:
+        r = rows.get(k, {})
+        if r.get("ece_raw") is not None:
+            cells = [cap[k], f"{r['thr']:.2f}", f"{r['ece_raw']:.3f}", f"{r['ece_cal']:.3f}"]
+            ls.append(" & ".join(cells) + " \\\\")
+    return "\n".join(ls) + "\n"
+
+
 def md(rows):
     ls = [
         "| model | params (m) | size (mb) | cpu ms | EM | F1 | HasAns F1 | NoAns acc | F1 as-is |",
@@ -252,6 +262,7 @@ def main():
     tb = Path("report/tables")
     tb.mkdir(parents=True, exist_ok=True)
     (tb / "main.tex").write_text(tex_main(rows, m))
+    (tb / "ece.tex").write_text(tex_ece(rows))
     (tb / "ood.tex").write_text(tex_ood(rows, m))
     (tb / "ablate.tex").write_text(tex_ablate(rows, None, o))
     d = load("results/doc.json") if Path("results/doc.json").exists() else None

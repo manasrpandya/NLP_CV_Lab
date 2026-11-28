@@ -133,7 +133,7 @@ function Answer({ r, text, mode, q }: { r: ans; text: string; mode: mode; q: str
               <span className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">{sel === 0 ? r.word : "other option"}</span>
               <Tip label="what does this mean">
                 the model is {pct}% confident that the text contains an answer and that this is the right piece of it. it has
-                been checked on held-out questions: when it says about 80%, it is right about 80% of the time.
+                been checked on held-out SQuAD questions, where answers it rated about 80% were right about 80% of the time. on other kinds of text, trust it less.
               </Tip>
             </p>
           </>
