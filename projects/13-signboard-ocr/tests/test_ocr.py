@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from sign.metrics import errors, iou, match
 from sign.ocr import Region, components, ctc, reading_order, rectangle, subwords
-from sign.translate import extract
+from sign.translate import extract, translation_input
 
 
 def test_quadrilateral_match_excludes_ignore_and_duplicate_hits():
@@ -41,3 +41,8 @@ def test_connected_components_and_reading_order():
 def test_cer_uses_nfc_and_keeps_devanagari_marks():
     assert errors(" À  B ", "a\u0300 b") == (1, 0, 3)
     assert errors("का", "क") == (0, 1, 2)
+
+
+def test_uppercase_sign_text_only_changes_for_english_translation():
+    assert translation_input("EXIT at MRT", "en") == "exit at MRT"
+    assert translation_input("EXIT की ओर", "hi") == "EXIT की ओर"

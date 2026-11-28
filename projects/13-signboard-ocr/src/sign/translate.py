@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -18,8 +19,15 @@ revs = {
 }
 
 
+def translation_input(text, lang):
+    if lang == "en":
+        return re.sub(r"\b[A-Z]{4,}\b", lambda m: m[0].lower(), text, flags=re.ASCII)
+    return text
+
+
 class Opus:
     def __init__(self, lang):
+        self.lang = lang
         direction, rev = revs[lang]
 
         def path(name):
@@ -35,9 +43,11 @@ class Opus:
         self.encoder = session(path("onnx/encoder_model_quantized.onnx"))
         self.decoder = session(path("onnx/decoder_model_quantized.onnx"))
 
-    def __call__(self, text):
+    def __call__(self, text, *, normalise=True):
         if not text:
             return ""
+        if normalise:
+            text = translation_input(text, self.lang)
         tokens = self.source.encode(text, out_type=str)[:127]
         ids = [[self.vocab.get(piece, self.vocab["<unk>"]) for piece in tokens] + [self.eos]]
         x = np.array(ids, dtype=np.int64)
@@ -91,15 +101,18 @@ def main():
                 for by_image in [{row["image"]: row for row in rows}]
             ),
         ]
+        if lang == "en":
+            cases.append(("paddle_raw", dict(cases)["paddle"]))
         scores = {}
         for name, inputs in cases:
             times, out = [], []
             for row, text in zip(examples, inputs, strict=True):
                 start = perf_counter()
-                hyp = mt(text)
+                model_input = text if name == "paddle_raw" else translation_input(text, lang)
+                hyp = mt(model_input, normalise=False)
                 if text:
                     times.append((perf_counter() - start) * 1000)
-                row[name] = {"input": text, "output": hyp}
+                row[name] = {"input": text, "model_input": model_input, "output": hyp}
                 out.append(hyp)
             score = chrf.corpus_score(out, [[row["reference"] for row in examples]]).score
             scores[name] = {"chrf": score, "ms": median(times) if times else None, "nonempty": len(times)}

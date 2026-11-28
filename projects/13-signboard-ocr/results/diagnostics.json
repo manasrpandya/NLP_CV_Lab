@@ -1,0 +1,126 @@
+{
+  "en": {
+    "bins": {
+      "all": {
+        "n": 2077,
+        "paddle": 0.0787600252320447,
+        "tesseract": 0.5173470307290259
+      },
+      "low": {
+        "n": 692,
+        "paddle": 0.09105180533751962,
+        "tesseract": 0.5883830455259027
+      },
+      "mid": {
+        "n": 692,
+        "paddle": 0.06769564040075819,
+        "tesseract": 0.4917411318711075
+      },
+      "high": {
+        "n": 693,
+        "paddle": 0.07916567907086987,
+        "tesseract": 0.48613415501303625
+      },
+      "<5°": {
+        "n": 1006,
+        "paddle": 0.08544532947139753,
+        "tesseract": 0.5050687907313541
+      },
+      "5–15°": {
+        "n": 721,
+        "paddle": 0.06806002143622722,
+        "tesseract": 0.5077706323687031
+      },
+      "≥15°": {
+        "n": 350,
+        "paddle": 0.08039109179793591,
+        "tesseract": 0.5736013036393265
+      }
+    },
+    "blur_cutoffs": [
+      72.25278716617161,
+      380.3795054753621
+    ],
+    "e2e_delta_ci": [
+      0.3838466905112339,
+      0.4423654465743956
+    ]
+  },
+  "hi": {
+    "bins": {
+      "all": {
+        "n": 181,
+        "paddle": 0.17209908735332463,
+        "tesseract": 0.6949152542372882
+      },
+      "low": {
+        "n": 60,
+        "paddle": 0.16831683168316833,
+        "tesseract": 0.8811881188118812
+      },
+      "mid": {
+        "n": 60,
+        "paddle": 0.17131474103585656,
+        "tesseract": 0.6334661354581673
+      },
+      "high": {
+        "n": 61,
+        "paddle": 0.1751592356687898,
+        "tesseract": 0.6242038216560509
+      },
+      "<5°": {
+        "n": 181,
+        "paddle": 0.17209908735332463,
+        "tesseract": 0.6949152542372882
+      },
+      "5–15°": {
+        "n": 0,
+        "paddle": null,
+        "tesseract": null
+      },
+      "≥15°": {
+        "n": 0,
+        "paddle": null,
+        "tesseract": null
+      }
+    },
+    "blur_cutoffs": [
+      724.7368569903905,
+      1299.5274145338271
+    ],
+    "e2e_delta_ci": [
+      0.2520294172407373,
+      0.3833459595959596
+    ]
+  },
+  "gallery": [
+    {
+      "lang": "en",
+      "image": "img_8.jpg",
+      "kind": "Substitution",
+      "reference": "kappa",
+      "crop_read": "kaopa"
+    },
+    {
+      "lang": "en",
+      "image": "img_2.jpg",
+      "kind": "Missed box",
+      "reference": "yourself",
+      "crop_read": "yourself"
+    },
+    {
+      "lang": "hi",
+      "image": "7ebdbc22-1bca-54a1-85e1-dc0117e156da",
+      "kind": "Substitution",
+      "reference": "द्वारा",
+      "crop_read": "द्रारा"
+    },
+    {
+      "lang": "hi",
+      "image": "b80cd7d1-a0bb-54c8-8d44-0a2468a6625e",
+      "kind": "Missed box",
+      "reference": "डालें",
+      "crop_read": "डालें"
+    }
+  ]
+}

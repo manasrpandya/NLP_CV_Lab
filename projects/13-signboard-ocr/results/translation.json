@@ -1,0 +1,734 @@
+{
+  "signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0",
+  "en": {
+    "scores": {
+      "transcript": {
+        "chrf": 28.155781069955594,
+        "ms": 106.25411999353673,
+        "nonempty": 10
+      },
+      "paddle": {
+        "chrf": 25.811898638619425,
+        "ms": 198.2811074849451,
+        "nonempty": 10
+      },
+      "tesseract": {
+        "chrf": 0.0,
+        "ms": null,
+        "nonempty": 0
+      },
+      "sparse": {
+        "chrf": 1.7562479902659043,
+        "ms": 148.59503599291202,
+        "nonempty": 4
+      },
+      "paddle_raw": {
+        "chrf": 20.746212874469546,
+        "ms": 233.65468051633798,
+        "nonempty": 10
+      }
+    },
+    "examples": [
+      {
+        "image": "img_5.jpg",
+        "box": [
+          574,
+          60,
+          700,
+          166
+        ],
+        "source": "Speed regulating strips ahead",
+        "reference": "आगे गति नियंत्रक पट्टियाँ हैं",
+        "transcript": {
+          "input": "Speed regulating strips ahead",
+          "model_input": "Speed regulating strips ahead",
+          "output": "गति - नियंत्रित पुकार - नियंत्रित करने से आगे"
+        },
+        "paddle": {
+          "input": "Speed Regulating Strips Ahead",
+          "model_input": "Speed Regulating Strips Ahead",
+          "output": "गति वापस आगे की ओर चक्कर"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "anh",
+          "model_input": "anh",
+          "output": "ए."
+        },
+        "paddle_raw": {
+          "input": "Speed Regulating Strips Ahead",
+          "model_input": "Speed Regulating Strips Ahead",
+          "output": "गति वापस आगे की ओर चक्कर"
+        }
+      },
+      {
+        "image": "img_5.jpg",
+        "box": [
+          589,
+          194,
+          699,
+          240
+        ],
+        "source": "Slow",
+        "reference": "धीरे चलें",
+        "transcript": {
+          "input": "Slow",
+          "model_input": "Slow",
+          "output": "धीमा"
+        },
+        "paddle": {
+          "input": "SLOW",
+          "model_input": "slow",
+          "output": "धीमा"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "SLOW",
+          "model_input": "SLOW",
+          "output": "एल- गति"
+        }
+      },
+      {
+        "image": "img_8.jpg",
+        "box": [
+          466,
+          74,
+          544,
+          111
+        ],
+        "source": "Caution",
+        "reference": "सावधान",
+        "transcript": {
+          "input": "Caution",
+          "model_input": "Caution",
+          "output": "सावधान"
+        },
+        "paddle": {
+          "input": "A\\CAUTION",
+          "model_input": "A\\caution",
+          "output": "एक\\Coquation"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "A\\CAUTION",
+          "model_input": "A\\CAUTION",
+          "output": "एक\\CKENK"
+        }
+      },
+      {
+        "image": "img_9.jpg",
+        "box": [
+          243,
+          176,
+          337,
+          230
+        ],
+        "source": "Vegetarian",
+        "reference": "शाकाहारी",
+        "transcript": {
+          "input": "Vegetarian",
+          "model_input": "Vegetarian",
+          "output": "वीटो"
+        },
+        "paddle": {
+          "input": "VEGETARIAN",
+          "model_input": "vegetarian",
+          "output": "वी."
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "VAN",
+          "model_input": "VAN",
+          "output": "वेन"
+        },
+        "paddle_raw": {
+          "input": "VEGETARIAN",
+          "model_input": "VEGETARIAN",
+          "output": "संगीतकार"
+        }
+      },
+      {
+        "image": "img_10.jpg",
+        "box": [
+          16,
+          12,
+          269,
+          109
+        ],
+        "source": "Please lower your volume when you pass residential areas",
+        "reference": "कृपया आवासीय इलाकों से गुजरते समय आवाज़ कम रखें",
+        "transcript": {
+          "input": "Please lower your volume when you pass residential areas",
+          "model_input": "Please lower your volume when you pass residential areas",
+          "output": "कृपया अपनी आवाज़ कम करें जब आप आवास क्षेत्र पास करते हैं"
+        },
+        "paddle": {
+          "input": "Please lower your volume when you pass by residential areas.",
+          "model_input": "Please lower your volume when you pass by residential areas.",
+          "output": "कृपया अपनी आवाज़ कम करें जब आप आवास क्षेत्रों से गुज़र रहे हों."
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "Please lower your volume when you pass by residential areas.",
+          "model_input": "Please lower your volume when you pass by residential areas.",
+          "output": "कृपया अपनी आवाज़ कम करें जब आप आवास क्षेत्रों से गुज़र रहे हों."
+        }
+      },
+      {
+        "image": "img_11.jpg",
+        "box": [
+          376,
+          52,
+          502,
+          114
+        ],
+        "source": "Beware maintenance vehicles",
+        "reference": "रखरखाव वाहनों से सावधान रहें",
+        "note": "The painted label is transcribed as VEICHLES in the test file. The source here uses the intended spelling.",
+        "transcript": {
+          "input": "Beware maintenance vehicles",
+          "model_input": "Beware maintenance vehicles",
+          "output": "गाड़ी की देखभाल करने के लिए सावधान रहिए"
+        },
+        "paddle": {
+          "input": "BEWARE OF MAINTENANCE VEHICLES",
+          "model_input": "beware OF maintenance vehicles",
+          "output": "अच्छी गाड़ियों की देखभाल करने से सावधान रहिए"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "ARE OF TENANCE LES",
+          "model_input": "ARE OF tenance LES",
+          "output": "दसवाँ भाग है"
+        },
+        "paddle_raw": {
+          "input": "BEWARE OF MAINTENANCE VEHICLES",
+          "model_input": "BEWARE OF MAINTENANCE VEHICLES",
+          "output": "निरंतर प्रेम - कृपा दिखाने के मामले में"
+        }
+      },
+      {
+        "image": "img_15.jpg",
+        "box": [
+          1166,
+          124,
+          1278,
+          192
+        ],
+        "source": "Reserved seating",
+        "reference": "आरक्षित बैठने की जगह",
+        "transcript": {
+          "input": "Reserved seating",
+          "model_input": "Reserved seating",
+          "output": "सुरक्षित सीटिंग"
+        },
+        "paddle": {
+          "input": "Reserved Seating",
+          "model_input": "Reserved Seating",
+          "output": "सुरक्षित सागर"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "Reserved Seating",
+          "model_input": "Reserved Seating",
+          "output": "सुरक्षित सागर"
+        }
+      },
+      {
+        "image": "img_18.jpg",
+        "box": [
+          534,
+          44,
+          630,
+          82
+        ],
+        "source": "Exit",
+        "reference": "निकास",
+        "transcript": {
+          "input": "Exit",
+          "model_input": "Exit",
+          "output": "बाहर"
+        },
+        "paddle": {
+          "input": "EXIT",
+          "model_input": "exit",
+          "output": "बाहर"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "EXIT",
+          "model_input": "EXIT",
+          "output": "ईएक्सटी"
+        }
+      },
+      {
+        "image": "img_23.jpg",
+        "box": [
+          627,
+          165,
+          793,
+          217
+        ],
+        "source": "Emergency stop plunger",
+        "reference": "आपातकाल में रोकने का बटन",
+        "transcript": {
+          "input": "Emergency stop plunger",
+          "model_input": "Emergency stop plunger",
+          "output": "आपातकालीन बन्द करने वाला"
+        },
+        "paddle": {
+          "input": "Emergency Stop Plunger",
+          "model_input": "Emergency Stop Plunger",
+          "output": "आपातकालीन बन्द हैक"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "Emergen Plunger",
+          "model_input": "Emergen Plunger",
+          "output": "कोन पांगर"
+        },
+        "paddle_raw": {
+          "input": "Emergency Stop Plunger",
+          "model_input": "Emergency Stop Plunger",
+          "output": "आपातकालीन बन्द हैक"
+        }
+      },
+      {
+        "image": "img_67.jpg",
+        "box": [
+          659,
+          132,
+          794,
+          210
+        ],
+        "source": "Freshly cut fruit",
+        "reference": "ताज़ा कटे फल",
+        "transcript": {
+          "input": "Freshly cut fruit",
+          "model_input": "Freshly cut fruit",
+          "output": "ताजे फल"
+        },
+        "paddle": {
+          "input": "FRESHLY CUT FRUIT",
+          "model_input": "freshly CUT fruit",
+          "output": "ताजा- फल"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "paddle_raw": {
+          "input": "FRESHLY CUT FRUIT",
+          "model_input": "FRESHLY CUT FRUIT",
+          "output": "निराशा"
+        }
+      }
+    ]
+  },
+  "hi": {
+    "scores": {
+      "transcript": {
+        "chrf": 26.714273331072864,
+        "ms": 283.3738170011202,
+        "nonempty": 10
+      },
+      "paddle": {
+        "chrf": 23.7747713941935,
+        "ms": 296.8365705019096,
+        "nonempty": 10
+      },
+      "tesseract": {
+        "chrf": 0.0,
+        "ms": null,
+        "nonempty": 0
+      },
+      "sparse": {
+        "chrf": 7.223703084421934,
+        "ms": 294.22175700892694,
+        "nonempty": 3
+      }
+    },
+    "examples": [
+      {
+        "image": "7ebdbc22-1bca-54a1-85e1-dc0117e156da",
+        "box": [
+          212,
+          54,
+          455,
+          105
+        ],
+        "source": "पुलिस चैक पोस्ट",
+        "reference": "Police checkpoint",
+        "transcript": {
+          "input": "पुलिस चैक पोस्ट",
+          "model_input": "पुलिस चैक पोस्ट",
+          "output": "Police check post"
+        },
+        "paddle": {
+          "input": "पुलिस चैक पोस्ट",
+          "model_input": "पुलिस चैक पोस्ट",
+          "output": "Police check post"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "'चेकपोस्ट स्ट",
+          "model_input": "'चेकपोस्ट स्ट",
+          "output": "'Cockpost St."
+        }
+      },
+      {
+        "image": "ebcf22b4-fa51-5fc7-8aa3-026d61c71d67",
+        "box": [
+          22,
+          35,
+          361,
+          87
+        ],
+        "source": "श्री श्री माँ गंगा मन्दिर",
+        "reference": "Shri Shri Maa Ganga Temple",
+        "transcript": {
+          "input": "श्री श्री माँ गंगा मन्दिर",
+          "model_input": "श्री श्री माँ गंगा मन्दिर",
+          "output": "Mr. Mother's Johns temple"
+        },
+        "paddle": {
+          "input": "श्री श्री मा गंगा म्दिर",
+          "model_input": "श्री श्री मा गंगा म्दिर",
+          "output": "Mr. Masn Kurfmann"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "ebcf22b4-fa51-5fc7-8aa3-026d61c71d67",
+        "box": [
+          61,
+          84,
+          322,
+          121
+        ],
+        "source": "दशाश्वमेध घाट वाराणसी",
+        "reference": "Dashashwamedh Ghat, Varanasi",
+        "transcript": {
+          "input": "दशाश्वमेध घाट वाराणसी",
+          "model_input": "दशाश्वमेध घाट वाराणसी",
+          "output": "Assurished Martsches"
+        },
+        "paddle": {
+          "input": "दशाइ्वमेध घाट- वाराणसी",
+          "model_input": "दशाइ्वमेध घाट- वाराणसी",
+          "output": "Optimed-Til-Fashsi"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "e88c1a75-b755-580e-8014-ad7ea50bd3a5",
+        "box": [
+          63,
+          248,
+          319,
+          307
+        ],
+        "source": "मोडर्न बेकरी अँण्ड स्टॅशनरी",
+        "reference": "Modern Bakery and Stationery",
+        "transcript": {
+          "input": "मोडर्न बेकरी अँण्ड स्टॅशनरी",
+          "model_input": "मोडर्न बेकरी अँण्ड स्टॅशनरी",
+          "output": "Moistration Unraly"
+        },
+        "paddle": {
+          "input": "मो्ड्न बेकरी अण्ड ्टॅंशनेरी",
+          "model_input": "मो्ड्न बेकरी अण्ड ्टॅंशनेरी",
+          "output": "Moedin Byzantian Afflictri"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "b80cd7d1-a0bb-54c8-8d44-0a2468a6625e",
+        "box": [
+          186,
+          164,
+          408,
+          290
+        ],
+        "source": "कृपया कूड़े को कूड़ेदान में डालें",
+        "reference": "Please put rubbish in the bin",
+        "note": "The annotation omits कूड़े. The sign supplies it.",
+        "transcript": {
+          "input": "कृपया कूड़े को कूड़ेदान में डालें",
+          "model_input": "कृपया कूड़े को कूड़ेदान में डालें",
+          "output": "Please insert a garbage repository"
+        },
+        "paddle": {
+          "input": "कृपया क्र्ड को क्रडेदान में डालें",
+          "model_input": "कृपया क्र्ड को क्रडेदान में डालें",
+          "output": "Please enter the credo"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "कृपया कृद्ेदान में ढलें",
+          "model_input": "कृपया कृद्ेदान में ढलें",
+          "output": "Please choose the move in the calendar"
+        }
+      },
+      {
+        "image": "0028b3f0-113c-5a40-a27a-8b5dc769125c",
+        "box": [
+          228,
+          181,
+          418,
+          240
+        ],
+        "source": "कालका",
+        "reference": "Kalka",
+        "transcript": {
+          "input": "कालका",
+          "model_input": "कालका",
+          "output": "Calla"
+        },
+        "paddle": {
+          "input": "कालका",
+          "model_input": "कालका",
+          "output": "Calla"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "5ff9ed7a-d622-54af-819d-a3d362a382ba",
+        "box": [
+          260,
+          182,
+          630,
+          369
+        ],
+        "source": "पल्स पोलियो दिवस",
+        "reference": "Pulse Polio Day",
+        "transcript": {
+          "input": "पल्स पोलियो दिवस",
+          "model_input": "पल्स पोलियो दिवस",
+          "output": "Puls Pollut days"
+        },
+        "paddle": {
+          "input": "प्ल्स मैलिया Far",
+          "model_input": "प्ल्स मैलिया Far",
+          "output": "Painters mellie Far"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "५ लैधी",
+          "model_input": "५ लैधी",
+          "output": "5 Lander"
+        }
+      },
+      {
+        "image": "48cfdbfd-0ac5-5318-a95f-2cdb33be6381",
+        "box": [
+          210,
+          85,
+          426,
+          146
+        ],
+        "source": "द्वितीय श्रेणी",
+        "reference": "Second class",
+        "note": "Normalized the obvious transcription spelling व्दितीय.",
+        "transcript": {
+          "input": "द्वितीय श्रेणी",
+          "model_input": "द्वितीय श्रेणी",
+          "output": "Second Category"
+        },
+        "paddle": {
+          "input": "द्वितीय श्रेणी",
+          "model_input": "द्वितीय श्रेणी",
+          "output": "Second Category"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "c0154f64-7bda-5b86-866d-5d7f5a36cd26",
+        "box": [
+          217,
+          216,
+          467,
+          283
+        ],
+        "source": "महिलाओं के लिए",
+        "reference": "For women",
+        "note": "Joined two adjacent annotation tokens, महिला and ओं.",
+        "transcript": {
+          "input": "महिलाओं के लिए",
+          "model_input": "महिलाओं के लिए",
+          "output": "For Women"
+        },
+        "paddle": {
+          "input": "महिलाओं के लिए",
+          "model_input": "महिलाओं के लिए",
+          "output": "For Women"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      },
+      {
+        "image": "6130b09f-8dd9-5504-a7f4-22827bf901d5",
+        "box": [
+          389,
+          181,
+          699,
+          265
+        ],
+        "source": "पटेल नगर",
+        "reference": "Patel Nagar",
+        "transcript": {
+          "input": "पटेल नगर",
+          "model_input": "पटेल नगर",
+          "output": "The City of Patel"
+        },
+        "paddle": {
+          "input": "पटेल नगर",
+          "model_input": "पटेल नगर",
+          "output": "The City of Patel"
+        },
+        "tesseract": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        },
+        "sparse": {
+          "input": "",
+          "model_input": "",
+          "output": ""
+        }
+      }
+    ]
+  }
+}

@@ -44,14 +44,18 @@ def english():
         ZipFile(dataset_path("en", "Challenge4_Test_Task1_GT.zip")) as gt,
     ):
         files = {n.rsplit("/", 1)[-1]: n for n in gt.namelist()}
-        names = sorted((n for n in ims.namelist() if n.endswith(".jpg")), key=lambda n: int(n.split("_")[-1][:-4]))
+        names = sorted(
+            (n for n in ims.namelist() if n.endswith(".jpg")), key=lambda n: int(n.split("_")[-1][:-4])
+        )
         for name in names:
             base = name.rsplit("/", 1)[-1]
             reader = csv.reader(io.StringIO(gt.read(files[f"gt_{base[:-4]}.txt"]).decode("utf-8-sig")))
             rows = [row for row in reader if len(row) >= 9]
-            yield Sample(base, decode(ims.read(name)), regions(
-                [[float(v) for v in row[:8]] for row in rows], [",".join(row[8:]) for row in rows]
-            ))
+            yield Sample(
+                base,
+                decode(ims.read(name)),
+                regions([[float(v) for v in row[:8]] for row in rows], [",".join(row[8:]) for row in rows]),
+            )
 
 
 def hindi():
