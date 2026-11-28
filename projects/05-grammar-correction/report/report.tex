@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,caption,float}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\title{Grammar Error Detection and Correction\\with ELECTRA and T5}
+\author{Manas Pandya\\[0.2em]\small NLP \& CV Lab, Task 05}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\input{tables/values}
+
+\begin{center}
+\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/grammar-correction}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/05-grammar-correction}
+\end{center}
+
+\section{Aim}
+
+A grammar checker has two jobs. It has to find where a passage could be wrong, then decide what change
+to propose. A corrector that edits every sentence gets more chances to fix errors, but also more
+chances to rewrite a sentence the writer wanted to keep. I trained a word-level detector and used it
+both to mark up input and to decide when a separate corrector should run.
+
+I compared a copy control, a spelling and rules baseline, an existing T5 grammar checkpoint, and the
+same T5 after fine-tuning on learner corrections. Then I added a sentence gate to the fine-tuned T5.
+The first comparison asks what changes after adapting the weights. The second holds the generator fixed
+and asks what changes when it can decline a sentence. I measure exact edit matches, fluency relative to
+human rewrites, and edits to sentences that already have no annotated errors.
+
+\section{Background}
+
+A misspelling can often be repaired with a dictionary and a short edit distance. With subject--verb
+agreement, changing one word requires finding which subject the verb belongs to. A missing article
+has no surface token of its own. Token classification gives a locally inspectable score, while a
+sentence-to-sentence model can insert, remove, or move words.
+
+ELECTRA was pretrained to identify tokens replaced by a generator \cite{electra}. This makes the small
+discriminator a reasonable starting point for detecting suspicious words, although learner errors include
+insertions and longer spans as well. T5 casts tasks as text-to-text generation \cite{t5}. Its decoder
+produces a full revised sentence. A word alignment shows which parts of that sentence changed. I use
+ERRANT's linguistic alignment \cite{errant} for evaluation and a simpler alignment in the browser so
+the user can accept individual patches on the original text.
+
+\clearpage
+\section{Data and Annotation}
+
+I downloaded the public W\&I+LOCNESS v2.1 release in M2 format from the BEA-2019 organizers
+\cite{bea,wi}. I used Write \& Improve sentences from the ABC training split. The ABCN development
+split combines English learners at CEFR levels A, B and C with native English writing from LOCNESS.
+The LOCNESS texts are credited to the Centre for English Corpus Linguistics, Universit\'e catholique
+de Louvain, Belgium. The corpus files are fetched at run time and are kept out of the repository.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Source & Sentences & References & Use \\
+\midrule
+W\&I ABC release & 34,308 & 1 & Training pool before holdout \\
+W\&I ABC internal holdout & 1,200 & 1 & Checkpoints and thresholds \\
+W\&I+LOCNESS ABCN development & 4,384 & 1 & Final edit and detection scores \\
+JFLEG test & 747 & 4 & Final fluency score \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark splits. The internal holdout is drawn from the W\&I training release.}
+\end{table}
+
+I shuffled the training sentences with seed 5, set aside 1,200 for validation and excluded their
+case-folded detokenized sources from the training pool. This leaves 32,762 candidates before
+subsampling. Training subsets are prefixes of the remaining rows, so the detector's 18,000 rows are
+included in the corrector's 24,000. The split is by sentence. Neighbouring sentences from a training essay
+can land on opposite sides of the internal split. The official development set stays fixed for reporting.
+
+An M2 record gives the original words and edits with a start word, an exclusive end word, a replacement,
+and an error type. For the correction target I apply the first annotator's edits in reverse order so
+earlier indices stay valid. Clean sentences become identity pairs. I join common punctuation and
+contractions before passing the source and target to T5. For the detector I keep the M2 word boundaries
+and label each position in a replacement or deletion span. A missing word marks the word to its right,
+using the last word as the anchor for end-of-sentence insertions. No-op and unknown edits are excluded.
+ERRANT's exact span metric scores insertions at their original zero-width spans.
+
+JFLEG offers four rewrites of each test sentence \cite{jfleg}. Its annotators aim for fluency and can
+revise wording beyond minimal grammar repair. Sources, references, and hypotheses are normalized
+with English spaCy tokenization before the authors' GLEU calculation. Tokenization should be matched
+before comparing the GLEU figures with values from other implementations.
+
+\clearpage
+\section{Models and Training}
+
+\textbf{Detector.} I put a two-class head on ELECTRA-small and fine-tuned it with token cross-entropy.
+The tokenizer can split one M2 token into several WordPieces. The loss and score use only the first
+piece, with the remaining pieces, padding, and special tokens masked out. The browser uses its own
+word and punctuation segmentation before applying the saved WordPiece tokenizer.
+
+\textbf{Spelling and rules.} SymSpell looks up lowercase words of at least four letters in a frequency
+dictionary. It can replace an out-of-vocabulary word at edit distance one if the proposed replacement
+passes a frequency floor. Three rules cover an initial lowercase letter, lowercase \textit{i}, and the
+choice of \textit{a} or \textit{an} before a following word. The article rule uses letters instead of
+pronunciation, so it can make mistakes such as changing \textit{a university}.
+
+\textbf{Correctors.} The comparison starts from the Unbabel T5-small checkpoint with the \texttt{gec:}
+prefix \cite{unbabel}. I fine-tuned all its parameters on W\&I sentence pairs with teacher forcing.
+Both versions use greedy decoding, a 128-token source limit, and a 128-token generation cap.
+The initialization, prompt and inference procedure are shared, so the difference is adaptation on
+the W\&I pairs.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Train size & Epochs & Batch & Learning rate & Minutes & Peak MiB \\
+\midrule
+\input{tables/training}
+\bottomrule
+\end{tabular}
+\caption{Training on one RTX 2050. Peak MiB measures PyTorch's reserved CUDA memory.}
+\end{table}
+
+I used Adafactor, linear warmup and decay, gradient clipping at 1, and BF16 autocast on the local RTX
+2050. The Colab queue uses FP32 if BF16 hardware support is unavailable. I kept the checkpoints with
+the lowest held-out cross-entropy. The detector's validation loss rose in its third epoch even as
+the training loss continued to fall.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/training.pdf}
+\caption{Training and validation losses. Validation cross-entropy is averaged over supervised tokens.}
+\end{figure}
+
+\clearpage
+\section{Experiments and Results}
+
+The underline threshold maximizes token $F_{0.5}$ on the internal holdout. For the gate I aggregate the
+scores in each sentence $x$ as
+\[
+  s(x)=\max_{i\in x}p(\text{error at token }i\mid x).
+\]
+I sweep thresholds 0.05 to 0.95 in increments of 0.05 on the same holdout, choosing the best correction
+$F_{0.5}$ among values that improve precision by one point or more and retain at least 80\% of ungated
+recall. If the constraints leave no candidate, the script chooses the highest scoring gate in the
+sweep. The resulting thresholds are \tokcut{} for underlines and \gatecut{} for correction.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Split & Token precision & Token recall & Token $F_{0.5}$ \\
+\midrule
+\input{tables/detection}
+\bottomrule
+\end{tabular}
+\caption{Detector scores at the held-out cutoff, on a 0--100 scale.}
+\end{table}
+
+ERRANT counts an edit as correct when its source span and replacement match the gold annotation.
+Precision divides the correct edits by predicted edits. Recall divides them by gold edits.
+$F_{0.5}=1.25PR/(0.25P+R)$ weights precision more heavily. A system with no predictions gets zero
+precision in the table. Overcorrection counts the share of BEA sentences with zero retained gold
+edits that the system changes. JFLEG uses the authors' GLEU script with 500 sampled reference
+assignments and one- to four-gram matching.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Edit P & Edit R & $F_{0.5}$ & GLEU & Clean changed \\
+\midrule
+\input{tables/main}
+\bottomrule
+\end{tabular}
+\caption{Edit scores on BEA development and fluency on JFLEG test, on a 0--100 scale. Lower is better for changes to clean text.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figs/correction.pdf}
+\caption{Gate selection on internal validation (left), and fluency on JFLEG test (right).}
+\end{figure}
+
+\clearpage
+\section{What the Gate Changes}
+
+On BEA development the gate sent \gateSent{} out of 4,384 sentences to T5. Passing a sentence
+through the gate allows T5 to change any word in it. This explains why a correctly underlined word
+can appear next to an unrelated suggestion. Raising the cutoff excludes some sentences that could
+have been fixed. It also reduces opportunities for incorrect edits.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Fine-tuned T5} & \multicolumn{3}{c}{Fine-tuned T5 + Gate} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Type & Gold edits & P & R & $F_{0.5}$ & P & R & $F_{0.5}$ \\
+\midrule
+\input{tables/categories}
+\bottomrule
+\end{tabular}
+\caption{The 12 most frequent ERRANT types by gold support. Counts combine insertions, replacements and deletions.}
+\end{table}
+
+\input{tables/discussion}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{0.45\linewidth}p{0.45\linewidth}}
+\toprule
+Input & Quantized T5 Output \\
+\midrule
+\input{tables/examples}
+\bottomrule
+\end{tabular}
+\caption{Five short examples. The T5 ran on all five here. The interactive gate can skip sentences.}
+\end{table}
+
+One reference can leave good alternatives uncredited, especially in categories such as \texttt{OTHER}.
+A sentence already marked clean may still permit useful style changes. Clean changes measure how
+often the system revises text with no annotated problem. That is a proxy for overcorrection.
+The two evaluation sets reward different degrees of editing because the JFLEG annotators can choose
+more extensive rewrites.
+
+\clearpage
+\section{Browser Demo and Reproduction}
+
+I exported the checkpoints to ONNX. ELECTRA uses one graph. T5 has an encoder and a merged decoder
+with a branch for the first step and a branch that reuses the key and value cache. Dynamic 8-bit
+quantization covers matrix and embedding weights. The browser downloads \detSize{} MB of detector
+graphs and \corSize{} MB of corrector graphs on first use, then caches them. The corrector loads
+when a sentence is sent for correction.
+
+In ONNX Runtime on CPU, the detector agreed with PyTorch on \detAgree{} of first-subword labels
+at threshold 0.5 over 64 BEA sentences. The T5 greedy outputs agreed exactly on \corAgree{} of
+69 sentences, comprising the same held-out sample and five original examples. Median warm times on
+this machine with two threads were \detMs{} ms for one detector forward pass and \corMs{} ms
+for one full T5 generation on \textit{She go to school every day}. The browser timings depend on
+model download, caching, and the device.
+
+Transformers.js runs in a web worker. The demo tries WebGPU when it gets an adapter and switches to
+WebAssembly if WebGPU fails. The detector runs after a short typing pause and underlines possible
+problems in a mirror of the input. I align the T5 output with a longest common subsequence, turn
+unmatched runs into patches on the original string, and attach labels with small rules. The labels
+can be wrong, especially for several changes in a row. The benchmark categories come from ERRANT.
+
+The project README gives the commands to download data, train both models, score predictions, export
+the graphs, and rebuild the report. The browser models are at
+\url{https://huggingface.co/manasrpandya/gec-detector-onnx} and
+\url{https://huggingface.co/manasrpandya/gec-corrector-onnx}.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{bea} C. Bryant, M. Felice, \O. E. Andersen, and T. Briscoe.
+The BEA-2019 Shared Task on Grammatical Error Correction. BEA, 2019.
+\href{https://aclanthology.org/W19-4406/}{ACL Anthology}.
+\bibitem{wi} H. Yannakoudakis, \O. E. Andersen, A. Geranpayeh, T. Briscoe, and D. Nicholls.
+Developing an Automated Writing Placement System for ESL Learners. Applied Measurement in Education, 2018.
+\href{https://doi.org/10.1080/08957347.2018.1464447}{DOI}.
+\bibitem{errant} C. Bryant, M. Felice, and T. Briscoe. Automatic Annotation and Evaluation of
+Error Types for Grammatical Error Correction. ACL, 2017. \href{https://aclanthology.org/P17-1074/}{ACL Anthology}.
+\bibitem{jfleg} C. Napoles, K. Sakaguchi, and J. Tetreault. JFLEG: A Fluency Corpus and Benchmark
+for Grammatical Error Correction. EACL, 2017. \href{https://aclanthology.org/E17-2037/}{ACL Anthology}.
+\bibitem{electra} K. Clark, M.-T. Luong, Q. V. Le, and C. D. Manning. ELECTRA. ICLR, 2020.
+\href{https://arxiv.org/abs/2003.10555}{arXiv}.
+\bibitem{t5} C. Raffel et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text
+Transformer. JMLR, 2020. \href{https://www.jmlr.org/papers/v21/20-074.html}{JMLR}.
+\bibitem{unbabel} Unbabel. Grammar correction checkpoint \texttt{gec-t5\_small}.
+\href{https://huggingface.co/Unbabel/gec-t5_small}{Hugging Face model card}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

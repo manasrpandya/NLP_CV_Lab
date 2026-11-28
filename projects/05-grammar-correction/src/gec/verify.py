@@ -37,7 +37,8 @@ def detector(out, checkpoint, corpus, session):
     ref = mdl(**inp).logits.numpy()
     values = {k: inp[k].numpy() for k in keys}
     pred = ort_mdl.run(None, values)[0]
-    ms = timing(lambda: ort_mdl.run(None, {k: v[:1] for k, v in values.items()}))
+    one = tok(samples[0], return_tensors="np")
+    ms = timing(lambda: ort_mdl.run(None, {k: one[k] for k in keys}))
     xp = torch.from_numpy(pred[mask]).softmax(-1)[:, 1].numpy()
     rp = torch.from_numpy(ref[mask]).softmax(-1)[:, 1].numpy()
     return {

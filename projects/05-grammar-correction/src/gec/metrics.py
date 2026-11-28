@@ -4,6 +4,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 from errant.commands.compare_m2 import evaluate_edits, merge_dict
+from spacy.tokens import Doc
 
 opts = Namespace(verbose=False, beta=0.5)
 
@@ -43,14 +44,16 @@ def gold_dict(row):
 
 
 def annotate(ann, rows, predictions):
-    out = []
-    for row, pred in zip(rows, predictions, strict=True):
-        edits = []
-        if " ".join(pred.split()) != " ".join(row.source.split()):
-            src = ann.parse(" ".join(row.words))
-            dst = ann.parse(pred, tokenise=True)
-            edits = [(e.o_start, e.o_end, e.type, e.c_str) for e in ann.annotate(src, dst)]
-        out.append(edits_dict(edits))
+    changed = [
+        i
+        for i, (r, pred) in enumerate(zip(rows, predictions, strict=True))
+        if " ".join(pred.split()) != " ".join(r.source.split())
+    ]
+    sources = ann.nlp.pipe(Doc(ann.nlp.vocab, words=rows[i].words) for i in changed)
+    targets = ann.nlp.pipe(predictions[i] for i in changed)
+    out = [{} for _ in rows]
+    for i, src, dst in zip(changed, sources, targets, strict=True):
+        out[i] = edits_dict([(e.o_start, e.o_end, e.type, e.c_str) for e in ann.annotate(src, dst)])
     return out
 
 

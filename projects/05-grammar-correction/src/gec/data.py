@@ -46,6 +46,8 @@ def detok(words):
 
 
 def parse_m2(text):
+    if not text.strip():
+        return
     for block in re.split(r"\n\s*\n", text.strip()):
         src, *lines = block.splitlines()
         if not src.startswith("S "):

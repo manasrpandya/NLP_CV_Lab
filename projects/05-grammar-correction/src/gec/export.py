@@ -25,7 +25,7 @@ def export(task, src, out):
     mode = "token-classification" if task == "detect" else "text2text-generation-with-past"
     with TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
-        main_export(str(src), stage, task=mode, opset=17, do_validation=True, no_post_process=True)
+        main_export(str(src), stage, task=mode, opset=17, atol=1e-4, do_validation=True, no_post_process=True)
         if task == "detect":
             quantize(stage / "model.onnx", onnx_dir / "model_quantized.onnx")
         else:

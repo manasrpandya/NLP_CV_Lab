@@ -28,11 +28,19 @@ def evaluation_data(seed):
     return {"val": val, "bea": rows(bea), "jfleg": jfl}
 
 
+def save_checkpoint(data, path):
+    stage = path.with_suffix(".tmp")
+    dump(data, stage)
+    stage.replace(path)
+
+
 def infer(method, splits, args):
     path = Path(args.cache) / f"{method}.json"
-    if path.exists() and not args.refresh:
-        return load(path)
-    out = {}
+    if method in {"pretrained", "rules"}:
+        splits = {k: v for k, v in splits.items() if k != "val"}
+    out = load(path) if path.exists() and not args.refresh else {}
+    if all(k in out for k in splits):
+        return out
     if method == "rules":
         rule = Rules()
         out = {k: [rule(r.source) for r in v] for k, v in splits.items()}
@@ -42,9 +50,13 @@ def infer(method, splits, args):
         tok, mdl = load_model(name, task, args.device)
         mdl.eval()
         for key, data in splits.items():
+            if key in out:
+                continue
+            partial = path.with_name(f".{path.stem}-{key}.json")
             # length sorting avoids padding every batch to its longest outlier
             order = sorted(range(len(data)), key=lambda i: len(data[i].words))
-            preds = [None] * len(data)
+            preds = load(partial) if partial.exists() and not args.refresh else [None] * len(data)
+            order = [i for i in order if preds[i] is None]
             starts = tqdm(range(0, len(order), args.bs), desc=f"{method} / {key}")
             for start in starts:
                 ids = order[start : start + args.bs]
@@ -56,8 +68,12 @@ def infer(method, splits, args):
                 )
                 for i, x in zip(ids, res, strict=True):
                     preds[i] = x
+                if start % (args.bs * 8) == 0:
+                    save_checkpoint(preds, partial)
             out[key] = preds
-    dump(out, path)
+            save_checkpoint(out, path)
+            partial.unlink(missing_ok=True)
+    save_checkpoint(out, path)
     return out
 
 
@@ -118,7 +134,8 @@ def score(splits, args):
         for method in ("copy", "rules", "pretrained", "tuned", "gated"):
             preds = raw["tuned" if method == "gated" else method]
             mask = gate(probs["bea"], gate_th) if method == "gated" else None
-            hyp = annotate(ann, bea, preds["bea"])
+            if method != "gated":
+                hyp = annotate(ann, bea, preds["bea"])
             res = correction(bea, preds["bea"], hyp, mask)
             j_pred = preds["jfleg"]
             if method == "gated":
