@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage{microtype}
+\captionsetup{font=small,labelfont=bf,hypcap=false}
+\hypersetup{pdftitle={Eye Detection and Facial Landmark Localisation},pdfauthor={manas pandya}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\input{tables/numbers.tex}
+\input{tables/disjoint-numbers.tex}
+
+\title{Eye Detection and Facial Landmark Localisation}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 08}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Demo \url{https://nlp-cv-lab.vercel.app/p/facial-landmarks}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/08-facial-landmarks}\\
+Model \url{https://huggingface.co/manasrpandya/face-landmarks-onnx}
+\end{center}
+
+\section{Aim}
+
+The task has two parts. The first is to decide where the eyes are in a photograph. The second is to
+place individual points around the eyes, mouth, nose, brows and outline. Rectangles are enough for a
+rough eye location. The extra points let us estimate whether the lids are apart and where a pupil falls
+between the eye corners. We train a small heatmap network for those points and compare it with a
+fixed mean face and a pretrained alignment network. We also keep a Haar cascade as the classical
+eye-box baseline.
+
+On the full WFLW test set, the heatmap net reached \netNME\% mean normalised landmark error and
+\netFR\% failure at the 10\% error cutoff. Eye boxes made from its contours matched \netRecall\%
+of eyes under the box criterion used here. The Haar cascade matched \haarRecall\%. The demo starts
+with a face detector on the full photograph, so we measure that extra stage separately.
+
+\section{Background}
+
+A Haar cascade scans a window at multiple positions and scales. A feature subtracts weighted sums
+of neighbouring rectangles, for example to detect a dark band between lighter regions. An integral
+image makes each sum a four-corner lookup. The cascade passes a window through a series of
+classifiers and rejects it as soon as it fails a stage \cite{viola}. OpenCV's frontal-eye cascade
+uses $20\times20$ base windows and groups nearby accepted windows.
+
+A landmark heatmap assigns a score to every grid location for one labelled point. High resolution
+helps on small structures like eyelids. A lower-resolution feature map covers more of the face, which
+helps the model distinguish points on similar-looking edges. Our network mixes the two resolutions
+with skip connections. PIPNet \cite{pipnet} is a useful reference because it predicts a grid cell
+and offsets, then combines neighbouring landmark predictions. Both networks give the WFLW
+98-point layout.
+
+\newpage
+\section{Data and Evaluation}
+
+\subsection{WFLW Crops and Splits}
+
+Wider Facial Landmarks in the Wild (WFLW) provides 7,500 training faces and 2,500 test faces with
+98 annotations per face \cite{lab}. The six official attributes are large pose, expression,
+illumination, makeup, occlusion and blur. An image can contribute several faces, and a face can
+belong to more than one attribute subset. We paired the WFLW annotation paths in MMPose
+\cite{mmpose} with the original JPEGs in the WIDER Face archives on Hugging Face \cite{wider}.
+The crop is a square centred on the box, with side length 1.25 times the longer box edge, resized
+to 128 pixels. Black fills any part beyond the image boundary.
+
+The converted annotation archive has boxes whose lower edge was clipped at an incorrect height
+on some portrait images. The first run produced some crops that missed the entire face. For each
+axis where the box is inverted, outside the image or excludes landmarks, we used the extrema of
+those landmarks on that axis. This changed 230 training and 80 test boxes. The split, image,
+and landmark coordinates are preserved. We kept these cases in the benchmark and all methods
+received the same repaired crops.
+
+We split off 6\% of training photo names with seed 8 for checkpoint selection. This gives
+\trainN\ training and \valN\ validation faces, with every face from one photo on the same side
+of that split. The official train and test face lists themselves share 883 photo names. We found
+zero exact repeated face annotations, but neighbouring crops may share scene context. A second
+experiment removes every training face from those photos and keeps the same 2,500 test faces.
+
+\subsection{Landmark and Eye-Box Metrics}
+
+For a ground-truth face $p$ and its prediction $\hat p$, the normalised mean error is
+\[
+  e = \frac{1}{98}\sum_{j=0}^{97}
+      \frac{\lVert \hat p_j-p_j\rVert_2}{\lVert p_{60}-p_{72}\rVert_2}.
+\]
+The denominator is the distance between the annotated outer eye corners. Failure rate is the
+fraction with $e>0.10$. A cumulative error distribution is the fraction at or below an error $t$.
+Its area up to $\tau=0.10$, divided by $\tau$, is $\mathrm{mean}(\max(0,1-e/\tau))$. This gives
+partial credit to errors inside the interval and zero credit beyond it.
+
+For the separate eye-box comparison, each labelled eight-point eyelid outline becomes a square
+centred on its tight rectangle with side equal to the longer edge. We construct squares the same
+way from the heatmap landmarks and compare direct rectangles from the cascade. Each prediction can
+match at most one eye. We take the highest available intersection-over-union (IoU) first and require
+IoU of at least 0.30. Mean IoU assigns zero to a miss. Matched IoU shows how well the accepted
+boxes fit.
+
+\newpage
+\section{Methods}
+
+\subsection{Haar and Mean Shape}
+
+The cascade scans the upper 68\% of each grayscale crop at scale increments of 1.10. We use
+OpenCV's frontal eye cascade with a 20-pixel minimum window and minimum-neighbour parameter of
+three. Restricting the scan keeps the mouth out of the search area on most frontal images. It can
+still detect brows or glasses and it tends to miss an eye in profile. The model has no point output.
+
+The mean-shape baseline returns the average location of each of the 98 training landmarks in
+crop coordinates. With centred face crops, this already puts features in the right part of many
+images. It measures how much a learned model improves over the location prior alone.
+
+\subsection{Trainable Heatmap Network}
+
+The encoder is ResNet-18 \cite{resnet}, with ImageNet initialization and the final residual stage
+and classification head omitted. This keeps stride-4, stride-8, and stride-16 maps. A $1\times1$
+convolution reduces the deepest map. Nearest-neighbour upsampling at two stages brings it back to
+stride 4, after concatenation with the earlier feature maps and a $3\times3$ convolution at
+each stage. A final $1\times1$ convolution produces 98 logits maps at $32\times32$.
+
+Each target map is a Gaussian of standard deviation 1.05 grid cells, sampled at cell centres and
+normalised to sum to one. Training minimises cross-entropy against the spatial softmax. After
+augmentation, points outside the crop are masked from the loss. At inference we take the maximum
+and fit a one-dimensional quadratic to it and its two neighbours along each axis. This gives
+a subpixel offset without averaging distant peaks. The offset is bounded to half a cell and set
+to zero at the image edge.
+
+The augmentation uses a horizontal flip with point relabelling, rotation up to $23^\circ$,
+translation up to 8.5\% of the square width, scale from 0.80 to 1.18, brightness and colour
+jitter, and occasional blur. AdamW uses initial rates of $3.5\times10^{-4}$ for the encoder and
+$1.2\times10^{-3}$ for the head with cosine decay. We train for \epochs\ epochs with 48 faces
+per batch and select epoch \bestEpoch\ by validation NME (\valNME\%). The model has \params\
+trainable parameters. The run used \trainMinutes\ minutes and \peakMem\ MiB of peak reserved
+PyTorch memory on an RTX 2050 with mixed precision.
+
+\subsection{Pretrained Reference and Eye State}
+
+We run the public WFLW PIPNet ResNet-18 export with its ten-neighbour decoder. We sample the
+same square region of the original photo at $256\times256$ and apply ImageNet normalisation. Its original test
+preprocessing may use different crops. The comparison here measures the published weights under
+our crop protocol.
+
+For each eye, we average the three distances between paired upper and lower eyelid points and
+divide by the distance between its corners, adapting the eye aspect ratio from \cite{ear}.
+For the labelled CEW check, both eyes in a face have the same class \cite{cew}. We average their
+ratios and use calibration data to choose a threshold. The demo applies that threshold to each eye
+individually. It computes a rough horizontal cue by projecting each open eye's pupil onto its
+corner-to-corner axis. It averages the positions and uses 0.42 and 0.58 of eye width as the
+left and right cutoffs in image coordinates.
+
+\newpage
+\section{Landmark Results}
+
+\begin{center}
+\input{tables/landmarks.tex}
+\captionof{table}{Full WFLW landmark scores in percent. Lower NME and failure and higher AUC are better.}
+\end{center}
+
+\begin{center}
+\input{tables/subsets.tex}
+\captionof{table}{NME (percent) on all six official attribute subsets. Attribute counts overlap.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/ced.pdf}
+\captionof{figure}{Cumulative error distributions on the full and large-pose test sets. The vertical line is the failure cutoff.}
+\end{center}
+
+The heatmap net improves substantially on the mean shape and has lower NME than the PIPNet
+reference under these crops (\netNME\% versus \pipNME\%). Large pose raises its NME to
+\poseNME\%, with \poseFailure\% of that subset above the 10\% failure cutoff. When a face turns, the same pixel error can count for more because
+the eye-corner distance shrinks. Profile views also hide features and increase the difficulty of
+placing the far eyelid and the face outline. The attribute subsets are descriptive. Several of the
+same faces contribute to more than one row.
+
+\newpage
+\section{Where the Predictions Miss}
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/error-map.pdf}
+\captionof{figure}{Mean point error in percent of interocular distance, drawn on the mean labelled face. The bars pool points by region.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/cases.pdf}
+\captionof{figure}{Median crop and the three worst crops by per-face NME. Crosses are labels and dots are predictions. Both are in crop coordinates.}
+\end{center}
+
+The jaw had the highest mean point error (7.93\% of interocular distance), about twice the error
+at the eyelids and nose. The contour has fewer local anchors and moves along the visible outline
+as the head turns. All three highest-error faces were tagged with occlusion and two also had large
+pose. The cases above were selected by error rank on all 2,500 test faces, including the repaired boxes.
+
+\subsection{Photo-Disjoint Sensitivity Check}
+
+The second model used \disjointTrainN\ training faces after filtering shared source photos and
+holding out a new grouped validation split. The optimiser, augmentation, epoch count and network
+are the same. Comparing both models on the full test set gives \netNME\% NME for the standard
+training pool and \disjointNME\% for the reduced pool. Removing photos also reduces the amount of
+training data. This run measures sensitivity to that combined change.
+
+\newpage
+\section{Eye Boxes, Eye State and Full Photos}
+
+\begin{center}
+\small
+\input{tables/eyes.tex}
+\captionof{table}{Eye box scores in percent, using labelled face crops and IoU $\geq 0.30$ for a match.}
+\end{center}
+
+The eye contours turn into useful boxes more often than the Haar cascade finds a match.
+The methods have different outputs and different ways to fail. The cascade returns no rectangle
+when the contrast tests fail. The landmark net always emits positions, so a fully hidden eye can
+still get a plausible outline even when the pixels offer little evidence. The box metrics count
+matches to annotations and include occluded eyes.
+
+\begin{center}
+\small
+\input{tables/cew.tex}
+\captionof{table}{CEW face-level results. The full pipeline only scores detected faces.}
+\end{center}
+
+We sampled 160 open and 160 closed warped face images from CEW. An equal number per class
+is assigned to calibration and test using seed 8. We resize the supplied crop, predict both eyes,
+then classify the face by their average ratio. On calibration we selected threshold \earCut\ by
+balanced accuracy. On the held-out half, average class recall was \CEWBalanced\% on the supplied
+crops. Applying the same threshold after face detection gave \CEWDetected\% among detected faces
+and \CEWOverall\% of all faces were both detected and classified correctly. The demo reports each
+eye separately. CEW checks the bilateral decision. Winks and the pupil direction cue remain untested.
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/train-cew.pdf}
+\captionof{figure}{Validation curve and held-out CEW eye ratios. The threshold is chosen using the separate calibration half.}
+\end{center}
+
+On 400 randomly chosen original WFLW test photographs, we match UltraFace boxes to annotations
+at IoU $\geq 0.50$. UltraFace uses a 0.70 confidence cutoff and 0.30 non-maximum suppression IoU. The detector recalls \detRecall\% of labelled faces. NME among those matches is
+\detNME\% after using detected crops. The comparison to all given-box crops also changes which
+faces are included. See the appendix for subset counts.
+
+\newpage
+\section{Export and Reproduction}
+
+The landmark graph takes RGB pixels as float32 in NCHW layout, with values between 0 and 255.
+It outputs one heatmap per point. ONNX opset 17 gives a \onnxMB\ MB file with a dynamic batch
+dimension. On four real face crops the maximum absolute heatmap difference across all outputs was
+\onnxDiff. Median single-crop time was \onnxMS\ ms over 30 warm runs on two CPU threads, including
+heatmap decoding and excluding face detection, download and session startup.
+
+The demo runs UltraFace \cite{ultraface} and the landmark graph in a web worker with WebGPU where available and
+Wasm fallback. The cascade mode uses the same face boxes and the OpenCV cascade weights in a
+JavaScript implementation. Canvas draws the overlays. Portraits and group photos can be selected
+locally, and the face selector zooms into one detection at a time. Native OpenCV is used for the
+benchmark. Canvas resampling and grouping details can shift cascade rectangles in the browser.
+
+\begin{verbatim}
+uv sync
+uv run python -m lmk.data
+uv run python -m lmk.data --cew
+uv run python -m lmk.train
+uv run python -m lmk.export
+cp ckpt/train.json results/train.json
+uv run python -m lmk.evaluate
+uv run python -m lmk.train --disjoint --out ckpt/disjoint
+uv run python -m lmk.disjoint
+uv run python -m lmk.figs
+uv run python -m lmk.tables
+(cd report && tectonic report.tex)
+\end{verbatim}
+
+\section{Limitations}
+
+This lab estimates point positions and eye appearance. A single photograph gives no blink timing.
+Eye aspect ratios vary with pose, glasses, distance and squinting. The CEW threshold comes from
+warped faces with both eyes in the same state. We did not collect gaze targets, so the demo's pupil
+direction has no calibrated angle or accuracy estimate. Misses from the full-photo face detector
+prevent later measurements. UltraFace was trained on WIDER Face annotations, so the full-photo
+check can include photos already seen during detector training. The landmark benchmark uses
+annotation crops and the additional photo-disjoint run checks the landmark training split.
+
+\newpage
+\section{Additional Tables}
+\begingroup
+\small
+\setlength{\parskip}{0.2em}
+\captionsetup{skip=4pt}
+
+\begin{center}
+\input{tables/disjoint.tex}
+\captionof{table}{Photo-disjoint sensitivity check, with NME in percent. Shared and unshared refer to the original WFLW training pool.}
+\end{center}
+
+\begin{center}
+\input{tables/subsets-extra.tex}
+\captionof{table}{Failure and AUC (percent) for each WFLW subset.}
+\end{center}
+
+\begin{center}
+\input{tables/detector.tex}
+\captionof{table}{UltraFace and heatmap evaluation on the 400-photo sample. Recall and matched-face NME are percentages.}
+\end{center}
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{viola} P. Viola and M. Jones. Rapid Object Detection Using a Boosted Cascade of Simple Features. CVPR, 2001.
+\bibitem{lab} W. Wu et al. Look at Boundary: A Boundary-Aware Face Alignment Algorithm. CVPR, 2018.
+\bibitem{wider} S. Yang et al. WIDER FACE: A Face Detection Benchmark. CVPR, 2016. \url{https://huggingface.co/datasets/CUHK-CSE/wider_face}
+\bibitem{mmpose} MMPose Contributors. MMPose WFLW annotation archive. \url{https://download.openmmlab.com/mmpose/datasets/wflw_annotations.tar}
+\bibitem{resnet} K. He et al. Deep Residual Learning for Image Recognition. CVPR, 2016.
+\bibitem{pipnet} H. Jin et al. Pixel-in-Pixel Net: Towards Efficient Facial Landmark Detection in the Wild. IJCV, 2021. \url{https://arxiv.org/abs/2003.03771}
+\bibitem{ear} T. Soukupov\'a and J. \v{C}ech. Real-Time Eye Blink Detection Using Facial Landmarks. CVWW, 2016.
+\bibitem{ultraface} Linzaer. Ultra-Light-Fast-Generic-Face-Detector-1MB. \url{https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB}
+\bibitem{cew} F. Song et al. Eyes Closeness Detection from Still Images with Multi-Scale Histograms of Principal Oriented Gradients. Pattern Recognition, 2014.
+\end{thebibliography}
+\endgroup
+\end{document}

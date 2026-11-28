@@ -1,0 +1,8 @@
+{
+  "parity_ok": true,
+  "max_abs_error": 9.775161743164062e-06,
+  "size_bytes": 12121056,
+  "opset": 17,
+  "cpu_crop_median_ms": 14.823735007666983,
+  "cpu_threads": 2
+}

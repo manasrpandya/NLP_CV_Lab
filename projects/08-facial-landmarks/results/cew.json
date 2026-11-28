@@ -1,0 +1,37 @@
+{
+  "threshold": 0.245,
+  "cal_balanced": 0.91875,
+  "cal_n": 160,
+  "crops": {
+    "closed": {
+      "n": 80,
+      "scored": 80,
+      "correct": 72,
+      "recall": 0.9
+    },
+    "open": {
+      "n": 80,
+      "scored": 80,
+      "correct": 63,
+      "recall": 0.7875
+    },
+    "balanced": 0.84375,
+    "all_correct": 0.84375
+  },
+  "full_pipeline": {
+    "closed": {
+      "n": 80,
+      "scored": 66,
+      "correct": 64,
+      "recall": 0.9696969696969697
+    },
+    "open": {
+      "n": 80,
+      "scored": 77,
+      "correct": 63,
+      "recall": 0.8181818181818182
+    },
+    "balanced": 0.893939393939394,
+    "all_correct": 0.79375
+  }
+}

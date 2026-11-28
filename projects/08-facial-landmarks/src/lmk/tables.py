@@ -115,6 +115,8 @@ def main():
         "netNME": pct(loc["ours"]["all"]["nme"]),
         "netFR": pct(loc["ours"]["all"]["failure"]),
         "netAUC": pct(loc["ours"]["all"]["auc"]),
+        "pipNME": pct(loc["pipnet"]["all"]["nme"]),
+        "poseFailure": pct(loc["ours"]["pose"]["failure"]),
         "poseNME": pct(loc["ours"]["pose"]["nme"]),
         "haarRecall": pct(eyes["all"]["haar"]["recall"]),
         "netRecall": pct(eyes["all"]["ours"]["recall"]),

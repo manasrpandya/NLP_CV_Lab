@@ -1,0 +1,2242 @@
+[
+  {
+    "name": "closed_eye_2500.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.15213829278945923,
+    "detected_ear": 0.16948338065145774
+  },
+  {
+    "name": "closed_eye_0481.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.22222095727920532,
+    "detected_ear": 0.22889358317009295
+  },
+  {
+    "name": "closed_eye_1219.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.14095352590084076,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2413.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19386397302150726,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1960.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1875336617231369,
+    "detected_ear": 0.20228792832986478
+  },
+  {
+    "name": "closed_eye_0411.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1407986581325531,
+    "detected_ear": 0.13448127635842216
+  },
+  {
+    "name": "closed_eye_1152.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.21709495782852173,
+    "detected_ear": 0.20471196593530128
+  },
+  {
+    "name": "closed_eye_1328.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.20018906891345978,
+    "detected_ear": 0.20561254742872798
+  },
+  {
+    "name": "closed_eye_0657.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16210991144180298,
+    "detected_ear": 0.11740202037597972
+  },
+  {
+    "name": "closed_eye_0730.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18963393568992615,
+    "detected_ear": 0.16209026887153327
+  },
+  {
+    "name": "closed_eye_1935.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1864491105079651,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2261.jpg_face_3.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19897209107875824,
+    "detected_ear": 0.21599062880368886
+  },
+  {
+    "name": "closed_eye_0554.jpg_face_3.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1579330861568451,
+    "detected_ear": 0.33308481974898263
+  },
+  {
+    "name": "closed_eye_1204.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.12816394865512848,
+    "detected_ear": 0.13170992228982684
+  },
+  {
+    "name": "closed_eye_1103.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19249577820301056,
+    "detected_ear": 0.1889704617557055
+  },
+  {
+    "name": "closed_eye_1224.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1518239676952362,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1695.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18846827745437622,
+    "detected_ear": 0.3960754828817661
+  },
+  {
+    "name": "closed_eye_1269.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19472762942314148,
+    "detected_ear": 0.166981277201874
+  },
+  {
+    "name": "closed_eye_2260.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.22041285037994385,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1865.jpg_face_3.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17487603425979614,
+    "detected_ear": 0.19805476289072338
+  },
+  {
+    "name": "closed_eye_2746.BMP_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18793079257011414,
+    "detected_ear": 0.21398716356798933
+  },
+  {
+    "name": "closed_eye_0077.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1514987349510193,
+    "detected_ear": 0.1306491816694743
+  },
+  {
+    "name": "closed_eye_1154.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19523897767066956,
+    "detected_ear": 0.2063585329154207
+  },
+  {
+    "name": "closed_eye_1866.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1620149314403534,
+    "detected_ear": 0.1622403804119206
+  },
+  {
+    "name": "closed_eye_2336.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1962296962738037,
+    "detected_ear": 0.17618554517637441
+  },
+  {
+    "name": "closed_eye_0893.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17650988698005676,
+    "detected_ear": 0.17223021900418906
+  },
+  {
+    "name": "closed_eye_2372.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.2500206232070923,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0324.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.21523550152778625,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1906.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17187704145908356,
+    "detected_ear": 0.16861859826361975
+  },
+  {
+    "name": "closed_eye_1934.png_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1643768697977066,
+    "detected_ear": 0.15737614091822894
+  },
+  {
+    "name": "closed_eye_1444.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.20503251254558563,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0665.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.2283322513103485,
+    "detected_ear": 0.20627094434492232
+  },
+  {
+    "name": "closed_eye_2513.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.22564798593521118,
+    "detected_ear": 0.2106057139368946
+  },
+  {
+    "name": "closed_eye_0341.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.21334010362625122,
+    "detected_ear": 0.24150103538544715
+  },
+  {
+    "name": "closed_eye_1956.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16763216257095337,
+    "detected_ear": 0.14542543167553942
+  },
+  {
+    "name": "closed_eye_1681.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16341981291770935,
+    "detected_ear": 0.15925360269790875
+  },
+  {
+    "name": "closed_eye_1249.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.24208992719650269,
+    "detected_ear": 0.24806737315353156
+  },
+  {
+    "name": "closed_eye_1640.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1608581840991974,
+    "detected_ear": 0.17720085018311504
+  },
+  {
+    "name": "closed_eye_0260.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.12887024879455566,
+    "detected_ear": 0.13178043530957234
+  },
+  {
+    "name": "closed_eye_1276.jpg_face_6.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19287094473838806,
+    "detected_ear": 0.16817924197609652
+  },
+  {
+    "name": "closed_eye_1059.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17572809755802155,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2803.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17607304453849792,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0032.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.13100549578666687,
+    "detected_ear": 0.17603817873079602
+  },
+  {
+    "name": "closed_eye_1700.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18555423617362976,
+    "detected_ear": 0.1928131653825168
+  },
+  {
+    "name": "closed_eye_1112.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 1.6927416324615479,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1328.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19412600994110107,
+    "detected_ear": 0.1998873658954376
+  },
+  {
+    "name": "closed_eye_0160.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.185080885887146,
+    "detected_ear": 0.1996457380859414
+  },
+  {
+    "name": "closed_eye_1503.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16332362592220306,
+    "detected_ear": 0.17790810973004553
+  },
+  {
+    "name": "closed_eye_2406.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.2167186737060547,
+    "detected_ear": 0.25332046970812205
+  },
+  {
+    "name": "closed_eye_1647.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16330571472644806,
+    "detected_ear": 0.20274250311611858
+  },
+  {
+    "name": "closed_eye_1113.jpg_face_3.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.15663805603981018,
+    "detected_ear": 0.15496207627303493
+  },
+  {
+    "name": "closed_eye_0740.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1427457332611084,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0785.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16151699423789978,
+    "detected_ear": 0.18840488407575792
+  },
+  {
+    "name": "closed_eye_2233.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17504554986953735,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0727.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17743772268295288,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1278.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1591743528842926,
+    "detected_ear": 0.1862854556362243
+  },
+  {
+    "name": "closed_eye_0902.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17876502871513367,
+    "detected_ear": 0.20997250401825002
+  },
+  {
+    "name": "closed_eye_1752.jpg_face_4.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.30411243438720703,
+    "detected_ear": 0.279242012765366
+  },
+  {
+    "name": "closed_eye_2680.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17216774821281433,
+    "detected_ear": 0.18410046087515472
+  },
+  {
+    "name": "closed_eye_2037.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18053656816482544,
+    "detected_ear": 0.199623046950972
+  },
+  {
+    "name": "closed_eye_2629.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18521210551261902,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1435.png_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.12975206971168518,
+    "detected_ear": 0.114418884159571
+  },
+  {
+    "name": "closed_eye_2659.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.2568090558052063,
+    "detected_ear": 0.25284238418325355
+  },
+  {
+    "name": "closed_eye_0095.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16068688035011292,
+    "detected_ear": 0.16686780631441517
+  },
+  {
+    "name": "closed_eye_0193.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1558133065700531,
+    "detected_ear": 0.1319427405565205
+  },
+  {
+    "name": "closed_eye_1465.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1631549894809723,
+    "detected_ear": 0.18028246262048248
+  },
+  {
+    "name": "closed_eye_2051.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18875673413276672,
+    "detected_ear": 0.18836090653321108
+  },
+  {
+    "name": "closed_eye_2243.jpg_face_2.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.2198118269443512,
+    "detected_ear": 0.21114478348267007
+  },
+  {
+    "name": "closed_eye_0864.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17513611912727356,
+    "detected_ear": 0.15163805855678125
+  },
+  {
+    "name": "closed_eye_1239.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.14823800325393677,
+    "detected_ear": 0.1963459667402278
+  },
+  {
+    "name": "closed_eye_1236.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.247272789478302,
+    "detected_ear": 0.3623824227062216
+  },
+  {
+    "name": "closed_eye_0071.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1633428931236267,
+    "detected_ear": 0.1646973318166236
+  },
+  {
+    "name": "closed_eye_2472.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1854027658700943,
+    "detected_ear": 0.16914490056908565
+  },
+  {
+    "name": "closed_eye_1552.BMP_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17817655205726624,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1578.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.19223128259181976,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1114.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.18139711022377014,
+    "detected_ear": 0.27566904596664854
+  },
+  {
+    "name": "closed_eye_0927.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.17210140824317932,
+    "detected_ear": 0.1649472000853252
+  },
+  {
+    "name": "closed_eye_0282.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.24044610559940338,
+    "detected_ear": 0.2097817739167992
+  },
+  {
+    "name": "closed_eye_2017.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.16740554571151733,
+    "detected_ear": 0.14423152734349812
+  },
+  {
+    "name": "closed_eye_1944.jpg_face_1.jpg",
+    "closed": true,
+    "cal": true,
+    "ear": 0.1713484227657318,
+    "detected_ear": 0.181414470630147
+  },
+  {
+    "name": "closed_eye_2383.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.20781546831130981,
+    "detected_ear": 0.21807640409346607
+  },
+  {
+    "name": "closed_eye_0469.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.13864633440971375,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2369.BMP_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17290252447128296,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0035.BMP_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.11767914891242981,
+    "detected_ear": 0.29028456638097677
+  },
+  {
+    "name": "closed_eye_0675.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.16102898120880127,
+    "detected_ear": 0.14484503590032882
+  },
+  {
+    "name": "closed_eye_0983.jpg_face_5.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19472087919712067,
+    "detected_ear": 0.18066287115976254
+  },
+  {
+    "name": "closed_eye_1179.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.28341439366340637,
+    "detected_ear": 0.16902753287107297
+  },
+  {
+    "name": "closed_eye_0382.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.14519084990024567,
+    "detected_ear": 0.13299748233746378
+  },
+  {
+    "name": "closed_eye_1109.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.20236578583717346,
+    "detected_ear": 0.19346785706275815
+  },
+  {
+    "name": "closed_eye_1033.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.09450452029705048,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2677.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.22455841302871704,
+    "detected_ear": 0.19870080441497784
+  },
+  {
+    "name": "closed_eye_1804.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1722463220357895,
+    "detected_ear": 0.18268091574856607
+  },
+  {
+    "name": "closed_eye_1971.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.11993197351694107,
+    "detected_ear": 0.13564721932966184
+  },
+  {
+    "name": "closed_eye_2095.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.2013586163520813,
+    "detected_ear": 0.16776724694003514
+  },
+  {
+    "name": "closed_eye_0279.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15682518482208252,
+    "detected_ear": 0.14479893181065742
+  },
+  {
+    "name": "closed_eye_1195.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1868852972984314,
+    "detected_ear": 0.16592222320630895
+  },
+  {
+    "name": "closed_eye_1823.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17352306842803955,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_2026.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17380927503108978,
+    "detected_ear": 0.20414216061363033
+  },
+  {
+    "name": "closed_eye_1175.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1962033212184906,
+    "detected_ear": 0.17953501601912636
+  },
+  {
+    "name": "closed_eye_1942.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.20888149738311768,
+    "detected_ear": 0.24525262943418646
+  },
+  {
+    "name": "closed_eye_2147.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1636565625667572,
+    "detected_ear": 0.1954544620514122
+  },
+  {
+    "name": "closed_eye_0653.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.175972580909729,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1594.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.14065846800804138,
+    "detected_ear": 0.1505065815899574
+  },
+  {
+    "name": "closed_eye_1322.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17064660787582397,
+    "detected_ear": 0.1893535104988568
+  },
+  {
+    "name": "closed_eye_1192.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17150694131851196,
+    "detected_ear": 0.18499638230964044
+  },
+  {
+    "name": "closed_eye_2346.BMP_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1794281005859375,
+    "detected_ear": 0.17526728057463378
+  },
+  {
+    "name": "closed_eye_1661.jpg_face_3.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.23271214962005615,
+    "detected_ear": 0.20743219404234536
+  },
+  {
+    "name": "closed_eye_0253.jpg_face_3.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.14202894270420074,
+    "detected_ear": 0.1593515835939513
+  },
+  {
+    "name": "closed_eye_0901.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.18394353985786438,
+    "detected_ear": 0.18040342977617346
+  },
+  {
+    "name": "closed_eye_0523.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17315253615379333,
+    "detected_ear": 0.13355971393078678
+  },
+  {
+    "name": "closed_eye_0886.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19113749265670776,
+    "detected_ear": 0.18292050299911153
+  },
+  {
+    "name": "closed_eye_2507.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.23929405212402344,
+    "detected_ear": 0.2225675301685518
+  },
+  {
+    "name": "closed_eye_0685.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19659721851348877,
+    "detected_ear": 0.22679250166454423
+  },
+  {
+    "name": "closed_eye_1705.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15939989686012268,
+    "detected_ear": 0.1523438736796241
+  },
+  {
+    "name": "closed_eye_1360.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.24402335286140442,
+    "detected_ear": 0.20261754275740185
+  },
+  {
+    "name": "closed_eye_0539.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1813841462135315,
+    "detected_ear": 0.2149008671227543
+  },
+  {
+    "name": "closed_eye_2530.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.18171796202659607,
+    "detected_ear": 0.15949129055546812
+  },
+  {
+    "name": "closed_eye_2617.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.29202210903167725,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0825.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.30481287837028503,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1995.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.28466975688934326,
+    "detected_ear": 0.13492859119230832
+  },
+  {
+    "name": "closed_eye_1118.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17433787882328033,
+    "detected_ear": 0.1617161564626208
+  },
+  {
+    "name": "closed_eye_2313.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15669600665569305,
+    "detected_ear": 0.15904870256637976
+  },
+  {
+    "name": "closed_eye_0602.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.212274968624115,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0217.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17424136400222778,
+    "detected_ear": 0.18007138657719146
+  },
+  {
+    "name": "closed_eye_1362.BMP_face_6.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.14907097816467285,
+    "detected_ear": 0.1310476798947338
+  },
+  {
+    "name": "closed_eye_1468.jpg_face_3.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.2088908851146698,
+    "detected_ear": 0.22461656096313076
+  },
+  {
+    "name": "closed_eye_1969.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19312039017677307,
+    "detected_ear": 0.20011861474806814
+  },
+  {
+    "name": "closed_eye_1466.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17724275588989258,
+    "detected_ear": 0.12531356972539945
+  },
+  {
+    "name": "closed_eye_2512.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15176084637641907,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1149.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.13914754986763,
+    "detected_ear": 0.11086933991502246
+  },
+  {
+    "name": "closed_eye_2692.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17827275395393372,
+    "detected_ear": 0.15322502988728792
+  },
+  {
+    "name": "closed_eye_0132.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19741499423980713,
+    "detected_ear": 0.1829978116689841
+  },
+  {
+    "name": "closed_eye_2403.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17929327487945557,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1447.jpg_face_4.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.21215631067752838,
+    "detected_ear": 0.1880736940268648
+  },
+  {
+    "name": "closed_eye_1305.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.2531224191188812,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0533.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.202394038438797,
+    "detected_ear": 0.1949910132481073
+  },
+  {
+    "name": "closed_eye_0557.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.22675248980522156,
+    "detected_ear": 0.23019066023815388
+  },
+  {
+    "name": "closed_eye_0865.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19980809092521667,
+    "detected_ear": 0.23524981959452104
+  },
+  {
+    "name": "closed_eye_0191.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.25245201587677,
+    "detected_ear": 0.22251536166250552
+  },
+  {
+    "name": "closed_eye_1501.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.11813906580209732,
+    "detected_ear": 0.17017743311982633
+  },
+  {
+    "name": "closed_eye_1631.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1828756332397461,
+    "detected_ear": 0.19232400262434712
+  },
+  {
+    "name": "closed_eye_0424.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1408613920211792,
+    "detected_ear": 0.12576423927460464
+  },
+  {
+    "name": "closed_eye_2132.jpg_face_3.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.22662167251110077,
+    "detected_ear": 0.23015594408885848
+  },
+  {
+    "name": "closed_eye_2735.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17992356419563293,
+    "detected_ear": 0.179451329627762
+  },
+  {
+    "name": "closed_eye_0374.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1586918830871582,
+    "detected_ear": 0.15810134208547422
+  },
+  {
+    "name": "closed_eye_2215.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.27351856231689453,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1581.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.1959802359342575,
+    "detected_ear": 0.1870385215341304
+  },
+  {
+    "name": "closed_eye_1321.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.14193367958068848,
+    "detected_ear": 0.14449628169145748
+  },
+  {
+    "name": "closed_eye_1427.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.4404735267162323,
+    "detected_ear": 0.23835513354733018
+  },
+  {
+    "name": "closed_eye_1548.BMP_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15788626670837402,
+    "detected_ear": 0.15140431293062295
+  },
+  {
+    "name": "closed_eye_0686.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.2145039141178131,
+    "detected_ear": 0.17731522606054023
+  },
+  {
+    "name": "closed_eye_1285.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.16790102422237396,
+    "detected_ear": 0.15372200284963722
+  },
+  {
+    "name": "closed_eye_0397.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19678562879562378,
+    "detected_ear": 0.22254180163867338
+  },
+  {
+    "name": "closed_eye_1634.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.2132880687713623,
+    "detected_ear": 0.20383346160847662
+  },
+  {
+    "name": "closed_eye_0811.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.18218372762203217,
+    "detected_ear": 0.1374423652317587
+  },
+  {
+    "name": "closed_eye_0466.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19248664379119873,
+    "detected_ear": 0.20440594106300583
+  },
+  {
+    "name": "closed_eye_2269.jpg_face_2.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.19720634818077087,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_1543.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.15221768617630005,
+    "detected_ear": 0.19327648251505125
+  },
+  {
+    "name": "closed_eye_1354.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.20840993523597717,
+    "detected_ear": null
+  },
+  {
+    "name": "closed_eye_0208.jpg_face_1.jpg",
+    "closed": true,
+    "cal": false,
+    "ear": 0.17715469002723694,
+    "detected_ear": 0.185114013917195
+  },
+  {
+    "name": "Tom_Coughlin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.22174733877182007,
+    "detected_ear": 0.23322124621751067
+  },
+  {
+    "name": "Warren_Truss_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.30793604254722595,
+    "detected_ear": 0.3189720553013506
+  },
+  {
+    "name": "Bill_Duffey_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31982654333114624,
+    "detected_ear": 0.3437074796568461
+  },
+  {
+    "name": "Kathleen_Abernathy_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31526148319244385,
+    "detected_ear": 0.3196522952939005
+  },
+  {
+    "name": "Patricia_Clarkson_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31948068737983704,
+    "detected_ear": 0.30490888610739386
+  },
+  {
+    "name": "Ricardo_Sanchez_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31125766038894653,
+    "detected_ear": 0.32288516474512574
+  },
+  {
+    "name": "Narayan_Singh_Pun_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2795151174068451,
+    "detected_ear": 0.2985343492993902
+  },
+  {
+    "name": "Rosie_Perez_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3231555223464966,
+    "detected_ear": 0.3261418285082817
+  },
+  {
+    "name": "Pupi_Avati_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.17118003964424133,
+    "detected_ear": 0.1753255723631763
+  },
+  {
+    "name": "Ray_Young_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.30751901865005493,
+    "detected_ear": 0.34335860275292795
+  },
+  {
+    "name": "Lyudmila_Putin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2888062596321106,
+    "detected_ear": 0.2781452869900749
+  },
+  {
+    "name": "Mark_McClellan_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3835803270339966,
+    "detected_ear": 0.3935786716054449
+  },
+  {
+    "name": "Jean-Francois_Pontal_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.32327476143836975,
+    "detected_ear": 0.31119587362620504
+  },
+  {
+    "name": "Brian_Pavlich_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3276934325695038,
+    "detected_ear": 0.3324470143887125
+  },
+  {
+    "name": "Annette_Bening_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2767471671104431,
+    "detected_ear": 0.2721425909416829
+  },
+  {
+    "name": "Anne_Cavers_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.35027366876602173,
+    "detected_ear": 0.36390294327650374
+  },
+  {
+    "name": "Leuris_Pupo_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2174283117055893,
+    "detected_ear": 0.21716290292493293
+  },
+  {
+    "name": "Shaukat_Aziz_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.30846497416496277,
+    "detected_ear": 0.2943028260795232
+  },
+  {
+    "name": "Jim_Fassel_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.26944947242736816,
+    "detected_ear": 0.250745429375741
+  },
+  {
+    "name": "Tirunesh_Dibaba_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.32975929975509644,
+    "detected_ear": 0.325550115947721
+  },
+  {
+    "name": "Kyra_Sedgwick_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3257870078086853,
+    "detected_ear": 0.32176967221176833
+  },
+  {
+    "name": "Jacques_Chirac_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2857748568058014,
+    "detected_ear": 0.2938246836771632
+  },
+  {
+    "name": "Sheila_Fraser_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3072306215763092,
+    "detected_ear": 0.33711161482378926
+  },
+  {
+    "name": "Erwin_Abdullah_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2904953956604004,
+    "detected_ear": 0.2891261691907442
+  },
+  {
+    "name": "Enrique_Bolanos_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.19429871439933777,
+    "detected_ear": null
+  },
+  {
+    "name": "Mick_McCarthy_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3554534316062927,
+    "detected_ear": 0.33200613367941645
+  },
+  {
+    "name": "Bob_Newhart_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.24748511612415314,
+    "detected_ear": 0.26747893930963196
+  },
+  {
+    "name": "Roger_Federer_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2889935374259949,
+    "detected_ear": 0.30041810386915596
+  },
+  {
+    "name": "Paul_Wilson_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3704433739185333,
+    "detected_ear": 0.3390508634640337
+  },
+  {
+    "name": "Jorge_Enrique_Jimenez_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3543546795845032,
+    "detected_ear": null
+  },
+  {
+    "name": "Toni_Braxton_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3304445147514343,
+    "detected_ear": 0.3308534754050274
+  },
+  {
+    "name": "Artieas_Shanks_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.37624818086624146,
+    "detected_ear": 0.3471919333848351
+  },
+  {
+    "name": "Steve_Blake_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.34010645747184753,
+    "detected_ear": 0.3469245686001383
+  },
+  {
+    "name": "Paul_Michael_Daniels_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.276403546333313,
+    "detected_ear": 0.3051769083372829
+  },
+  {
+    "name": "Chandrika_Kumaratunga_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3227609694004059,
+    "detected_ear": 0.34611282393193177
+  },
+  {
+    "name": "Rachel_Roy_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3362506031990051,
+    "detected_ear": 0.34287789703918914
+  },
+  {
+    "name": "Richard_Rodriguez_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3040291666984558,
+    "detected_ear": 0.29743421910996326
+  },
+  {
+    "name": "Queen_Noor_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.28242313861846924,
+    "detected_ear": 0.27626835005946826
+  },
+  {
+    "name": "Chris_Whitney_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3126087188720703,
+    "detected_ear": 0.31126634167934636
+  },
+  {
+    "name": "Taha_Yassin_Ramadan_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.310783326625824,
+    "detected_ear": 0.2897763229053508
+  },
+  {
+    "name": "Jennifer_Renee_Short_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2982623279094696,
+    "detected_ear": 0.29646620425122916
+  },
+  {
+    "name": "Mark_Martin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.24698671698570251,
+    "detected_ear": 0.22131581479785103
+  },
+  {
+    "name": "Charles_Bell_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.27753159403800964,
+    "detected_ear": 0.27355033109010224
+  },
+  {
+    "name": "Sue_Johnston_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3186948001384735,
+    "detected_ear": 0.3215376776491956
+  },
+  {
+    "name": "Mohamed_Benaissa_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31074681878089905,
+    "detected_ear": 0.3220918902558788
+  },
+  {
+    "name": "Paul-Henri_Mathieu_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.31599876284599304,
+    "detected_ear": 0.34208157098390124
+  },
+  {
+    "name": "Chistian_Stahl_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2816393971443176,
+    "detected_ear": 0.2894941089122568
+  },
+  {
+    "name": "Tubby_Smith_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2596959173679352,
+    "detected_ear": 0.2651923500806585
+  },
+  {
+    "name": "Sheikh_Ahmed_Yassin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2291700839996338,
+    "detected_ear": 0.23685289908370982
+  },
+  {
+    "name": "Daniell_Sunjata_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2894081473350525,
+    "detected_ear": 0.2967870440371829
+  },
+  {
+    "name": "Jamie_Cooke_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.32310932874679565,
+    "detected_ear": 0.29695492540659324
+  },
+  {
+    "name": "Maurice_Papon_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3782309293746948,
+    "detected_ear": null
+  },
+  {
+    "name": "Alex_Ferguson_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.26978224515914917,
+    "detected_ear": 0.2766879018843211
+  },
+  {
+    "name": "James_Smith_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2992396354675293,
+    "detected_ear": 0.2938843763237433
+  },
+  {
+    "name": "Sue_Grafton_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2867352366447449,
+    "detected_ear": 0.2922495224938645
+  },
+  {
+    "name": "Joan_Claybrook_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2595747113227844,
+    "detected_ear": 0.24623203307782154
+  },
+  {
+    "name": "Stacey_Dales-Schuman_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3651711344718933,
+    "detected_ear": 0.3630117083071372
+  },
+  {
+    "name": "Roh_Moo-hyun_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2865714430809021,
+    "detected_ear": 0.26425704191101584
+  },
+  {
+    "name": "Cathy_Freeman_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.32772210240364075,
+    "detected_ear": 0.32144328077210593
+  },
+  {
+    "name": "Pascal_Affi_Nguessan_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.326097309589386,
+    "detected_ear": 0.31425864276614124
+  },
+  {
+    "name": "Jennette_Bradley_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.26166480779647827,
+    "detected_ear": null
+  },
+  {
+    "name": "Yasushi_Akashi_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2762407064437866,
+    "detected_ear": 0.28041902786749145
+  },
+  {
+    "name": "Alexis_Bledel_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2585825026035309,
+    "detected_ear": 0.2720782863969995
+  },
+  {
+    "name": "Jim_Harrick_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.28058892488479614,
+    "detected_ear": 0.3075523992114662
+  },
+  {
+    "name": "Jean-Claude_Trichet_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.32735562324523926,
+    "detected_ear": 0.30762134567241867
+  },
+  {
+    "name": "Mario_Vasquez_Rana_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.28367507457733154,
+    "detected_ear": null
+  },
+  {
+    "name": "Dawn_Staley_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.3445361852645874,
+    "detected_ear": 0.35884601521753345
+  },
+  {
+    "name": "Dinora_Rosales_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.34018075466156006,
+    "detected_ear": 0.3456686484357473
+  },
+  {
+    "name": "Jim_Hardin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.30611419677734375,
+    "detected_ear": 0.2960784839134445
+  },
+  {
+    "name": "Dieter_Zetsche_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2588241696357727,
+    "detected_ear": null
+  },
+  {
+    "name": "Azmi_Bishara_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.34757670760154724,
+    "detected_ear": 0.3330055950220051
+  },
+  {
+    "name": "William_Rosenberg_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.1774819791316986,
+    "detected_ear": 0.1678753212077692
+  },
+  {
+    "name": "John_Edwards_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.28795087337493896,
+    "detected_ear": 0.2840614169528618
+  },
+  {
+    "name": "Michael_Wayne_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.1834227293729782,
+    "detected_ear": 0.17417118990538505
+  },
+  {
+    "name": "Marc_Grossman_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2649557888507843,
+    "detected_ear": 0.28428340015000086
+  },
+  {
+    "name": "Paul_Coppin_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.18540021777153015,
+    "detected_ear": 0.17571519204057506
+  },
+  {
+    "name": "Jake_Plummer_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2925494313240051,
+    "detected_ear": 0.27676983476576333
+  },
+  {
+    "name": "Jim_Bollman_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.25164490938186646,
+    "detected_ear": 0.2664424972346133
+  },
+  {
+    "name": "Dagmar_Dunlevy_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.27033600211143494,
+    "detected_ear": 0.2842552658025483
+  },
+  {
+    "name": "Ken_Balk_0001.jpg",
+    "closed": false,
+    "cal": true,
+    "ear": 0.2773292660713196,
+    "detected_ear": null
+  },
+  {
+    "name": "Akhmed_Zakayev_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3255069851875305,
+    "detected_ear": 0.3287436566981497
+  },
+  {
+    "name": "Michael_J_Fox_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.29459041357040405,
+    "detected_ear": 0.28933338909496625
+  },
+  {
+    "name": "Benjamin_Bratt_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.29751187562942505,
+    "detected_ear": 0.2937442627237427
+  },
+  {
+    "name": "Richard_Langille_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3744358420372009,
+    "detected_ear": 0.358532173472741
+  },
+  {
+    "name": "Eduardo_Chillida_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.35376274585723877,
+    "detected_ear": 0.3350031509473036
+  },
+  {
+    "name": "Lin_Yung_Hsi_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2285621464252472,
+    "detected_ear": 0.23241233267247538
+  },
+  {
+    "name": "Ratna_Sari_Dewi_Sukarno_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.32333239912986755,
+    "detected_ear": 0.331241265223965
+  },
+  {
+    "name": "Lucio_Gutierrez_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.32660403847694397,
+    "detected_ear": 0.3224506196604908
+  },
+  {
+    "name": "Andy_Hebb_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2889021039009094,
+    "detected_ear": 0.28471947975852063
+  },
+  {
+    "name": "Chen_Liang_Yu_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3889446258544922,
+    "detected_ear": 0.344439688650222
+  },
+  {
+    "name": "Erskine_Bowles_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.266779363155365,
+    "detected_ear": 0.2892607041483656
+  },
+  {
+    "name": "Robbie_Coltrane_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.24728131294250488,
+    "detected_ear": 0.24185828333002085
+  },
+  {
+    "name": "Nuon_Chea_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.25468435883522034,
+    "detected_ear": 0.2836557712445803
+  },
+  {
+    "name": "Christine_Gregoire_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3522065579891205,
+    "detected_ear": 0.35361182367584454
+  },
+  {
+    "name": "Leandro_Andrade_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3239627480506897,
+    "detected_ear": 0.37083307024260237
+  },
+  {
+    "name": "Alejandro_Lerner_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3350885212421417,
+    "detected_ear": 0.31383896809941814
+  },
+  {
+    "name": "Dwayne_Williams_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.34098389744758606,
+    "detected_ear": 0.8306430052848573
+  },
+  {
+    "name": "Andrea_Kiser_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.22293739020824432,
+    "detected_ear": 0.24206024750585114
+  },
+  {
+    "name": "Pablo_Khulental_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3411372900009155,
+    "detected_ear": 0.3233817887850239
+  },
+  {
+    "name": "Diana_Taurasi_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3651852607727051,
+    "detected_ear": 0.3708389817322595
+  },
+  {
+    "name": "S_Jayakumar_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3616519272327423,
+    "detected_ear": 0.38183357642187277
+  },
+  {
+    "name": "Joe_Garner_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2942468523979187,
+    "detected_ear": 0.3075654034629953
+  },
+  {
+    "name": "Tim_Pawlenty_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2767390012741089,
+    "detected_ear": 0.252047926109644
+  },
+  {
+    "name": "Carlos_Savedra_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.23716726899147034,
+    "detected_ear": 0.25384852964098004
+  },
+  {
+    "name": "Liam_Neeson_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3027290999889374,
+    "detected_ear": 0.3014741205014926
+  },
+  {
+    "name": "Howard_Stern_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3605422079563141,
+    "detected_ear": 0.3641015125614577
+  },
+  {
+    "name": "Olivier_Rochus_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.22006376087665558,
+    "detected_ear": 0.1935099193481432
+  },
+  {
+    "name": "Dan_Reeves_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3240167498588562,
+    "detected_ear": 0.344605687176392
+  },
+  {
+    "name": "Joe_Carnahan_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.26510655879974365,
+    "detected_ear": 0.2728408120506006
+  },
+  {
+    "name": "Luciano_Bovicelli_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.307973712682724,
+    "detected_ear": 0.29984693096814774
+  },
+  {
+    "name": "Jim_Letten_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.19349941611289978,
+    "detected_ear": 0.18529469383889907
+  },
+  {
+    "name": "Sivan_Klein_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.21178393065929413,
+    "detected_ear": 0.2099605168706053
+  },
+  {
+    "name": "Svetlana_Koroleva_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.26397448778152466,
+    "detected_ear": 0.2825056425627748
+  },
+  {
+    "name": "Scott_Blum_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.32069897651672363,
+    "detected_ear": 0.29751473500210635
+  },
+  {
+    "name": "Raquel_Welch_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2378079742193222,
+    "detected_ear": 0.24903439469437175
+  },
+  {
+    "name": "Patty_Sheehan_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28248608112335205,
+    "detected_ear": 0.2865202926331162
+  },
+  {
+    "name": "Bobby_Kielty_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2766910195350647,
+    "detected_ear": 0.27291203194526387
+  },
+  {
+    "name": "Atiabet_Ijan_Amabel_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2857680916786194,
+    "detected_ear": 0.27664400492857455
+  },
+  {
+    "name": "William_Martin_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.25573447346687317,
+    "detected_ear": 0.2618520472471386
+  },
+  {
+    "name": "Gil_de_Ferran_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.1855829358100891,
+    "detected_ear": 0.18193560366710604
+  },
+  {
+    "name": "Aleksander_Kwasniewski_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.1883014291524887,
+    "detected_ear": 0.2280409128867678
+  },
+  {
+    "name": "Gordon_Brown_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.27426788210868835,
+    "detected_ear": 0.287029958959798
+  },
+  {
+    "name": "Debra_Shank_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28462886810302734,
+    "detected_ear": 0.2928212495556001
+  },
+  {
+    "name": "Darren_Clarke_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28314828872680664,
+    "detected_ear": 0.28759813023705183
+  },
+  {
+    "name": "Dwayne_Johnson_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3462735414505005,
+    "detected_ear": 0.3329090934092691
+  },
+  {
+    "name": "Riek_Blanjaar_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2149726152420044,
+    "detected_ear": 0.21625750245161768
+  },
+  {
+    "name": "Carol_Williams_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3104366958141327,
+    "detected_ear": 0.2950001800597671
+  },
+  {
+    "name": "Joerg_Haider_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2701609134674072,
+    "detected_ear": 0.2671409530876633
+  },
+  {
+    "name": "Tayyeb_Abdel_Rahim_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3737821877002716,
+    "detected_ear": 0.3414333458129312
+  },
+  {
+    "name": "Edouard_Michelin_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28843173384666443,
+    "detected_ear": 0.31618896915024797
+  },
+  {
+    "name": "Patrick_Roy_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.29699063301086426,
+    "detected_ear": 0.28077545265513837
+  },
+  {
+    "name": "Jesse_Jackson_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28561073541641235,
+    "detected_ear": null
+  },
+  {
+    "name": "Steve_Pagliuca_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3167847692966461,
+    "detected_ear": 0.2933480242299341
+  },
+  {
+    "name": "Patsy_Mink_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2192630171775818,
+    "detected_ear": null
+  },
+  {
+    "name": "Queen_Latifah_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28282374143600464,
+    "detected_ear": 0.3068585681575567
+  },
+  {
+    "name": "Carla_Gay_Balingit_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.24480660259723663,
+    "detected_ear": 0.2488049831016652
+  },
+  {
+    "name": "Steve_Allan_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.21534180641174316,
+    "detected_ear": 0.22299232474585506
+  },
+  {
+    "name": "Nancy_Reagan_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.32520532608032227,
+    "detected_ear": 0.3047380171996732
+  },
+  {
+    "name": "Paul_Wellstone_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2983531951904297,
+    "detected_ear": 0.298011551051668
+  },
+  {
+    "name": "Munir_Akram_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3140433430671692,
+    "detected_ear": 0.3057580830489033
+  },
+  {
+    "name": "Jorge_Moreno_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.22127343714237213,
+    "detected_ear": 0.21902467246442237
+  },
+  {
+    "name": "Lili_Marinho_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2755759656429291,
+    "detected_ear": 0.2874843088867736
+  },
+  {
+    "name": "Alecos_Markides_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2424287497997284,
+    "detected_ear": 0.24142138234864458
+  },
+  {
+    "name": "Dereck_Whittenburg_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3388711214065552,
+    "detected_ear": 0.33279471656868564
+  },
+  {
+    "name": "Duane_Lee_Chapman_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3455175757408142,
+    "detected_ear": 0.5771066153014218
+  },
+  {
+    "name": "Jiri_Novak_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28885483741760254,
+    "detected_ear": 0.2864948748335491
+  },
+  {
+    "name": "Ralph_Lauren_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.23331397771835327,
+    "detected_ear": 0.2334933758828874
+  },
+  {
+    "name": "Paul_Krueger_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.26168227195739746,
+    "detected_ear": 0.26416242834677206
+  },
+  {
+    "name": "Robert_Blake_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3796077370643616,
+    "detected_ear": 0.3477191288571566
+  },
+  {
+    "name": "Tiffany_Limos_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3066841661930084,
+    "detected_ear": 0.32582737370147646
+  },
+  {
+    "name": "Nick_Turner_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.29543328285217285,
+    "detected_ear": 0.2729581836410871
+  },
+  {
+    "name": "Nicole_Parker_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3140287399291992,
+    "detected_ear": 0.3233231410170216
+  },
+  {
+    "name": "Anne_Krueger_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.36111778020858765,
+    "detected_ear": 0.33210064542725565
+  },
+  {
+    "name": "Johnnie_Lynn_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.22031474113464355,
+    "detected_ear": 0.2250035850992793
+  },
+  {
+    "name": "Charlize_Theron_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.26466113328933716,
+    "detected_ear": null
+  },
+  {
+    "name": "Hunter_Bates_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.28416985273361206,
+    "detected_ear": 0.2868369569104622
+  },
+  {
+    "name": "Amporn_Falise_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3254167437553406,
+    "detected_ear": 0.3155515780356003
+  },
+  {
+    "name": "Carol_Carmody_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.3303239047527313,
+    "detected_ear": 0.3315860357091536
+  },
+  {
+    "name": "Raf_Vallone_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.31558758020401,
+    "detected_ear": 0.34372468541109913
+  },
+  {
+    "name": "David_Caruso_0001.jpg",
+    "closed": false,
+    "cal": false,
+    "ear": 0.2828880548477173,
+    "detected_ear": 0.2882919414379618
+  }
+]

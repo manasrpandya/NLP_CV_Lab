@@ -103,8 +103,8 @@ def detector_test(mdl, det, names, frames, boxes, xy, flags):
     for name, mask in [("all", sample), *zip(attrs, flags.T & sample, strict=True)]:
         detected = hit & mask
         out[name] = dict(
-            n=mask.sum(),
-            matched=detected.sum(),
+            n=int(mask.sum()),
+            matched=int(detected.sum()),
             recall=hit[mask].mean(),
             **{k: v for k, v in scores(err[detected]).items() if k != "n"},
         )
