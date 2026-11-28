@@ -1,0 +1,26 @@
+{
+  "en": [
+    {"image":"img_5.jpg","box":[574,60,700,166],"source":"Speed regulating strips ahead","reference":"आगे गति नियंत्रक पट्टियाँ हैं"},
+    {"image":"img_5.jpg","box":[589,194,699,240],"source":"Slow","reference":"धीरे चलें"},
+    {"image":"img_8.jpg","box":[466,74,544,111],"source":"Caution","reference":"सावधान"},
+    {"image":"img_9.jpg","box":[243,176,337,230],"source":"Vegetarian","reference":"शाकाहारी"},
+    {"image":"img_10.jpg","box":[16,12,269,109],"source":"Please lower your volume when you pass residential areas","reference":"कृपया आवासीय इलाकों से गुजरते समय आवाज़ कम रखें"},
+    {"image":"img_11.jpg","box":[376,52,502,114],"source":"Beware maintenance vehicles","reference":"रखरखाव वाहनों से सावधान रहें","note":"The painted label is transcribed as VEICHLES in the test file. The source here uses the intended spelling."},
+    {"image":"img_15.jpg","box":[1166,124,1278,192],"source":"Reserved seating","reference":"आरक्षित बैठने की जगह"},
+    {"image":"img_18.jpg","box":[534,44,630,82],"source":"Exit","reference":"निकास"},
+    {"image":"img_23.jpg","box":[627,165,793,217],"source":"Emergency stop plunger","reference":"आपातकाल में रोकने का बटन"},
+    {"image":"img_67.jpg","box":[659,132,794,210],"source":"Freshly cut fruit","reference":"ताज़ा कटे फल"}
+  ],
+  "hi": [
+    {"image":"7ebdbc22-1bca-54a1-85e1-dc0117e156da","box":[212,54,455,105],"source":"पुलिस चैक पोस्ट","reference":"Police checkpoint"},
+    {"image":"ebcf22b4-fa51-5fc7-8aa3-026d61c71d67","box":[22,35,361,87],"source":"श्री श्री माँ गंगा मन्दिर","reference":"Shri Shri Maa Ganga Temple"},
+    {"image":"ebcf22b4-fa51-5fc7-8aa3-026d61c71d67","box":[61,84,322,121],"source":"दशाश्वमेध घाट वाराणसी","reference":"Dashashwamedh Ghat, Varanasi"},
+    {"image":"e88c1a75-b755-580e-8014-ad7ea50bd3a5","box":[63,248,319,307],"source":"मोडर्न बेकरी अँण्ड स्टॅशनरी","reference":"Modern Bakery and Stationery"},
+    {"image":"b80cd7d1-a0bb-54c8-8d44-0a2468a6625e","box":[186,164,408,290],"source":"कृपया कूड़े को कूड़ेदान में डालें","reference":"Please put rubbish in the bin","note":"The annotation omits कूड़े. The sign supplies it."},
+    {"image":"0028b3f0-113c-5a40-a27a-8b5dc769125c","box":[228,181,418,240],"source":"कालका","reference":"Kalka"},
+    {"image":"5ff9ed7a-d622-54af-819d-a3d362a382ba","box":[260,182,630,369],"source":"पल्स पोलियो दिवस","reference":"Pulse Polio Day"},
+    {"image":"48cfdbfd-0ac5-5318-a95f-2cdb33be6381","box":[210,85,426,146],"source":"द्वितीय श्रेणी","reference":"Second class","note":"Normalized the obvious transcription spelling व्दितीय."},
+    {"image":"c0154f64-7bda-5b86-866d-5d7f5a36cd26","box":[217,216,467,283],"source":"महिलाओं के लिए","reference":"For women","note":"Joined two adjacent annotation tokens, महिला and ओं."},
+    {"image":"6130b09f-8dd9-5504-a7f4-22827bf901d5","box":[389,181,699,265],"source":"पटेल नगर","reference":"Patel Nagar"}
+  ]
+}

@@ -25,6 +25,7 @@ def session(path):
     cfg = ort.SessionOptions()
     cfg.intra_op_num_threads = 2
     cfg.inter_op_num_threads = 1
+    cfg.log_severity_level = 3
     return ort.InferenceSession(path, sess_options=cfg, providers=["CPUExecutionProvider"])
 
 
@@ -147,22 +148,36 @@ class Paddle:
 
 
 class Tesseract:
-    def __init__(self, lang, root):
+    def __init__(self, lang, root, psm=3):
         self.lang = {"en": "eng", "hi": "hin"}[lang]
         self.root = root
+        self.psm = psm
 
     def infer(self, im, psm, fmt):
         _, png = cv.imencode(".png", im)
         return subprocess.run(
-            ["tesseract", "stdin", "stdout", "--tessdata-dir", str(self.root),
-             "-l", self.lang, "--psm", str(psm), fmt],
+            [
+                "tesseract",
+                "stdin",
+                "stdout",
+                "--tessdata-dir",
+                str(self.root),
+                "-l",
+                self.lang,
+                "--psm",
+                str(psm),
+                "-c",
+                f"tessedit_create_{fmt}=1",
+            ],
             input=png.tobytes(),
             capture_output=True,
             check=True,
         ).stdout.decode("utf-8")
 
     def read(self, im):
-        rows = csv.DictReader(io.StringIO(self.infer(im, 3, "tsv")), delimiter="\t", quoting=csv.QUOTE_NONE)
+        rows = csv.DictReader(
+            io.StringIO(self.infer(im, self.psm, "tsv")), delimiter="\t", quoting=csv.QUOTE_NONE
+        )
         words = []
         for row in rows:
             if row["level"] == "5" and row["text"] and row["text"].strip():
