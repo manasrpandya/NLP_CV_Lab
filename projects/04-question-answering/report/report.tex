@@ -1,0 +1,517 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+% plain \input is not expandable inside a tabular, the primitive one is
+\makeatletter\let\tabin\@@input\makeatother
+
+\title{Extractive Question Answering on SQuAD 2.0:\\Knowing When the Answer Is Not There, in the Browser}
+\author{Manas Pandya\\[0.2em]\small NLP \& CV Lab, Task 04}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Live demo: \url{https://nlp-cv-lab.vercel.app/p/question-answering}\\
+Code: {\footnotesize\url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/04-question-answering}}\\
+Models: \url{https://huggingface.co/manasrpandya/squad2-qa-onnx},
+\url{https://huggingface.co/manasrpandya/squad2-qa-student}
+\end{center}
+
+\section{Aim}
+
+The task is question answering with any pretrained language model. The shortest solution is to call the Hugging
+Face \texttt{question-answering} pipeline with its default DistilBERT model on a passage or two. That model was
+trained on SQuAD 1.1, where every question has an answer, so it answers everything, including questions the
+text says nothing about. I wanted to measure how much that matters and build a reader that can say ``not in the
+text''. The goals were:
+\begin{enumerate}
+\itemsep0em
+\item[(a)] compare pretrained readers, used as they are, against a non-neural baseline on the official SQuAD
+2.0 metrics;
+\item[(b)] train a small reader that is close to much larger ones and runs inside a web browser;
+\item[(c)] tune the decision to abstain, and make the confidence the demo shows mean something;
+\item[(d)] answer questions about whole articles instead of a single paragraph;
+\item[(e)] check how the readers do on other kinds of text without any extra training.
+\end{enumerate}
+
+\section{Background}
+
+\textbf{Extractive QA.} A reader gets the question and the passage as one sequence and outputs two scores per
+token, a start logit $s_i$ and an end logit $e_j$ \cite{bert}. The answer is the span $(i,j)$ inside the passage
+that maximises $s_i + e_j$ with $i \le j$ and a limit on its length. Long passages are cut into overlapping
+windows.
+
+\textbf{SQuAD 2.0} \cite{squad2} adds unanswerable questions to SQuAD 1.1 \cite{squad}. They were written to look
+answerable: they mention things from the paragraph, often with a plausible wrong answer nearby. Models trained
+on it learn to put score on the first token, \texttt{<s>}, when there is no answer. The \emph{null score} is
+$s_0 + e_0$, and the model abstains when
+\[
+  \max_{i,j}\,(s_i + e_j) - (s_0 + e_0) \le \tau
+\]
+for a threshold $\tau$. The metrics are exact match (EM) and token-level F1 after lowercasing and removing
+punctuation and articles. For an unanswerable question both are 1 if the model abstains and 0 otherwise.
+HasAns F1 is F1 over the answerable questions and NoAns accuracy is the share of unanswerable ones where the
+model abstains.
+
+\textbf{Knowledge distillation} \cite{hinton} trains a small student to match a large teacher's softened output
+distribution as well as the labels. For a span model there are two distributions, over start and end positions.
+
+\textbf{Retrieve then read.} For a long document, the usual approach is to split it into chunks, rank them
+against the question and run the reader on the best few \cite{drqa}. I compare lexical ranking (BM25
+\cite{bm25}), a small sentence-embedding model (all-MiniLM-L6-v2 \cite{sbert,minilm}) and a mix of both.
+
+\section{Data}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Set & Questions & Unanswerable & Use \\
+\midrule
+SQuAD 2.0 train & 130\,319 & 33\% & training the student \\
+SQuAD 2.0 dev, tuning half (16 articles) & 5\,740 & 49\% & thresholds and calibration \\
+SQuAD 2.0 dev, held-out half (19 articles) & 6\,133 & 51\% & all reported SQuAD numbers \\
+MRQA NewsQA, NaturalQuestions, TriviaQA-web & $3\times1\,500$ & 0\% & out-of-domain test only \\
+Long documents (from SQuAD dev) & $2\times600$ & 50\% & retrieval and end-to-end \\
+\bottomrule
+\end{tabular}
+\caption{Datasets.}
+\end{table}
+
+SQuAD 2.0 has no public test set, only train and dev. Tuning a threshold on dev and then reporting on the same
+questions would be slightly optimistic, so I split dev into two halves \emph{by article} (a hash of the title),
+tuned everything on one and report on the other. No paragraph is shared between them. This also means the
+numbers here are not directly comparable to model cards, which report on all of dev.
+
+For the out-of-domain test I took random samples of 1500 questions from three dev sets of MRQA \cite{mrqa}:
+news articles (NewsQA), Google search queries answered by Wikipedia passages (NaturalQuestions) and trivia
+questions with web pages as evidence (TriviaQA-web). All of their questions are answerable.
+
+For long documents, the paragraphs of each dev article are joined back into one text, and a question is asked
+against the whole article instead of its own paragraph. I used 600 questions per half, 300 of them answerable.
+The articles come out at about 91 chunks of 100 words each. One catch: an unanswerable question was only
+checked by the annotators against its own paragraph, so another part of the article may occasionally answer
+it. The long-document NoAns numbers are therefore a bit pessimistic.
+
+\section{Method}
+
+\subsection{Baseline and Pretrained Readers}
+
+\textbf{BM25 best sentence.} The passage is split into sentences, each is scored against the question with BM25
+(IDF from the training paragraphs) and the best one is returned whole. It shows what a reader adds over plain
+word matching. With a threshold on its score it can also abstain.
+
+\textbf{Pretrained readers, no training of mine:} DistilBERT \cite{distilbert} distilled on SQuAD 1.1 (the
+pipeline default family), and four deepset models trained on SQuAD 2.0: TinyRoBERTa, RoBERTa-base
+\cite{roberta}, DeBERTa-v3-base \cite{deberta} and RoBERTa-large. All use the same windowing (384 tokens,
+stride 128), the same span decoding (top 20 starts and ends, at most 30 tokens) and the same metric code. The
+null score is the lowest \texttt{<s>} score over a passage's windows.
+
+\subsection{The Small Reader}
+
+The student is MiniLMv2 with 12 layers and hidden size 384 \cite{minilmv2}, a general-purpose encoder already
+distilled from RoBERTa-large, with a new two-output span head. It has 40.8M parameters. I picked it because it
+keeps RoBERTa's byte-level BPE tokenizer, so the training windows line up token for token with the teacher's,
+and because it comes to about 40\,MB after int8 quantization, well inside the 70\,MB I allowed for the browser.
+
+The teacher is deepset/roberta-large-squad2. Its start and end logits on all 131\,821 training windows were
+computed once and cached. The loss is
+\[
+  \mathcal{L} = \alpha\,\mathrm{CE}(z_s, y) + (1-\alpha)\,T^2\,\mathrm{KL}\big(\mathrm{softmax}(z_t/T)\,\|\,\mathrm{softmax}(z_s/T)\big),
+  \qquad \alpha = 0.5,\ T = 2,
+\]
+averaged over the start and end heads, with padding masked out. A window that does not contain the whole answer
+gets the label ``no answer'' (position 0). Both the distilled student and a hard-labels-only copy (the
+ablation) are trained for 2 epochs with AdamW, peak learning rate $10^{-4}$, 6\% warmup, linear decay, batch
+size 32 and bf16 mixed precision. I had planned 3 epochs but measured the speed first and cut it to 2 to stay
+within the time I had on the GPU.
+
+\subsection{Abstaining and Confidence}
+
+Every reader gets its own $\tau$, chosen to maximise F1 on the tuning half. The raw model scores are not
+probabilities of being right, so I fit two one-feature logistic regressions, also on the tuning half:
+\[
+  p_{\text{has}} = \sigma(a\,d + b), \qquad p_{\text{span}} = \sigma(c\,g + d'),
+\]
+where $d$ is the best span score minus the null score and $g$ is the gap between the best and second-best
+spans. The confidence of an answer is $p_{\text{has}}\cdot p_{\text{span}}$ and the confidence of an
+abstention is $1 - p_{\text{has}}$. ``Correct'' means F1 of at least 0.5 for an answer, or abstaining on an
+unanswerable question. For the uncalibrated comparison I use $\sigma(d)$ times a softmax over the five best
+span scores.
+
+\subsection{Long Documents}
+
+The article is cut into windows of $w$ words that overlap by half. BM25 and the cosine similarity of
+all-MiniLM-L6-v2 embeddings each rank the chunks; the hybrid adds the two scores after z-scoring each over the
+article. The reader runs on the top $k$ chunks separately, and the chunk with the largest span-minus-null
+score provides both the answer and the abstain decision. $\tau$ is tuned again on the long-document tuning
+questions, because the best of $k$ chunks has a different score distribution from a single paragraph.
+
+\subsection{Export and Demo}
+
+The student is exported with Optimum \cite{optimum} to ONNX (opset 17), with a dynamic int8 copy (MatMul and
+Gather) and an fp16 copy. The demo runs it with transformers.js in a web worker. The span decoding, BM25,
+chunking and calibration are ported to TypeScript. The thresholds and fit coefficients are read from a
+\texttt{calib.json} stored next to the model.
+
+\subsection{Compute}
+
+Training and the large inference runs used a laptop RTX 2050 (4\,GB), shared with other jobs. The teacher pass
+over the training windows took about 25 minutes and the distilled student 33 minutes. The hard-label run had
+the same settings but took much longer in its second epoch, about 80 minutes in total, so wall-clock times on
+this machine say little. The readers' predictions on all four sets took a few minutes each. ONNX evaluation
+and latency measurements ran on the CPU.
+
+\section{Experiments and Results}
+
+\subsection{Main Results}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Params (M) & MB & ms & EM & F1 & HasAns F1 & NoAns & F1 as-is \\
+\midrule
+\tabin tables/main.tex
+\bottomrule
+\end{tabular}
+\caption{SQuAD 2.0, held-out half of dev (6133 questions). EM, F1, HasAns F1 and NoAns accuracy use the tuned
+threshold; ``as-is'' is F1 with the default rule ($\tau=0$; DistilBERT always answers). The BM25 row is
+entirely as-is. MB is the weight size, ms the median CPU latency per question on 4 threads (PyTorch fp32 except
+the int8 row).}
+\label{tab:main}
+\end{table}
+
+The ranking in Table~\ref{tab:main} follows model size at the top: RoBERTa-large reaches 89.0 F1 and
+DeBERTa-v3-base is only 0.6 behind with half the parameters. My distilled student gets 83.7, with a 95\%
+bootstrap interval of $[82.7, 84.6]$ over questions. On the same resampled questions it cannot be told apart
+from RoBERTa-base (difference $-0.20$, interval $[-1.01, 0.62]$) or TinyRoBERTa ($+0.30$
+$[-0.52, 1.13]$), while having a third and a half of their parameters.
+
+\textbf{The pipeline default.} DistilBERT trained on SQuAD 1.1 scores 42.4 as it is, because it answers every
+question and half of them have no answer. Tuning a threshold on its null score lifts it to 58.5, but the score
+was never trained to mean anything: it loses most of its HasAns F1 to get there. This is the largest gap in the
+whole table, and it is invisible if a model is only tried on questions that have answers.
+
+\textbf{The baseline} returns a full sentence, so it almost never matches exactly (EM 0.2, F1 9.8). With a tuned
+threshold it can reach 51.3, but only by abstaining on nearly everything (NoAns accuracy 99.8, HasAns F1 0.2),
+which is just the share of unanswerable questions. Its score carries no information about whether an answer
+exists, so I report it without the threshold.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figs/tradeoff.png}
+\caption{F1 against CPU latency. Hollow marker: the student in PyTorch; filled: the same model as int8 ONNX.
+The other models are PyTorch fp32, so only the hollow marker is a like-for-like comparison with them.}
+\label{fig:trade}
+\end{figure}
+
+\subsection{Does Distillation Help?}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+MiniLMv2 student & EM & F1 & HasAns F1 & NoAns \\
+\midrule
+\tabin tables/ablate.tex
+\bottomrule
+\end{tabular}
+\caption{Ablation on the held-out half. Both students were trained for 2 epochs.}
+\label{tab:abl}
+\end{table}
+
+Distillation adds 0.70 F1, with a paired bootstrap interval of $[0.06, 1.34]$ (10\,000 resamples). That
+excludes zero, but only just, and it is one seed per setting, so I read it as a small gain and not a settled
+one. Out of domain it is a little more visible: the distilled student is 1.6 and 2.1 F1 ahead on NewsQA and
+NaturalQuestions and 0.3 ahead on TriviaQA. The hard labels alone already reach 83.0.
+The teacher is 5.3 F1 ahead of the student, and distillation with two epochs closes little of that.
+
+\subsection{Size, Speed and Quantization}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Student & Size (MB) & CPU latency (ms) \\
+\midrule
+PyTorch fp32 & 156 & 52 \\
+ONNX fp32 & 156 & 30 \\
+ONNX int8 (deployed) & 39 & 21 \\
+\bottomrule
+\end{tabular}
+\caption{The student on a laptop CPU, 4 threads, median per question. MB is $2^{20}$ bytes.}
+\label{tab:bench}
+\end{table}
+
+The fp32 ONNX export matches PyTorch to $7\cdot10^{-6}$ on the parity inputs and the fp16 one to
+$9\cdot10^{-3}$. Int8 moves individual logits by up to 1.24. Over the held-out half, with the PyTorch model's
+threshold, fp32 ONNX scores 83.7 F1 and int8 83.1, so quantization costs 0.55 F1 for a file a quarter of the
+size. Compared with RoBERTa-large, the deployed file is 34$\times$ smaller. Latencies were measured on a shared
+machine and should be taken as ratios rather than exact values (Table~\ref{tab:bench}).
+
+\subsection{When to Abstain}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{figs/hasno.png}
+\caption{Moving $\tau$ trades HasAns F1 for NoAns accuracy. The dot is the value tuned on the other half.}
+\label{fig:hasno}
+\end{figure}
+
+Figure~\ref{fig:hasno} shows what the single F1 number hides. For the SQuAD 2.0 readers the curve is flat over
+a wide range: they can reach about 70\% NoAns accuracy while giving up little HasAns F1. Past about 90\% it
+falls off a cliff. A stronger model moves the whole curve out, which no threshold can do. DistilBERT's curve is
+close to a straight line, which is what a score with little information about answerability looks like.
+
+For these models, tuning $\tau$ is worth little in-domain: at most 0.5 F1 (RoBERTa-base, 83.4 to 83.9), and
+0.3 for the student. The default of zero is already close to the best value. The exception is DistilBERT, where
+$\tau$ is the only source of abstention.
+
+\subsection{Calibration}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Model & $\tau$ & ECE raw & ECE calibrated \\
+\midrule
+\tabin tables/ece.tex
+\bottomrule
+\end{tabular}
+\caption{Tuned null thresholds and expected calibration error of the answer confidence on the held-out half
+(10 bins).}
+\label{tab:ece}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\linewidth]{figs/reliability.png}
+\caption{Reliability of the student's confidence, before and after the two logistic fits (bins with 20
+questions or fewer are hidden).}
+\label{fig:rel}
+\end{figure}
+
+The raw student confidence has an ECE of 0.118 and is mostly under-confident: answers rated around 0.5 are right
+about 70--80\% of the time. At the very top it is over-confident instead. The two logistic fits bring ECE to
+0.018 (Figure~\ref{fig:rel}, Table~\ref{tab:ece}). They use four numbers in total, cost nothing at run time and
+are what the demo turns into words such as ``fairly sure''. They were fitted on SQuAD paragraphs only, so on
+other kinds of text the percentages should be trusted less.
+
+\subsection{Long Documents}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/recall.png}
+\caption{Recall@$k$: the share of answerable questions where one of the top $k$ chunks contains a whole gold
+answer (300 held-out questions).}
+\label{fig:recall}
+\end{figure}
+
+BM25 beats the embedding model at every chunk size, by 8 points at $k=1$ with 100-word chunks
+(Figure~\ref{fig:recall}). That is less surprising than it sounds: SQuAD questions were written by people
+looking at the paragraph, so they reuse its words. The hybrid beats both everywhere, so the two make different
+mistakes. Larger chunks give higher recall, partly because each one covers more of the article, so I did not
+simply take the largest. I used 100-word chunks, which keep each read short in the browser.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+& Gold & Read all & BM25 & MiniLM & Hybrid & Hybrid \\
+Reader & paragraph & chunks & $k=3$ & $k=3$ & $k=3$ & $k=5$ \\
+\midrule
+\tabin tables/doc.tex
+\bottomrule
+\end{tabular}
+\caption{End-to-end F1 on the 600 held-out long-document questions, 100-word chunks. ``Gold paragraph'' is the
+usual SQuAD setting on the same questions. Read-all was not run for RoBERTa-large.}
+\label{tab:doc}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figs/doc.png}
+\caption{End-to-end F1 against the number of chunks read.}
+\label{fig:doc}
+\end{figure}
+
+The result I did not expect is that reading every chunk is \emph{worse} than searching first: 76.3 against 79.9
+for the student, and 74.7 for RoBERTa-base (Table~\ref{tab:doc}). I had listed it as the upper bound. The reader
+picks the chunk with the highest span-minus-null score, and these scores were never trained to be compared
+across passages. With 91 chunks there are many chances for one irrelevant chunk to produce a confident wrong
+span, so retrieval also works as a filter. The same effect shows up for the student between $k=3$ and $k=10$
+(Figure~\ref{fig:doc}). RoBERTa-large is better at rejecting irrelevant chunks and stays flat up to $k=10$. The
+best long-document setting loses 2.6 F1 against the gold paragraph for the student and 4.2 for RoBERTa-large.
+
+\textbf{Choosing the demo setting.} On the tuning questions the student's F1 was highest at $k=1$ with the
+hybrid, but $k=1$, 2 and 3 were within 0.6 points of each other, which is noise at 600 questions. I fixed
+$k=3$ so the demo can show other candidates and the passages it read, and picked the search method (hybrid) by
+tuning F1 at that $k$. On the held-out questions $k=3$ happens to be better than $k=1$ (79.9 against 77.4), but
+that did not decide it. The gap between hybrid and BM25 alone (79.9 against 79.0) is also within noise.
+
+\subsection{Out of Domain}
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& SQuAD & & Natural & TriviaQA & Mean, & Mean, & Abstains \\
+Model & HasAns & NewsQA & Questions & web & forced & with $\tau$ & (\%) \\
+\midrule
+\tabin tables/ood.tex
+\bottomrule
+\end{tabular}
+\caption{Zero-shot F1 on MRQA. ``Forced'' always takes the best span; ``with $\tau$'' applies the threshold
+tuned on SQuAD, and the last column is how often that makes the model abstain, averaged over the three sets.
+Every abstention here is wrong, since all these questions are answerable.}
+\label{tab:ood}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/ood.png}
+\caption{F1 per reader and domain. The grey bar is SQuAD 2.0 HasAns F1 for comparison.}
+\label{fig:ood}
+\end{figure}
+
+Moving off SQuAD costs the good readers 20 to 25 F1 (Table~\ref{tab:ood}, Figure~\ref{fig:ood}). In forced mode
+the ones trained on SQuAD 2.0 sit within about 4 points of each other, so a bigger model buys much less here
+than on SQuAD. The exception is TriviaQA-web, where RoBERTa-large is far ahead (72.4). DistilBERT loses nothing
+here relative to its own SQuAD HasAns score, but that score was low to begin with. Its SQuAD number in this
+table includes the threshold, which is not applied in forced mode, so the two are not comparable.
+
+The more practical finding is the last column. With the SQuAD threshold the SQuAD 2.0 readers abstain on 21 to
+37\% of questions that all have answers, and mean F1 drops by 9 to 17 points. Part of ``I cannot find it''
+out of domain really means ``this does not look like SQuAD''. A deployment on a new kind of text should
+re-tune $\tau$ on it. The student behaves like the mid-size models: 61.0 forced, 44.3 with the threshold.
+
+\subsection{Worked Examples}
+
+\begin{table}[H]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{7.2cm}p{3.1cm}p{3.1cm}r}
+\toprule
+Question & Gold & Student & Conf. \\
+\midrule
+\tabin tables/examples.tex
+\bottomrule
+\end{tabular}
+\caption{Held-out examples, sampled at random within each group from the student's higher-confidence cases
+(long answers cut at 40 characters). For abstentions, Conf.\ is the confidence that there is no answer.}
+\label{tab:ex}
+\end{table}
+
+Table~\ref{tab:ex} shows the typical failures. One kind of ``wrong'' answer is a different but reasonable
+choice of span, such as ``port uncovered by the piston'' where the gold answer is ``port''. Questions with
+nothing to answer tend to be answered when the passage has one obvious thing of the right type, such as a
+single working fluid for a question about a different machine. The wrong abstentions include questions that are
+loosely or oddly worded, like a ``nervous system'' where the passage is about the immune system. That one
+follows the gold label, although the question itself is flawed.
+
+\section{The Demo}
+
+The page has two modes. \emph{One passage} reads the whole text; \emph{whole document} runs the retrieval
+pipeline above and shows the chunks it read. The answer is shown large, highlighted in its context, with a
+confidence in words (the number is behind a help button) and up to three other candidate spans. When the model
+abstains the page says ``not in the text'' and keeps the best guess folded away. There are four shortened
+Wikipedia samples, and text can be pasted or uploaded.
+
+I checked the TypeScript port against Python running the same int8 model on the sample questions, including
+the long article, and both returned the same answers on all of them. That check also showed real mistakes that
+are easy to reproduce: on the Apollo 11 text, ``Where did the lunar module land?'' gets ``Pacific Ocean'', which
+is where the crew splashed down.
+
+The worker uses WebGPU with the fp16 model only if it gets an adapter that supports \texttt{shader-f16}.
+Otherwise, and also if the GPU path fails while loading or answering, it runs the int8 model with WebAssembly.
+The first version only checked for an adapter, so a software adapter without fp16 downloaded the 78\,MB fp16
+model before falling back. In headless Chrome on the CPU a passage question takes about 0.4--0.8\,s. The first
+question on the 2200-word article takes about 7\,s because all chunks have to be embedded once, and later ones
+about 0.2\,s. I could not get a hardware GPU adapter in headless Chrome, so the WebGPU path has not been run on a
+real GPU.
+
+\section{Discussion and Limitations}
+
+\begin{itemize}
+\itemsep0.2em
+\item One seed per student and a small ablation gain. A proper comparison would need several seeds, and a sweep
+over $\alpha$ and $T$, which I did not run.
+\item The student's 5.3 F1 gap to its teacher is probably down to capacity and training time. I did not test whether
+more epochs would help.
+\item The bootstrap intervals resample questions. Questions from one article are correlated and the held-out
+half has only 19 articles, so the real uncertainty is wider than the intervals show.
+\item The long-document setup is friendly to search: SQuAD questions reuse the passage's words, and the
+documents are single Wikipedia articles. Unanswerable labels are only valid for the original paragraph.
+\item Thresholds and calibration are fitted on SQuAD and do not carry over to other domains
+(Table~\ref{tab:ood}).
+\item The reader only extracts spans. It cannot count, compare, combine two sentences into an answer or use
+anything outside the text, and a confident wrong answer is possible when the text mentions several things of the
+same type.
+\end{itemize}
+
+\section{How to Run}
+
+{\small
+\begin{verbatim}
+cd projects/04-question-answering
+uv sync && uv run pytest -q
+uv run python scripts/get_models.py   # prefetch the pretrained readers
+uv run python -m qa.runs distilbert tinyroberta roberta-base deberta-base roberta-large
+bash scripts/gpu.sh                   # teacher logits, both students and their predictions
+uv run python -m qa.evaluate          # thresholds, calibration, out-of-domain, bootstrap
+uv run python -m qa.export            # onnx, int8, parity
+uv run python -m qa.bench
+uv run python -m qa.doc               # retrieval and long documents (gpu)
+uv run python -m qa.figs && uv run python -m qa.tables
+cd report && tectonic report.tex
+\end{verbatim}}
+
+The tests cover span decoding (offsets, length limit, null score), threshold tuning and calibration, the SQuAD
+metric on toy cases, chunking and retrieval on a toy document, and ONNX parity for a tiny randomly initialised
+model. They download nothing.
+
+\begin{thebibliography}{99}
+\small
+\itemsep0.1em
+\bibitem{bert} J.~Devlin, M.-W.~Chang, K.~Lee, K.~Toutanova. BERT: Pre-training of Deep Bidirectional
+Transformers for Language Understanding. NAACL 2019.
+\bibitem{squad} P.~Rajpurkar, J.~Zhang, K.~Lopyrev, P.~Liang. SQuAD: 100,000+ Questions for Machine
+Comprehension of Text. EMNLP 2016.
+\bibitem{squad2} P.~Rajpurkar, R.~Jia, P.~Liang. Know What You Don't Know: Unanswerable Questions for SQuAD.
+ACL 2018.
+\bibitem{hinton} G.~Hinton, O.~Vinyals, J.~Dean. Distilling the Knowledge in a Neural Network. NeurIPS Deep
+Learning Workshop, 2015.
+\bibitem{drqa} D.~Chen, A.~Fisch, J.~Weston, A.~Bordes. Reading Wikipedia to Answer Open-Domain Questions.
+ACL 2017.
+\bibitem{bm25} S.~Robertson, H.~Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations
+and Trends in Information Retrieval, 3(4), 2009.
+\bibitem{sbert} N.~Reimers, I.~Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks.
+EMNLP 2019.
+\bibitem{minilm} W.~Wang, F.~Wei, L.~Dong, H.~Bao, N.~Yang, M.~Zhou. MiniLM: Deep Self-Attention Distillation
+for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020.
+\bibitem{minilmv2} W.~Wang, H.~Bao, S.~Huang, L.~Dong, F.~Wei. MiniLMv2: Multi-Head Self-Attention Relation
+Distillation for Compressing Pretrained Transformers. Findings of ACL 2021.
+\bibitem{distilbert} V.~Sanh, L.~Debut, J.~Chaumond, T.~Wolf. DistilBERT, a Distilled Version of BERT: Smaller,
+Faster, Cheaper and Lighter. NeurIPS EMC$^2$ Workshop, 2019.
+\bibitem{roberta} Y.~Liu et al. RoBERTa: A Robustly Optimized BERT Pretraining Approach. arXiv:1907.11692, 2019.
+\bibitem{deberta} P.~He, J.~Gao, W.~Chen. DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with
+Gradient-Disentangled Embedding Sharing. ICLR 2023.
+\bibitem{mrqa} A.~Fisch, A.~Talmor, R.~Jia, M.~Seo, E.~Choi, D.~Chen. MRQA 2019 Shared Task: Evaluating
+Generalization in Reading Comprehension. Workshop on Machine Reading for Question Answering, 2019.
+\bibitem{optimum} Hugging Face. Optimum: Hardware Optimization Tools for Transformers.\\
+\url{https://github.com/huggingface/optimum}
+\end{thebibliography}
+
+\end{document}

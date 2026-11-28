@@ -10,7 +10,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 01 | image caption generation | live | [pdf](projects/01-image-captioning/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/image-captioning) |
 | 02 | seq2seq translation | live | [pdf](projects/02-translation/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/translation) |
 | 03 | text summarization | todo | | |
-| 04 | question answering | todo | | |
+| 04 | question answering | live | [pdf](projects/04-question-answering/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/question-answering) |
 | 05 | grammar error correction | todo | | |
 | 06 | text emotion classification | live | [pdf](projects/06-emotion-classification/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/emotion-classification) |
 | 07 | bilateral image denoising | live | [pdf](projects/07-bilateral-denoising/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/bilateral-denoising) |

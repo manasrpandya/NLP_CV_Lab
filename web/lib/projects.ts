@@ -43,8 +43,8 @@ export const projs: proj[] = [
     slug: "question-answering",
     title: "question answering",
     area: "nlp",
-    blurb: "answer questions from a passage.",
-    status: "todo",
+    blurb: "ask about a text, get the answer highlighted, or be told it isn't there.",
+    status: "live",
   },
 
   {

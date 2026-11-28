@@ -41,7 +41,7 @@ export default function Page() {
             <p>
               a big model (roberta-large, 355M weights) already trained for this was used as a teacher. a small model
               (MiniLMv2, 40M weights) was trained to copy the teacher&apos;s start and end scores as well as the labelled
-              answers. this is called knowledge distillation. the result was stored in 8 bits per weight to fit in about 41
+              answers. this is called knowledge distillation. the result was stored in 8 bits per weight to fit in about 39
               mb and runs here with transformers.js.
             </p>
           </More>

@@ -386,7 +386,7 @@ export function Demo() {
             {st.backend.startsWith("webgpu") ? "on your gpu" : "on your cpu"}
             <Tip label="where it runs">
               the model ({st.backend}) runs inside this browser tab and nothing you type is sent anywhere. with webgpu it
-              uses your graphics card, otherwise a compact 8-bit version (41 mb) runs on the cpu with webassembly.
+              uses your graphics card, otherwise a compact 8-bit version (39 mb) runs on the cpu with webassembly.
             </Tip>
           </>
         )}

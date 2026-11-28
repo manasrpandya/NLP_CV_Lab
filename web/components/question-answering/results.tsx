@@ -11,7 +11,7 @@ const get = (k: string) => rows.find((r) => r.k === k);
 const plain: [string, string, string?][] = [
   ["baseline", "word matching", "picks the sentence that shares the most (rare) words with the question and returns it whole. no neural network, and it can't tell when there's no answer."],
   ["distilbert", "older model", "DistilBERT trained on SQuAD 1.1. it was never taught that a question can be unanswerable, so it always answers."],
-  ["student-int8", "this page (41 mb)"],
+  ["student-int8", "this page (39 mb)"],
   ["roberta-base", "mid-size model (500 mb)", "RoBERTa-base trained on SQuAD 2.0, about 3x the size of the model on this page."],
   ["roberta-large", "big model (1.4 gb)", "RoBERTa-large trained on SQuAD 2.0. the model on this page learned from it."],
 ];
