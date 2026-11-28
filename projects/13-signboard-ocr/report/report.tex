@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,float,caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Signboard Text Recognition and Translation\\English and Hindi in Scene Photos}
+\author{manas pandya\\[0.25em]\small NLP \& CV Lab, Task 13}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/signboard-ocr}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/13-signboard-ocr}
+\end{center}
+
+\section{Aim}
+
+A sign in a photo may occupy a small part of the image, sit at an angle, or share the frame with
+unrelated writing. The aim is to find the writing, recover the words and translate them between English
+and Hindi. The demo shows the word boxes and places the resulting translation over the corresponding
+part of the photo. Each stage is measured separately so a readable crop, a good photo-level result
+and a good translation can be distinguished.
+
+I compared Tesseract's default page segmentation with its sparse-text mode and a pair of pretrained
+PaddleOCR models. I then fed OPUS-MT checked sign text and the output of each reader. The
+models are used from pinned Hugging Face revisions. The OCR and translation benchmarks used CPU
+inference with the pretrained checkpoints. PaddleOCR reads 48.8\% of the annotated English words
+and 48.6\% of the Hindi words end to end. The stronger Tesseract baseline reaches 7.5\% and 16.0\%.
+
+\section{Data}
+
+\textbf{English.} All 500 test photos from ICDAR 2015 Challenge 4 \cite{icdar}, with 2,077
+evaluable word boxes after filtering. The images were captured incidentally and contain small words,
+perspective distortion and unrelated objects. Each word has eight polygon coordinates and a transcript.
+The label \texttt{\#\#\#} marks ignored regions.
+
+\textbf{Hindi.} All 16 images in the Hindi test split of the full-image IndicSTR12 mirror \cite{indic},
+with 181 nonempty valid annotated instances. Several photos show bilingual signs whose English writing
+has no box in this split. The protocol counts unmatched predictions as false positives, including real
+writing outside the target annotations. The two test collections differ in image size, scene composition,
+annotation coverage and number of instances. Their scores describe separate settings.
+
+\textbf{Translation.} I selected ten short sign phrases in each direction from the test annotations.
+Each phrase has a checked source transcript, a rectangular sign region and one reference translation.
+The source follows the photographed sign where the annotation omits a visible word or has an obvious
+transcription error. The JSON keeps these edits, the crop coordinates and the original image IDs.
+
+\clearpage
+\section{Methods}
+
+\subsection{Tesseract baselines}
+
+Tesseract 5.5.3 \cite{tess} uses English and Hindi weights from \texttt{tessdata\_fast} 4.1.0.
+I supply the whole unprocessed image with page segmentation mode 3, then repeat with mode 11
+for sparse text. The TSV gives a transcript and an axis-aligned box per word. Both use mode 8
+when given a ground-truth crop, with an eight-pixel white border and a minimum crop height of
+36 pixels to make small words easier to segment. The two whole-image modes share the crop scores.
+
+\subsection{PaddleOCR and word boxes}
+
+The text detector is official PP-OCRv5 Mobile \cite{paddle}, with official Mobile CTC readers for English
+and Devanagari. Their ONNX graphs are used as published. The detector takes BGR channels normalised by
+the model's means and standard deviations. The longest side is limited to 960 pixels and both dimensions
+are rounded to multiples of 32. The output is a dense text probability map.
+
+I threshold the map at 0.3 and extract eight-connected components. A retained component has at least
+nine foreground pixels, at least three pixels on both sides of its oriented rectangle, and a mean foreground
+score of at least 0.6. The orientation comes from the covariance of the component pixels and is wrapped
+to the nearest horizontal axis. In the component's rotated frame I fit an enclosing rectangle with width
+$w$ and height $h$ and expand all sides by
+\[
+  d = 1.5\frac{wh}{2(w+h)}.
+\]
+The rectangle is mapped back to the input photo and clipped at the boundary. This implements the
+threshold, box-score and expansion stages of DB post-processing.
+
+For each quadrilateral I rectify the crop, rotate it if its height exceeds 1.5 times its width, resize to
+48 pixels high and right-pad the width. The recogniser outputs a symbol distribution for each time step.
+Greedy CTC decoding takes the argmax path, collapses consecutive repeats, then removes blanks.
+The class order comes from the inference metadata for each reader. Predictions over a line often
+contain spaces. I place cuts at the space-token time steps after accounting for padded width and
+interpolate along the box's top and bottom edges. This turns many whole-line regions into approximate
+word quadrilaterals. I also score the raw detector's boxes to measure the effect of this step.
+
+\subsection{Translation}
+
+OPUS-MT \cite{opus} uses separate Marian checkpoints for the two directions. The Xenova int8 ONNX
+encoder and decoder run with greedy generation. In the benchmark I take the recognised words with
+more than half their box area inside the selected phrase region and order them by row, then
+left to right. The translator gets the resulting phrase as one string. In the demo, nearby words and
+aligned lines are grouped geometrically before translation. Uppercase English words with four or
+more letters are lowercased for translation. The displayed OCR keeps its original case.
+
+\clearpage
+\section{Evaluation and OCR Results}
+
+I remove predictions with more than half their area inside an ignored polygon. I sort eligible
+ground-truth/prediction pairs by polygon intersection over union (IoU) and greedily match one-to-one
+down to IoU 0.5. With $m$ matches, $p$ retained predictions and $n$ evaluable annotations,
+precision $=m/p$, recall $=m/n$ and H-mean $=2m/(p+n)$. Counts are summed over the split.
+
+For crop recognition, I supply the annotated quadrilateral to each reader.
+Word accuracy is the fraction of crop reads that match exactly. Character error rate (CER) is
+the sum of Levenshtein edits divided by the sum of reference code points. Normalisation uses NFC,
+case folding and whitespace collapsing. Matras and punctuation count as edits. For end-to-end
+accuracy the denominator is all evaluable annotated words. A correct word needs a spatial match
+and an exact normalised transcript. The protocol uses no test-time lexicon.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Set & Reader & P & R & H & Crop acc. & CER & E2E acc. & p50 & p90\\
+\midrule
+\input{tables/ocr.tex}
+\end{tabular}
+\caption{OCR results. The six detection and recognition scores are percentages. Latency is milliseconds
+per photo on a Ryzen 5 5500H after one warm-up. It includes detection and recognition, plus process
+launch and PNG encoding for the Tesseract CLI.}
+\end{table}
+
+PaddleOCR finds and reads close to half the annotated words in each full-image split. With
+annotated crops the accuracies are 78.2\% in English and 65.2\% in Hindi. The gap includes
+missed words, imperfect geometry and reads where several words are combined. Tesseract's sparse
+mode recovers more words than its default mode. On Hindi signs its extra predictions reduce
+precision enough to lower the detection H-mean. The default English run often returns no words.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Set & Photos & Words & Raw H & Split H & E2E gap 95\% interval\\
+\midrule
+\input{tables/split.tex}
+\end{tabular}
+\caption{PaddleOCR word-level H-mean before and after recognition-based splitting, and the paired
+end-to-end gain over sparse Tesseract in percentage points. Intervals use 2,000 paired image-level
+bootstrap draws.}
+\end{table}
+
+The change after splitting, especially in Hindi, shows how much word detection here depends on
+annotation granularity. A single correct line region may straddle several labelled words and miss
+all their IoU thresholds.
+
+\clearpage
+\section{Where OCR Makes Mistakes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.79\linewidth]{figs/cer.pdf}
+\caption{Character error rate on annotated crops. Sharpness is Laplacian variance after resizing
+greyscale crops to $96\times32$, binned in terciles within each script. Angle is the absolute
+inclination of the top edge of the annotated word before rectification.}
+\end{figure}
+
+The sharpness bins combine motion blur, focus, resolution and glyph contrast. A crop's script and
+background affect its Laplacian response. The angle is measured on the original box, while the
+reader receives the rectified crop. The Hindi mirror has axis-aligned word boxes, so its angle comparison
+is unavailable even when text in the photo is visibly slanted. In English, PaddleOCR CER runs from
+9.1\% in the lowest sharpness bin to 6.8\% in the middle and 7.9\% in the highest. The Hindi
+PaddleOCR values are within one percentage point of each other.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.79\linewidth]{figs/overlay.pdf}
+\caption{Word-box overlays on two sign regions. Cyan predictions match an annotated word and orange
+predictions are unmatched, including ignored predictions shown for context. In the annotation panels,
+cyan shows evaluable words and orange shows ignored boxes.}
+\end{figure}
+
+\clearpage
+\section{Translation Results and Error Gallery}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Direction & Source & Nonempty inputs & chrF & Median ms\\
+\midrule
+\input{tables/mt.tex}
+\end{tabular}
+\caption{Corpus chrF on ten phrases in each direction. Translator times exclude OCR and measure
+the median among nonempty inputs after warm-up. An empty input produces an empty hypothesis.}
+\end{table}
+
+I used SacreBLEU's chrF \cite{chrf} with character order six and $\beta=2$, zero word n-grams,
+and whitespace excluded. Giving the translator a checked transcript improves the score in both
+directions relative to PaddleOCR input. The difference measures the effect of OCR and box selection
+on these phrases. Lowercasing long all-capital words raises English-to-Hindi chrF from 20.7 to 25.8
+on the same PaddleOCR reads. The checked input still leaves translation errors. For example, the model produces
+\emph{The City of Patel} for the Hindi transcript of the place name \emph{Patel Nagar}.
+One reference penalises alternate wording, and ten phrases per direction are a small sample.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/errors.png}
+\caption{Four PaddleOCR examples. A substitution remains wrong when the annotated crop is given to the
+recogniser. The crop read is exact in the missed-box examples, where no prediction met the word's
+overlap threshold in the full photo.}
+\end{figure}
+
+A substitution sends the wrong string to the translator. A missing box can remove a whole word,
+even when that word is clear in isolation. Proper names and compact warnings leave little context
+from which the translator can recover.
+
+\clearpage
+\section{Browser Demo and Reproduction}
+
+The demo uses the same detector and language-specific recognition graphs. ONNX Runtime Web runs
+OCR in a worker, and a second worker uses Transformers.js for OPUS-MT. The browser checks for a
+WebGPU adapter before choosing an execution provider and retries with WebAssembly if the GPU
+initialisation or inference fails. Bundled photos and uploads are handled locally. The original and
+output show the same photo during processing, with progress over the output. Clicking a read word
+highlights its box and translation patches anchor to the inferred regions.
+The download for one direction is roughly 12 MiB of OCR weights and 105 MiB of translation weights.
+Desktop and phone-width Chromium checks exercised CPU inference, both directions, upload and
+copy controls.
+
+The Python evaluation uses OpenCV and SentencePiece. In the browser, typed-array image sampling,
+the Transformers.js tokenizer and a cached decoder handle these operations. The demo groups text from
+the whole image automatically. The translation benchmark supplies a phrase region and its scores apply
+to that setup. Recogniser and translator errors can appear directly on the image.
+
+Install Python 3.12, uv and Tesseract. Regenerating the gallery requires a Noto Sans Devanagari font
+and Pillow with text shaping support. Run these commands in the project folder.
+
+\begin{verbatim}
+uv sync
+uv run python -m sign.assets
+OMP_THREAD_LIMIT=1 uv run python -m sign.eval
+uv run python -m sign.translate
+uv run python -m sign.figs
+uv run python -m sign.tables --readme README.md
+(cd report && tectonic report.tex)
+uv run pytest -q
+\end{verbatim}
+
+The per-image predictions, checked sign phrases and summaries are in \texttt{results/}.
+The download script and worker pin the model revisions.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{icdar} D. Karatzas et al. \emph{ICDAR 2015 Competition on Robust Reading}. ICDAR, 2015.
+\href{https://rrc.cvc.uab.es/files/Robust-Reading-Competition-Karatzas.pdf}{Paper}.
+\bibitem{indic} H. Lunia, A. Mondal and C. V. Jawahar. \emph{IndicSTR12: A Dataset for Indic Scene Text
+Recognition}. ICDAR Workshops, 2023. \href{https://arxiv.org/abs/2403.08007}{Paper}.
+\bibitem{tess} R. Smith. \emph{An Overview of the Tesseract OCR Engine}. ICDAR, 2007.
+\href{https://github.com/tesseract-ocr/tesseract}{Implementation}.
+\bibitem{paddle} PaddleOCR Team. \emph{PaddleOCR 3.0 Technical Report}. 2025.
+\href{https://arxiv.org/abs/2507.05595}{Paper}.
+\bibitem{opus} J. Tiedemann and S. Thottingal. \emph{OPUS-MT: Building Open Translation Services for
+the World}. EAMT, 2020. \href{https://aclanthology.org/2020.eamt-1.61/}{Paper}.
+\bibitem{chrf} M. Popovi\'{c}. \emph{chrF: Character N-gram F-score for Automatic MT Evaluation}.
+WMT, 2015. \href{https://aclanthology.org/W15-3049/}{Paper}.
+\end{thebibliography}
+\end{document}
