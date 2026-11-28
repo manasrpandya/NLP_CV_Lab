@@ -1,5 +1,5 @@
 import numpy as np
-from labcore import dump, load
+from labcore import dump
 from sklearn.linear_model import LogisticRegression
 
 from qa import data, metrics, retrieve
@@ -129,7 +129,11 @@ def baseline(tune, test):
     be, se = run(test)
     gt, ge = [e["answers"] for e in tune], [e["answers"] for e in test]
     thr, _ = metrics.tune_thr(bt, st, gt)
-    res = {"asis": metrics.summary(be, ge), "tuned": metrics.summary(metrics.pick(be, se, thr), ge), "thr": thr}
+    res = {
+        "asis": metrics.summary(be, ge),
+        "tuned": metrics.summary(metrics.pick(be, se, thr), ge),
+        "thr": thr,
+    }
     # same recipe on the mrqa sets, sentence answers are scored against the short gold spans
     res["ood"] = {}
     for s in data.ood_sets:
@@ -152,8 +156,13 @@ def main():
             continue
         r["label"], r["params_m"] = readers[k][1], readers[k][2]
         m[k] = r
-        print(k, {a: round(v, 1) for a, v in r["tuned"].items() if a in ("em", "f1", "has_f1", "no_acc")},
-              round(r["ece_raw"], 3), round(r["ece_cal"], 3), flush=True)  # fmt: skip
+        print(
+            k,
+            {a: round(v, 1) for a, v in r["tuned"].items() if a in ("em", "f1", "has_f1", "no_acc")},
+            round(r["ece_raw"], 3),
+            round(r["ece_cal"], 3),
+            flush=True,
+        )
     dump(m, "results/metrics.json")
 
 

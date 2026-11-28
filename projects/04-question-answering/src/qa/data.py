@@ -18,8 +18,17 @@ def load_squad(split):
     from datasets import load_dataset
 
     ds = load_dataset(squad_id, cache_dir=str(root / "hf"))[split]
-    return [ex(r["id"], r["title"], r["context"], r["question"], r["answers"]["text"], r["answers"]["answer_start"])
-            for r in ds]  # fmt: skip
+    return [
+        ex(
+            r["id"],
+            r["title"],
+            r["context"],
+            r["question"],
+            r["answers"]["text"],
+            r["answers"]["answer_start"],
+        )
+        for r in ds
+    ]
 
 
 def half(title):

@@ -40,16 +40,21 @@ def main():
         tok = AutoTokenizer.from_pretrained(p)
         mdl = AutoModelForQuestionAnswering.from_pretrained(p).eval()
         mb = sum(q.numel() * q.element_size() for q in mdl.parameters()) / 2**20
-        res[k] = {"params_m": sum(q.numel() for q in mdl.parameters()) / 1e6, "mb": mb,
-                  "ms": lat(lambda b, t=tok, m=mdl: reader.predict(m, t, b, dev="cpu"), exs)}  # fmt: skip
+        res[k] = {
+            "params_m": sum(q.numel() for q in mdl.parameters()) / 1e6,
+            "mb": mb,
+            "ms": lat(lambda b, t=tok, m=mdl: reader.predict(m, t, b, dev="cpu"), exs),
+        }
         print(k, res[k], flush=True)
         del mdl
     tok = AutoTokenizer.from_pretrained("ckpt/student")
     for k, f in [("onnx-fp32", "model.onnx"), ("onnx-int8", "model_quantized.onnx")]:
         q = Path(a.onnx) / f
         s = ort_qa(q, a.threads)
-        res[k] = {"mb": q.stat().st_size / 2**20,
-                  "ms": lat(lambda b, s=s: reader.predict(s, tok, b, dev="cpu"), exs)}  # fmt: skip
+        res[k] = {
+            "mb": q.stat().st_size / 2**20,
+            "ms": lat(lambda b, s=s: reader.predict(s, tok, b, dev="cpu"), exs),
+        }
         print(k, res[k], flush=True)
     dump(res, "results/bench.json")
 

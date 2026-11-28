@@ -43,8 +43,10 @@ def run_one(key, which=None, bs=32):
         t0 = time.time()
         r = reader.predict(mdl, tok, ss[s], bs=bs)
         assert all(np.isfinite(x["score"]) for x in r), f"non-finite scores {key} {s}"
-        dump({"sec": time.time() - t0, "pred": [{"id": e["id"], **x} for e, x in zip(ss[s], r)]},
-             pred_dir / key / f"{s}.json")  # fmt: skip
+        dump(
+            {"sec": time.time() - t0, "pred": [{"id": e["id"], **x} for e, x in zip(ss[s], r)]},
+            pred_dir / key / f"{s}.json",
+        )
         print(key, s, f"{time.time() - t0:.0f}s", flush=True)
     del mdl
     torch.cuda.empty_cache()

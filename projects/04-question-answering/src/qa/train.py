@@ -154,14 +154,19 @@ def main():
     mdl = AutoModelForQuestionAnswering.from_pretrained(a.base).cuda().train()
     nd = ["bias", "LayerNorm.weight"]
     gp = [
-        {"params": [p for n, p in mdl.named_parameters() if not any(x in n for x in nd)], "weight_decay": 0.01},
+        {
+            "params": [p for n, p in mdl.named_parameters() if not any(x in n for x in nd)],
+            "weight_decay": 0.01,
+        },
         {"params": [p for n, p in mdl.named_parameters() if any(x in n for x in nd)], "weight_decay": 0.0},
     ]
     opt = torch.optim.AdamW(gp, lr=a.lr)
     nb = len(batches(ft["lens"], a.bs, 0))
     tot = nb * a.ep if not a.max_steps else a.max_steps
     wu = int(0.06 * tot)
-    sch = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min((i + 1) / wu, max(0.0, (tot - i) / (tot - wu))))
+    sch = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda i: min((i + 1) / wu, max(0.0, (tot - i) / (tot - wu)))
+    )
     log, step, t0 = [], 0, time.time()
     for ep in range(a.ep):
         run = 0.0
@@ -173,8 +178,10 @@ def main():
             ys = torch.from_numpy(ft["st"][ix]).cuda()
             ye = torch.from_numpy(ft["en"][ix]).cuda()
             m = am == 0
-            hard = (F.cross_entropy(r.start_logits.float().masked_fill(m, -1e4), ys)
-                    + F.cross_entropy(r.end_logits.float().masked_fill(m, -1e4), ye)) / 2  # fmt: skip
+            hard = (
+                F.cross_entropy(r.start_logits.float().masked_fill(m, -1e4), ys)
+                + F.cross_entropy(r.end_logits.float().masked_fill(m, -1e4), ye)
+            ) / 2
             if a.hard:
                 loss = hard
             else:
@@ -188,8 +195,11 @@ def main():
             run += loss.item()
             step += 1
             if step % 200 == 0:
-                print(f"ep {ep} step {step}/{tot} loss {run / (i + 1):.3f} {time.time() - t0:.0f}s "
-                      f"vram {torch.cuda.max_memory_allocated() / 2**30:.2f}g", flush=True)  # fmt: skip
+                print(
+                    f"ep {ep} step {step}/{tot} loss {run / (i + 1):.3f} {time.time() - t0:.0f}s "
+                    f"vram {torch.cuda.max_memory_allocated() / 2**30:.2f}g",
+                    flush=True,
+                )
             if a.max_steps and step >= a.max_steps:
                 break
         r_, thr = evaluate(mdl, tok, sub)

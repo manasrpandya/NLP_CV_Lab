@@ -5,8 +5,10 @@ from qa import evaluate as ev
 def fake(d, gaps, txt=None):
     # one result per question: best span score = d (null = 0), runner-up gaps below it
     txt = txt or ["x"] * len(d)
-    return [{"best": t, "score": float(a), "null": 0.0, "nb": [(t, float(a)), ("y", float(a - g))]}
-            for a, g, t in zip(d, gaps, txt)]  # fmt: skip
+    return [
+        {"best": t, "score": float(a), "null": 0.0, "nb": [(t, float(a)), ("y", float(a - g))]}
+        for a, g, t in zip(d, gaps, txt)
+    ]
 
 
 def test_gap_and_share():

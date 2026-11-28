@@ -30,7 +30,10 @@ def rankings(qs, arts, w=100, st=50, enc=None):
         t = q["article"]
         if t not in cache:
             cs = chunks[t]
-            cache[t] = (retrieve.bm25([c["text"] for c in cs]), enc.enc([c["text"] for c in cs]) if enc else None)
+            cache[t] = (
+                retrieve.bm25([c["text"] for c in cs]),
+                enc.enc([c["text"] for c in cs]) if enc else None,
+            )
         b, e = cache[t]
         sb = b.score(q["question"])
         rk["bm25"].append(retrieve.top_k(sb, kmax * 3))
@@ -114,8 +117,12 @@ def main():
                 m: list(retrieve.recall(r, cs, qs, ks).values()) for m, r in rk.items()
             }
             out["retrieval"][f"{h}_{w}"]["n_chunks"] = float(np.mean([len(c) for c in cs]))
-            print(h, w, {m: round(v[3], 3) for m, v in out["retrieval"][f"{h}_{w}"].items() if m != "n_chunks"},
-                  flush=True)  # fmt: skip
+            print(
+                h,
+                w,
+                {m: round(v[3], 3) for m, v in out["retrieval"][f"{h}_{w}"].items() if m != "n_chunks"},
+                flush=True,
+            )
     if not done.exists():
         dump(out, "results/retrieval.json")
     if a.skip_read:

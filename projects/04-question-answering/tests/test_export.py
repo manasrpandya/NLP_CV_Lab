@@ -7,8 +7,16 @@ from transformers import RobertaConfig, RobertaForQuestionAnswering
 
 def test_tiny_onnx_parity(tmp_path):
     torch.manual_seed(0)
-    cfg = RobertaConfig(vocab_size=800, hidden_size=64, num_hidden_layers=2, num_attention_heads=2,
-                        intermediate_size=256, max_position_embeddings=64, type_vocab_size=1, pad_token_id=1)  # fmt: skip
+    cfg = RobertaConfig(
+        vocab_size=800,
+        hidden_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        intermediate_size=256,
+        max_position_embeddings=64,
+        type_vocab_size=1,
+        pad_token_id=1,
+    )
     mdl = RobertaForQuestionAnswering(cfg).eval()
     mdl.save_pretrained(tmp_path / "m")
     p = export.to_onnx(tmp_path / "m", tmp_path / "o")

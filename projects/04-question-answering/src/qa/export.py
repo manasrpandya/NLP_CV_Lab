@@ -3,7 +3,6 @@ import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
-import numpy as np
 import torch
 from labcore import dump, load, parity
 
@@ -59,8 +58,11 @@ class ort_qa:
 
 
 def toy_feeds(tok):
-    fs = reader.featurize(tok, ["who wrote the report?", "when was it finished"],
-                          ["The report was written by Ana in May 2021 and reviewed by Tom.", "It was finished in May."])  # fmt: skip
+    fs = reader.featurize(
+        tok,
+        ["who wrote the report?", "when was it finished"],
+        ["The report was written by Ana in May 2021 and reviewed by Tom.", "It was finished in May."],
+    )
     ids, am = reader.collate(fs, tok.pad_token_id)
     return ids, am
 

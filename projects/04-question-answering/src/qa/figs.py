@@ -11,16 +11,40 @@ from qa import data  # noqa: E402
 
 out = Path("report/figs")
 # one colour per model, same order everywhere
-col = {"baseline": "#9a958a", "distilbert": "#eb6834", "tinyroberta": "#2a78d6", "roberta-base": "#6250d6",
-       "deberta-base": "#1baf7a", "roberta-large": "#b0306a", "student": "#e8a317", "student-hard": "#c9b27a"}  # fmt: skip
-plt.rcParams.update({
-    "font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
-    "grid.color": "#e4e2dc", "grid.linewidth": 0.6, "axes.axisbelow": True, "savefig.dpi": 200,
-    "savefig.bbox": "tight", "legend.frameon": False,
-})  # fmt: skip
-short = {"distilbert": "DistilBERT", "tinyroberta": "TinyRoBERTa", "roberta-base": "RoBERTa-base",
-         "deberta-base": "DeBERTa-v3-base", "roberta-large": "RoBERTa-large", "student": "MiniLMv2 + KD (ours)",
-         "student-hard": "MiniLMv2, hard labels", "baseline": "BM25 sentence"}  # fmt: skip
+col = {
+    "baseline": "#9a958a",
+    "distilbert": "#eb6834",
+    "tinyroberta": "#2a78d6",
+    "roberta-base": "#6250d6",
+    "deberta-base": "#1baf7a",
+    "roberta-large": "#b0306a",
+    "student": "#e8a317",
+    "student-hard": "#c9b27a",
+}
+plt.rcParams.update(
+    {
+        "font.size": 9,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": True,
+        "grid.color": "#e4e2dc",
+        "grid.linewidth": 0.6,
+        "axes.axisbelow": True,
+        "savefig.dpi": 200,
+        "savefig.bbox": "tight",
+        "legend.frameon": False,
+    }
+)
+short = {
+    "distilbert": "DistilBERT",
+    "tinyroberta": "TinyRoBERTa",
+    "roberta-base": "RoBERTa-base",
+    "deberta-base": "DeBERTa-v3-base",
+    "roberta-large": "RoBERTa-large",
+    "student": "MiniLMv2 + KD (ours)",
+    "student-hard": "MiniLMv2, hard labels",
+    "baseline": "BM25 sentence",
+}
 
 
 def tradeoff(m, b):
@@ -34,7 +58,9 @@ def tradeoff(m, b):
         x, y = b[key]["ms"], m[k]["tuned"]["f1"]
         ax.scatter(x, y, s=max(m[k]["params_m"], 20) * 1.6, color=col[k], alpha=0.85, zorder=3)
         lab = short[k] + (", int8 ONNX" if key == "onnx-int8" else "")
-        ax.annotate(lab, (x, y), xytext=(6, -3 if k != "student" else 8), textcoords="offset points", fontsize=8)
+        ax.annotate(
+            lab, (x, y), xytext=(6, -3 if k != "student" else 8), textcoords="offset points", fontsize=8
+        )
     ax.set_xscale("log")
     ax.set_xlabel("CPU latency per question (ms, 4 threads, log scale)")
     ax.set_ylabel("SQuAD 2.0 F1 (held-out half)")
@@ -50,7 +76,9 @@ def hasno(m):
         sw = [s for s in m[k]["sweep"] if "no_acc" in s and "has_f1" in s]
         ax.plot([s["no_acc"] for s in sw], [s["has_f1"] for s in sw], color=col[k], lw=1.6, label=short[k])
         t = m[k]["tuned"]
-        ax.scatter([t["no_acc"]], [t["has_f1"]], color=col[k], s=28, zorder=4, edgecolor="white", linewidth=0.8)
+        ax.scatter(
+            [t["no_acc"]], [t["has_f1"]], color=col[k], s=28, zorder=4, edgecolor="white", linewidth=0.8
+        )
     ax.set_xlabel("NoAns accuracy (%)")
     ax.set_ylabel("HasAns F1 (%)")
     ax.legend(loc="lower left", fontsize=7.5)
@@ -67,8 +95,15 @@ def recall(r):
         d = r["retrieval"][f"test_{w}"]
         for k in ["bm25", "dense", "hybrid"]:
             if k in d:
-                ax.plot(ks, d[k], marker="o", ms=3.5, lw=1.6, color=cm[k], label={"bm25": "BM25", "dense": "MiniLM",
-                        "hybrid": "BM25 + MiniLM"}[k])  # fmt: skip
+                ax.plot(
+                    ks,
+                    d[k],
+                    marker="o",
+                    ms=3.5,
+                    lw=1.6,
+                    color=cm[k],
+                    label={"bm25": "BM25", "dense": "MiniLM", "hybrid": "BM25 + MiniLM"}[k],
+                )
         ax.set_title(f"{w}-word chunks ({d['n_chunks']:.0f} per article)", fontsize=8.5)
         ax.set_xlabel("k (chunks retrieved)")
         ax.set_xticks(ks)
@@ -80,8 +115,19 @@ def recall(r):
 
 
 def ood(m):
-    ks = [k for k in ["baseline", "distilbert", "tinyroberta", "roberta-base", "deberta-base", "roberta-large", "student"]
-          if k in m]  # fmt: skip
+    ks = [
+        k
+        for k in [
+            "baseline",
+            "distilbert",
+            "tinyroberta",
+            "roberta-base",
+            "deberta-base",
+            "roberta-large",
+            "student",
+        ]
+        if k in m
+    ]
     sets = data.ood_sets
     names = {"NewsQA": "NewsQA", "NaturalQuestionsShort": "Natural Questions", "TriviaQA-web": "TriviaQA-web"}
     fig, ax = plt.subplots(figsize=(7.2, 3.3))
@@ -94,10 +140,19 @@ def ood(m):
                 v.append(m[k]["tuned"].get("has_f1", np.nan) if k != "baseline" else np.nan)
             else:
                 v.append(m[k]["ood"][s]["forced"]["f1"])
-        ax.bar(np.arange(len(ks)) + (j - len(sets) / 2) * w, v, w * 0.92, label=names.get(s, s),
-               color="#9a958a" if j == 0 else shade[j - 1])  # fmt: skip
-    ax.set_xticks(range(len(ks)), [short[k].replace(" (ours)", "").replace("MiniLMv2 + KD", "MiniLMv2+KD") for k in ks],
-                  rotation=18, ha="right")  # fmt: skip
+        ax.bar(
+            np.arange(len(ks)) + (j - len(sets) / 2) * w,
+            v,
+            w * 0.92,
+            label=names.get(s, s),
+            color="#9a958a" if j == 0 else shade[j - 1],
+        )
+    ax.set_xticks(
+        range(len(ks)),
+        [short[k].replace(" (ours)", "").replace("MiniLMv2 + KD", "MiniLMv2+KD") for k in ks],
+        rotation=18,
+        ha="right",
+    )
     ax.set_ylabel("F1 (answer forced)")
     ax.legend(ncol=4, fontsize=7.5, loc="upper left")
     ax.set_ylim(0, 100)
@@ -130,8 +185,15 @@ def docfig(d):
     for ax, key in zip(axs, ["student", "roberta-large"]):
         for mth in ["bm25", "dense", "hybrid"]:
             v = [d["read"].get(f"{key}|{mth}|{k}", {}).get("f1", np.nan) for k in ks]
-            ax.plot(ks, v, marker="o", ms=3.5, lw=1.6, color=cm[mth],
-                    label={"bm25": "BM25", "dense": "MiniLM", "hybrid": "BM25 + MiniLM"}[mth])  # fmt: skip
+            ax.plot(
+                ks,
+                v,
+                marker="o",
+                ms=3.5,
+                lw=1.6,
+                color=cm[mth],
+                label={"bm25": "BM25", "dense": "MiniLM", "hybrid": "BM25 + MiniLM"}[mth],
+            )
         o = d.get("oracle", {}).get(key)
         if o:
             ax.axhline(o, color="#9a958a", ls="--", lw=1.2, label="Gold paragraph")

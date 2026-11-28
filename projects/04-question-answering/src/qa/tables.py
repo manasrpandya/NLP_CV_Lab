@@ -8,17 +8,40 @@ from qa import data, metrics
 from qa import evaluate as ev
 from qa.runs import get
 
-order = ["baseline", "distilbert", "tinyroberta", "roberta-base", "deberta-base", "roberta-large", "student-hard", "student",
-         "student-int8"]  # fmt: skip
+order = [
+    "baseline",
+    "distilbert",
+    "tinyroberta",
+    "roberta-base",
+    "deberta-base",
+    "roberta-large",
+    "student-hard",
+    "student",
+    "student-int8",
+]
 # report uses normal capitalisation, the readme and site keep the lowercase labels
-cap = {"baseline": "BM25 best sentence", "distilbert": "DistilBERT (SQuAD 1.1)", "tinyroberta": "TinyRoBERTa",
-       "roberta-base": "RoBERTa-base", "deberta-base": "DeBERTa-v3-base", "roberta-large": "RoBERTa-large",
-       "student-hard": "MiniLMv2, hard labels", "student": "MiniLMv2 + KD (ours)",
-       "student-int8": "MiniLMv2 + KD, int8 ONNX"}  # fmt: skip
-low = {"baseline": "bm25 best sentence", "distilbert": "distilbert (squad 1.1)", "tinyroberta": "tinyroberta",
-       "roberta-base": "roberta-base", "deberta-base": "deberta-v3-base", "roberta-large": "roberta-large",
-       "student-hard": "minilmv2, hard labels", "student": "minilmv2 + kd (ours)",
-       "student-int8": "minilmv2 + kd, int8 onnx"}  # fmt: skip
+cap = {
+    "baseline": "BM25 best sentence",
+    "distilbert": "DistilBERT (SQuAD 1.1)",
+    "tinyroberta": "TinyRoBERTa",
+    "roberta-base": "RoBERTa-base",
+    "deberta-base": "DeBERTa-v3-base",
+    "roberta-large": "RoBERTa-large",
+    "student-hard": "MiniLMv2, hard labels",
+    "student": "MiniLMv2 + KD (ours)",
+    "student-int8": "MiniLMv2 + KD, int8 ONNX",
+}
+low = {
+    "baseline": "bm25 best sentence",
+    "distilbert": "distilbert (squad 1.1)",
+    "tinyroberta": "tinyroberta",
+    "roberta-base": "roberta-base",
+    "deberta-base": "deberta-v3-base",
+    "roberta-large": "roberta-large",
+    "student-hard": "minilmv2, hard labels",
+    "student": "minilmv2 + kd (ours)",
+    "student-int8": "minilmv2 + kd, int8 onnx",
+}
 site = Path("../../web/lib/question-answering/data.json")
 no_null = {"baseline", "distilbert"}  # cannot say "no answer" on their own
 sets = data.ood_sets
@@ -37,19 +60,36 @@ def stats(m, b, o):
             if "test_int8" not in o:
                 continue
             t = o["test_int8"]
-            rows[k] = {"em": t["em"], "f1": t["f1"], "has_f1": t["has_f1"], "no_acc": t["no_acc"], "asis_f1": None,
-                       "params_m": m["student"]["params_m"], "mb": b.get("onnx-int8", {}).get("mb"),
-                       "ms": b.get("onnx-int8", {}).get("ms"), "ood": None}  # fmt: skip
+            rows[k] = {
+                "em": t["em"],
+                "f1": t["f1"],
+                "has_f1": t["has_f1"],
+                "no_acc": t["no_acc"],
+                "asis_f1": None,
+                "params_m": m["student"]["params_m"],
+                "mb": b.get("onnx-int8", {}).get("mb"),
+                "ms": b.get("onnx-int8", {}).get("ms"),
+                "ood": None,
+            }
             continue
         if k not in m:
             continue
         r = m[k]
         t = r["asis"] if k == "baseline" else r["tuned"]
         bb = b.get(k, {})
-        rows[k] = {"em": t["em"], "f1": t["f1"], "has_f1": t.get("has_f1", np.nan), "no_acc": t.get("no_acc", np.nan),
-                   "asis_f1": r["asis"]["f1"], "params_m": r.get("params_m"), "mb": bb.get("mb"), "ms": bb.get("ms"),
-                   "ood": {s: r["ood"][s]["forced"]["f1"] for s in sets} if "ood" in r and k != "baseline"
-                   else {s: r["ood"][s]["forced"]["f1"] for s in sets}}  # fmt: skip
+        rows[k] = {
+            "em": t["em"],
+            "f1": t["f1"],
+            "has_f1": t.get("has_f1", np.nan),
+            "no_acc": t.get("no_acc", np.nan),
+            "asis_f1": r["asis"]["f1"],
+            "params_m": r.get("params_m"),
+            "mb": bb.get("mb"),
+            "ms": bb.get("ms"),
+            "ood": {s: r["ood"][s]["forced"]["f1"] for s in sets}
+            if "ood" in r and k != "baseline"
+            else {s: r["ood"][s]["forced"]["f1"] for s in sets},
+        }
         if k not in ("baseline",):
             rows[k]["f1_ci"] = r["tuned"]["f1_ci"]
             rows[k]["ece_raw"], rows[k]["ece_cal"] = r["ece_raw"], r["ece_cal"]
@@ -70,8 +110,10 @@ def tex_main(rows, m):
         r = rows[k]
         f = fm(r["f1"])
         f = rf"\textbf{{{f}}}" if r["f1"] == best else f
-        ls.append(f"{cap[k]} & {fm(r['params_m'], 0)} & {fm(r['mb'], 0)} & {fm(r['ms'], 0)} & {fm(r['em'])} & {f} & "
-                  f"{fm(r['has_f1'])} & {fm(r['no_acc'])} & {fm(r['asis_f1'])} \\\\")  # fmt: skip
+        ls.append(
+            f"{cap[k]} & {fm(r['params_m'], 0)} & {fm(r['mb'], 0)} & {fm(r['ms'], 0)} & {fm(r['em'])} & {f} & "
+            f"{fm(r['has_f1'])} & {fm(r['no_acc'])} & {fm(r['asis_f1'])} \\\\"
+        )
     return "\n".join(ls) + "\n"
 
 
@@ -85,8 +127,11 @@ def tex_ood(rows, m):
         ab = np.mean([m[k]["ood"][s]["abstain"] for s in sets]) if k != "baseline" else np.nan
         th = np.mean([m[k]["ood"][s]["thr"]["f1"] for s in sets]) if k != "baseline" else np.nan
         sq = r["has_f1"] if k != "baseline" else m[k]["asis"].get("has_f1")
-        ls.append(f"{cap[k]} & {fm(sq)} & " + " & ".join(fm(o[s]) for s in sets)
-                  + f" & {fm(np.mean(list(o.values())))} & {fm(th)} & {fm(ab, 0)} \\\\")  # fmt: skip
+        ls.append(
+            f"{cap[k]} & {fm(sq)} & "
+            + " & ".join(fm(o[s]) for s in sets)
+            + f" & {fm(np.mean(list(o.values())))} & {fm(th)} & {fm(ab, 0)} \\\\"
+        )
     return "\n".join(ls) + "\n"
 
 
@@ -94,8 +139,10 @@ def tex_doc(d):
     ls = []
     for key in ["student", "roberta-base", "roberta-large"]:
         g = lambda m, k: d["read"].get(f"{key}|{m}|{k}", {}).get("f1")  # noqa: E731
-        ls.append(f"{cap[key]} & {fm(d['oracle'].get(key))} & {fm(d['all'].get(key))} & {fm(g('bm25', 3))} & "
-                  f"{fm(g('dense', 3))} & {fm(g('hybrid', 3))} & {fm(g('hybrid', 5))} \\\\")  # fmt: skip
+        ls.append(
+            f"{cap[key]} & {fm(d['oracle'].get(key))} & {fm(d['all'].get(key))} & {fm(g('bm25', 3))} & "
+            f"{fm(g('dense', 3))} & {fm(g('hybrid', 3))} & {fm(g('hybrid', 5))} \\\\"
+        )
     return "\n".join(ls) + "\n"
 
 
@@ -106,7 +153,9 @@ def tex_recall(r):
         d = r["retrieval"][f"test_{w}"]
         for i, mth in enumerate(["bm25", "dense", "hybrid"]):
             v = d[mth]  # recall at k = 1, 2, 3, 5, 10
-            ls.append(f"{w if i == 0 else ''} & {nm[mth]} & {v[0]:.3f} & {v[2]:.3f} & {v[3]:.3f} & {v[4]:.3f} \\\\")
+            ls.append(
+                f"{w if i == 0 else ''} & {nm[mth]} & {v[0]:.3f} & {v[2]:.3f} & {v[3]:.3f} & {v[4]:.3f} \\\\"
+            )
         if w != 200:
             ls.append(r"\midrule")
     return "\n".join(ls) + "\n"
@@ -114,25 +163,34 @@ def tex_recall(r):
 
 def tex_ablate(rows, tr, o):
     ls = []
-    for k, nm in [("student-hard", "Hard labels only (2 epochs)"), ("student", "Hard labels + distillation (3 epochs)")]:
+    for k, nm in [
+        ("student-hard", "Hard labels only (2 epochs)"),
+        ("student", "Hard labels + distillation (3 epochs)"),
+    ]:
         if k in rows:
             r = rows[k]
             ls.append(f"{nm} & {fm(r['em'])} & {fm(r['f1'])} & {fm(r['has_f1'])} & {fm(r['no_acc'])} \\\\")
     if "student-int8" in rows:
         r = rows["student-int8"]
-        ls.append(f"Distilled, int8 ONNX & {fm(r['em'])} & {fm(r['f1'])} & {fm(r['has_f1'])} & {fm(r['no_acc'])} \\\\")
+        ls.append(
+            f"Distilled, int8 ONNX & {fm(r['em'])} & {fm(r['f1'])} & {fm(r['has_f1'])} & {fm(r['no_acc'])} \\\\"
+        )
     return "\n".join(ls) + "\n"
 
 
 def md(rows):
-    ls = ["| model | params (m) | size (mb) | cpu ms | EM | F1 | HasAns F1 | NoAns acc | F1 as-is |",
-          "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    ls = [
+        "| model | params (m) | size (mb) | cpu ms | EM | F1 | HasAns F1 | NoAns acc | F1 as-is |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
     for k in order:
         if k not in rows:
             continue
         r = rows[k]
-        ls.append(f"| {low[k]} | {fm(r['params_m'], 0)} | {fm(r['mb'], 0)} | {fm(r['ms'], 0)} | {fm(r['em'])} | "
-                  f"{fm(r['f1'])} | {fm(r['has_f1'])} | {fm(r['no_acc'])} | {fm(r['asis_f1'])} |")  # fmt: skip
+        ls.append(
+            f"| {low[k]} | {fm(r['params_m'], 0)} | {fm(r['mb'], 0)} | {fm(r['ms'], 0)} | {fm(r['em'])} | "
+            f"{fm(r['f1'])} | {fm(r['has_f1'])} | {fm(r['no_acc'])} | {fm(r['asis_f1'])} |"
+        )
     return "\n".join(ls)
 
 
@@ -155,11 +213,13 @@ def examples(m, n=3):
         ix = np.flatnonzero(mask)
         return list(rng.choice(ix, min(k, len(ix)), replace=False)) if len(ix) else []
 
-    sel = [("Right answer", choose(has & found & (f == 1) & (p > 0.9))),
-           ("Confident but wrong", choose(has & found & (f < 0.5) & (p > 0.7))),
-           ("Answered, but nothing to answer", choose(~has & found & (p > 0.6))),
-           ("Correctly abstained", choose(~has & ~found & (p > 0.8))),
-           ("Abstained, but answerable", choose(has & ~found & (p > 0.6)))]  # fmt: skip
+    sel = [
+        ("Right answer", choose(has & found & (f == 1) & (p > 0.9))),
+        ("Confident but wrong", choose(has & found & (f < 0.5) & (p > 0.7))),
+        ("Answered, but nothing to answer", choose(~has & found & (p > 0.6))),
+        ("Correctly abstained", choose(~has & ~found & (p > 0.8))),
+        ("Abstained, but answerable", choose(has & ~found & (p > 0.6))),
+    ]
     out = []
     for nm, ix in sel:
         for i in ix:
@@ -210,13 +270,25 @@ def main():
             continue
         r = rows[k]
         ood = r["ood"] or rows["student"]["ood"]
-        srow.append({
-            "k": k, "label": low[k], "params_m": r["params_m"] or 0, "mb": r["mb"] or 0, "ms": r["ms"] or 0,
-            "em": r["em"], "f1": r["f1"], "has_f1": r["has_f1"] if not np.isnan(r["has_f1"]) else 0,
-            "no_acc": r["no_acc"] if not np.isnan(r["no_acc"]) else 0, "f1_ci": r.get("f1_ci", []),
-            "main_f1": r["f1"] if k != "distilbert" else r["asis_f1"], "ood": ood,
-            "ood_f1": float(np.mean(list(ood.values()))), "ece_raw": r.get("ece_raw", 0), "ece_cal": r.get("ece_cal", 0),
-        })  # fmt: skip
+        srow.append(
+            {
+                "k": k,
+                "label": low[k],
+                "params_m": r["params_m"] or 0,
+                "mb": r["mb"] or 0,
+                "ms": r["ms"] or 0,
+                "em": r["em"],
+                "f1": r["f1"],
+                "has_f1": r["has_f1"] if not np.isnan(r["has_f1"]) else 0,
+                "no_acc": r["no_acc"] if not np.isnan(r["no_acc"]) else 0,
+                "f1_ci": r.get("f1_ci", []),
+                "main_f1": r["f1"] if k != "distilbert" else r["asis_f1"],
+                "ood": ood,
+                "ood_f1": float(np.mean(list(ood.values()))),
+                "ece_raw": r.get("ece_raw", 0),
+                "ece_cal": r.get("ece_cal", 0),
+            }
+        )
     site_d = {"rows": srow}
     if d and "oracle" in d:
         rk = load("results/retrieval.json")["retrieval"]["test_100"]
@@ -225,8 +297,17 @@ def main():
         drows = []
         for key in ["student", "roberta-base", "roberta-large"]:
             g = lambda mth: d["read"][f"{key}|{mth}|{k}"]["f1"]  # noqa: E731
-            drows.append({"k": key, "label": low[key], "oracle": d["oracle"][key], "all": d["all"].get(key),
-                          "bm25": g("bm25"), "dense": g("dense"), "hybrid": g("hybrid")})  # fmt: skip
+            drows.append(
+                {
+                    "k": key,
+                    "label": low[key],
+                    "oracle": d["oracle"][key],
+                    "all": d["all"].get(key),
+                    "bm25": g("bm25"),
+                    "dense": g("dense"),
+                    "hybrid": g("hybrid"),
+                }
+            )
         site_d["doc"] = {"rows": drows, "k": k, "method": "hybrid", "reader": "student"}
     dump(site_d, site)
 

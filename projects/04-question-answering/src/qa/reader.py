@@ -6,8 +6,15 @@ max_len, stride, max_ans, topn = 384, 128, 30, 20
 
 def featurize(tok, qs, ctxs, ml=max_len, st=stride):
     # question + context windows. offsets are kept for context tokens only (None elsewhere)
-    enc = tok([q.strip() for q in qs], ctxs, truncation="only_second", max_length=ml, stride=st,
-              return_overflowing_tokens=True, return_offsets_mapping=True)  # fmt: skip
+    enc = tok(
+        [q.strip() for q in qs],
+        ctxs,
+        truncation="only_second",
+        max_length=ml,
+        stride=st,
+        return_overflowing_tokens=True,
+        return_offsets_mapping=True,
+    )
     fs = []
     for i in range(len(enc["input_ids"])):
         sid = enc.sequence_ids(i)

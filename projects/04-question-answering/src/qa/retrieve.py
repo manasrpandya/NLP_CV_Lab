@@ -4,7 +4,9 @@ from collections import Counter
 
 import numpy as np
 
-stop = set("a an the of in on at to for from by with and or is are was were be been it its this that as which who whom what when where why how did do does".split())  # fmt: skip
+stop = set(
+    "a an the of in on at to for from by with and or is are was were be been it its this that as which who whom what when where why how did do does".split()
+)
 
 
 def chunk(text, w=100, st=50):
@@ -41,7 +43,9 @@ class bm25:
             if t not in self.idf:
                 continue
             f = np.array([c.get(t, 0) for c in self.tf], float)
-            out += self.idf[t] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * self.dl / self.avg))
+            out += (
+                self.idf[t] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * self.dl / self.avg))
+            )
         return out
 
 
@@ -93,7 +97,9 @@ class dense:
         out = []
         with torch.no_grad():
             for i in range(0, len(xs), bs):
-                b = self.tok(xs[i : i + bs], padding=True, truncation=True, max_length=256, return_tensors="pt")
+                b = self.tok(
+                    xs[i : i + bs], padding=True, truncation=True, max_length=256, return_tensors="pt"
+                )
                 h = self.mdl(**{k: v.to(self.dev) for k, v in b.items()}).last_hidden_state
                 m = b["attention_mask"].to(self.dev).unsqueeze(-1).float()
                 e = (h * m).sum(1) / m.sum(1)
@@ -124,10 +130,13 @@ class sentpick:
             t = toks(ctx[a:e])
             c = Counter(t)
             s = sum(
-                self.idf.get(w, math.log(1 + self.n)) * c[w] * (self.k1 + 1)
+                self.idf.get(w, math.log(1 + self.n))
+                * c[w]
+                * (self.k1 + 1)
                 / (c[w] + self.k1 * (1 - self.b + self.b * len(t) / self.avg))
-                for w in qt if w in c
-            )  # fmt: skip
+                for w in qt
+                if w in c
+            )
             if s > bs:
                 best, bs = ctx[a:e], s
         return best, bs
