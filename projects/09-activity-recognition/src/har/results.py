@@ -26,6 +26,9 @@ def main():
     parity = args.runs / "onnx/parity.json"
     if parity.exists():
         res["onnx"] = load(parity)
+    browser = args.runs / "browser.json"
+    if browser.exists():
+        res["quantized_onnx"] = load(browser)
     dump(res, args.out)
     if args.site:
         keys = ("labels", "counts", "methods", "frame_sweep", "best")
