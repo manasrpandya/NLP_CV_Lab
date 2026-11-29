@@ -129,6 +129,16 @@ export function Demo() {
   const last = useRef(-Infinity);
   const upload = useRef<string | null>(null);
 
+  const syncMetadata = useCallback((v: HTMLVideoElement) => {
+    setRatio(v.videoWidth / v.videoHeight || 16 / 9);
+    setDuration(Number.isFinite(v.duration) ? v.duration : 0);
+  }, []);
+
+  const attachVideo = useCallback((v: HTMLVideoElement | null) => {
+    video.current = v;
+    if (v && v.readyState > 0) syncMetadata(v);
+  }, [syncMetadata]);
+
   useEffect(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 320;
@@ -232,6 +242,7 @@ export function Demo() {
       if (vid.readyState > 0 && vid.currentTime !== 0) vid.currentTime = 0;
     }
     run.current++;
+    worker.current?.postMessage({ id: run.current, cancel: true });
     busy.current = false;
     warming.current = false;
     last.current = -Infinity;
@@ -379,13 +390,10 @@ export function Demo() {
         <Step n={3}>set the line and start</Step>
         <div className="overflow-hidden rounded-lg border border-line bg-card">
           <div className="relative mx-auto w-full bg-black" style={{ aspectRatio: ratio, maxWidth: `min(100%, ${65 * ratio}vh)` }}>
-            <video key={src.url} ref={video} src={src.url} poster={src.poster} aria-label={src.label} muted playsInline preload="auto"
+            <video key={src.url} ref={attachVideo} src={src.url} poster={src.poster} aria-label={src.label} muted playsInline preload="auto"
               className="absolute inset-0 h-full w-full"
-              onLoadedMetadata={e => {
-                const v = e.currentTarget;
-                setRatio(v.videoWidth / v.videoHeight || 16 / 9);
-                setDuration(Number.isFinite(v.duration) ? v.duration : 0);
-              }}
+              onLoadedMetadata={e => syncMetadata(e.currentTarget)}
+              onCanPlay={e => syncMetadata(e.currentTarget)}
               onSeeked={() => { if (warming.current) request(0); }}
               onLoadedData={() => { if (warming.current) request(0); }}
               onEnded={() => {

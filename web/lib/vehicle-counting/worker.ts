@@ -4,6 +4,7 @@ import { type Box, type Detection } from "./track.mjs";
 export type Mode = "tuned" | "coco";
 type Backend = "webgpu" | "wasm";
 export type Frame = { id: number; time: number; mode: Mode; forceWasm: boolean; rgba: Uint8ClampedArray };
+type Job = Frame | { id: number; cancel: true };
 export type Reply =
   | { id: number; kind: "progress" | "error"; text: string }
   | { id: number; kind: "frame"; time: number; detections: Detection[]; backend: Backend; ms: number };
@@ -19,6 +20,8 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(3, navigator.hardw
 
 let active: { mode: Mode; ep: Backend; session: ort.InferenceSession } | undefined;
 let gpu: Promise<boolean> | undefined;
+let latest = 0;
+let loading: AbortController | undefined;
 const bytes = new Map<Mode, Uint8Array>();
 const downgraded = new Set<Mode>();
 
@@ -58,12 +61,24 @@ function hasGpu() {
 async function download(id: number, mode: Mode) {
   const hit = bytes.get(mode);
   if (hit) return hit;
+  if (id !== latest) throw new Error("frame cancelled");
   progress(id, "downloading the detector for first use");
-  const res = await fetch(urls[mode], { signal: AbortSignal.timeout(120000) });
-  if (!res.ok || !res.body) throw new Error("model download failed");
-  const reader = res.body.getReader();
+  const control = new AbortController();
+  loading = control;
+  const timer = setTimeout(() => control.abort(), 120000);
+  try {
+    const res = await fetch(urls[mode], { signal: control.signal });
+    if (!res.ok || !res.body) throw new Error("model download failed");
+    return await readModel(id, mode, res.body, Number(res.headers.get("content-length")));
+  } finally {
+    clearTimeout(timer);
+    loading = undefined;
+  }
+}
+
+async function readModel(id: number, mode: Mode, body: ReadableStream<Uint8Array>, total: number) {
+  const reader = body.getReader();
   const parts = [];
-  const total = Number(res.headers.get("content-length"));
   let received = 0;
   let prev = -5;
   for (;;) {
@@ -90,6 +105,7 @@ async function download(id: number, mode: Mode) {
 async function session(id: number, mode: Mode, ep: Backend) {
   if (active?.mode === mode && active.ep === ep) return active.session;
   const model = await download(id, mode);
+  if (id !== latest) throw new Error("frame cancelled");
   if (active) {
     const old = active;
     active = undefined;
@@ -137,6 +153,7 @@ function decode(logits: Float32Array, boxes: Float32Array, mode: Mode) {
 async function run(frame: Frame, ep: Backend) {
   const { id, mode, rgba, time } = frame;
   const model = await session(id, mode, ep);
+  if (id !== latest) return;
   const t0 = performance.now();
   const input = tensor(rgba);
   const pending = model.run({ pixel_values: input });
@@ -162,7 +179,7 @@ async function process(frame: Frame) {
     try {
       await run(frame, ep);
     } catch (error) {
-      if (ep === "wasm" || !bytes.has(frame.mode)) throw error;
+      if (ep === "wasm" || frame.id !== latest || !bytes.has(frame.mode)) throw error;
       downgraded.add(frame.mode);
       await run(frame, "wasm");
     }
@@ -172,6 +189,12 @@ async function process(frame: Frame) {
 }
 
 let queue = Promise.resolve();
-self.onmessage = ({ data }: MessageEvent<Frame>) => {
-  queue = queue.then(() => process(data));
+self.onmessage = ({ data }: MessageEvent<Job>) => {
+  if (data.id > latest) {
+    latest = data.id;
+    loading?.abort();
+  }
+  if (!("cancel" in data)) {
+    queue = queue.then(() => data.id === latest ? process(data) : undefined);
+  }
 };

@@ -97,7 +97,7 @@ export const projs: proj[] = [
     slug: "vehicle-counting",
     title: "vehicle detection & counting",
     area: "cv",
-    blurb: "detect and count vehicles in traffic video.",
+    blurb: "draw a line on a traffic clip and count the vehicles that cross in each direction.",
     status: "todo",
   },
 
