@@ -11,7 +11,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 02 | seq2seq translation | live | [pdf](projects/02-translation/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/translation) |
 | 03 | text summarization | live | [pdf](projects/03-summarization/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/summarization) |
 | 04 | question answering | live | [pdf](projects/04-question-answering/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/question-answering) |
-| 05 | grammar error correction | todo | | |
+| 05 | grammar error correction | live | [pdf](projects/05-grammar-correction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/grammar-correction) |
 | 06 | text emotion classification | live | [pdf](projects/06-emotion-classification/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/emotion-classification) |
 | 07 | bilateral image denoising | live | [pdf](projects/07-bilateral-denoising/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/bilateral-denoising) |
 | 08 | eye detection & facial landmarks | live | [pdf](projects/08-facial-landmarks/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/facial-landmarks) |

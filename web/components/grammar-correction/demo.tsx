@@ -6,8 +6,8 @@ import { inputLimit, type Job, type Method, type Reply } from "@/lib/grammar-cor
 import { Tip } from "@/components/ui/tip";
 
 const samples = [
-  ["articles and verbs", "She go to school every day. Yesterday, I bought a apple and two orange."],
-  ["spelling and tense", "I recieved your mesage yesterday. He don't know when the meeting start."],
+  ["spelling and verbs", "She go to school every day. I recieved your mesage yesterday."],
+  ["articles and tense", "Yesterday, I bought a apple and two orange. He don't know when the meeting start."],
   ["already polished", "I finished my homework before dinner. The library opens at nine on Saturdays."],
 ];
 const methods = [
@@ -223,7 +223,7 @@ export function Demo() {
           <div className="min-w-0 bg-card p-4">
             <div className="mb-2 flex items-center gap-2 text-sm text-mute">
               possible errors
-              <Tip label="what does an underline mean?">the word checker flagged a possible mistake. a missing word can appear as an underline on a nearby word.</Tip>
+              <Tip label="what does an underline mean?">the word checker flagged a possible mistake. a missing word can appear as an underline on a nearby word. sentence checking uses its own cutoff.</Tip>
             </div>
             <p className="min-h-20 whitespace-pre-wrap break-words leading-7">{text ? marked(text, detection?.marks ?? []) : "your text will appear here."}</p>
           </div>

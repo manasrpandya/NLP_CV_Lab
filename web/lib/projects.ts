@@ -52,8 +52,8 @@ export const projs: proj[] = [
     slug: "grammar-correction",
     title: "grammar error correction",
     area: "nlp",
-    blurb: "find and fix grammar mistakes.",
-    status: "todo",
+    blurb: "underline possible grammar errors and review each suggested fix.",
+    status: "live",
   },
 
   {

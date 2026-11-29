@@ -15,7 +15,7 @@ const labels = {
 type Score = { p: number; r: number; f05: number };
 type Run = Score & { clean: number; clean_changed: number; overcorrection: number; gleu: { mean: number }; types: Record<string, Score> };
 type Runs = Record<keyof typeof labels, Run>;
-const runs = data.methods as Partial<Runs>;
+const { methods: runs, detector } = data as { methods: Partial<Runs>; detector?: Score };
 const methods = Object.keys(labels) as (keyof Runs)[];
 const labelText = ["matched fixes", "readability", "changes to clean text"];
 const explanations = [
@@ -42,6 +42,10 @@ export function Results() {
         {takeaway}
         <Tip label="what is edit precision?">edit precision is the share of suggested edits that match a human annotation in BEA-2019.</Tip>
       </p>
+      {detector && <p className="mb-4 flex items-center gap-2 text-sm text-mute">
+        the word checker scored {pct(detector.f05)} on finding possible errors.
+        <Tip label="how is the word checker scored?">this is token F₀.₅ on BEA-2019. it weighs accurate underlines more heavily than finding every affected word.</Tip>
+      </p>}
       <div className="flex flex-wrap items-center gap-2">
         {labelText.map((label, i) => (
           <button key={label} type="button" aria-pressed={metric === i} onClick={() => setMetric(i)}
