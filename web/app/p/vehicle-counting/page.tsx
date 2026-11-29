@@ -30,6 +30,11 @@ export default function Page() {
             <p>headlights can hide the shape of a vehicle, and two vehicles can overlap long enough for the tracker
               to lose an id. a line through a clear stretch of road gives the boxes more room to stay distinct.</p>
           </More>
+          <More title="how were the two detectors tested?">
+            <p>both detectors saw the same 320-pixel inputs in the benchmark. the general-purpose browser model
+              uses the published 640-pixel ONNX conversion, which has a smaller download because its weights
+              are quantized.</p>
+          </More>
           <More title="report, code and model">
             <p>the sample clips come from UA-DETRAC (wen et al.), trimmed and re-encoded from the hub mirror.</p>
             <p className="flex flex-wrap gap-x-4 gap-y-1">

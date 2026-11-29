@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Tip } from "@/components/ui/tip";
 import { classes, Counter, Tracker, type Crossing, type Line, type Observation, type Point } from "@/lib/vehicle-counting/track.mjs";
-import type { Frame, Mode, Reply } from "@/lib/vehicle-counting/worker";
+import { inputSize, type Mode } from "@/lib/vehicle-counting/models";
+import type { Frame, Reply } from "@/lib/vehicle-counting/worker";
 
 const clips: { id: string; name: string; line: Line }[] = [
   { id: "39501", name: "daytime highway", line: [[0.05, 0.49], [0.95, 0.49]] },
@@ -141,7 +142,6 @@ export function Demo() {
 
   useEffect(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 320;
     capture.current = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
     const wk = new Worker(new URL("../../lib/vehicle-counting/worker.ts", import.meta.url), { type: "module" });
     worker.current = wk;
@@ -209,8 +209,12 @@ export function Demo() {
   const request = useCallback((t: number) => {
     const vid = video.current, ctx = capture.current, wk = worker.current;
     if (busy.current || !vid || vid.readyState < 2 || !ctx || !wk || t - last.current < 0.15) return;
-    ctx.drawImage(vid, 0, 0, 320, 320);
-    const { data: rgba } = ctx.getImageData(0, 0, 320, 320);
+    const side = inputSize[mode];
+    if (ctx.canvas.width !== side || ctx.canvas.height !== side) {
+      ctx.canvas.width = ctx.canvas.height = side;
+    }
+    ctx.drawImage(vid, 0, 0, side, side);
+    const { data: rgba } = ctx.getImageData(0, 0, side, side);
     const job: Frame = {
       id: run.current, time: t, mode, rgba,
       forceWasm: new URLSearchParams(location.search).get("ep") === "wasm",

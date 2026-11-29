@@ -1,7 +1,7 @@
 import * as ort from "onnxruntime-web/webgpu";
 import { type Box, type Detection } from "./track.mjs";
+import { inputSize, type Mode } from "./models";
 
-export type Mode = "tuned" | "coco";
 type Backend = "webgpu" | "wasm";
 export type Frame = { id: number; time: number; mode: Mode; forceWasm: boolean; rgba: Uint8ClampedArray };
 type Job = Frame | { id: number; cancel: true };
@@ -14,7 +14,6 @@ const urls = {
   coco: "https://huggingface.co/onnx-community/rtdetr_r18vd/resolve/f2bee7444f4c29003df7e9ef07c4c1c6632eca6f/onnx/model_quantized.onnx",
 };
 const labels = { tuned: [0, 1, 2, 3], coco: [2, 5, 7] };
-const side = 320;
 ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ort.env.versions.web}/dist/`;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(3, navigator.hardwareConcurrency || 2) : 1;
 
@@ -125,7 +124,7 @@ async function session(id: number, mode: Mode, ep: Backend) {
   return loaded;
 }
 
-function tensor(rgba: Uint8ClampedArray) {
+function tensor(rgba: Uint8ClampedArray, side: number) {
   const n = side * side;
   const rgb = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -155,7 +154,7 @@ async function run(frame: Frame, ep: Backend) {
   const model = await session(id, mode, ep);
   if (id !== latest) return;
   const t0 = performance.now();
-  const input = tensor(rgba);
+  const input = tensor(rgba, inputSize[mode]);
   const pending = model.run({ pixel_values: input });
   let outputs;
   try {

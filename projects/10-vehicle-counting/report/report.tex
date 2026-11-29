@@ -217,7 +217,8 @@ Numbers include detection preprocessing and decoding but exclude JPEG reads and 
 
 The browser downloads the selected model and runs it in a worker. It checks for a usable WebGPU
 adapter and can run on the CPU with WebAssembly. The general-purpose browser option uses the
-published quantized ONNX conversion \cite{community}. The traffic option uses the FP32 export.
+published quantized ONNX conversion at its fixed $640\times640$ size \cite{community}. The traffic
+option uses the $320\times320$ FP32 export.
 The browser analyzes an image roughly every 0.15--0.16 seconds of clip time. If inference takes
 longer, playback slows and one request stays in flight. Boxes and direction counters are updated after
 each analyzed frame. Clip compression, quantization of the general model and frame timing can shift
