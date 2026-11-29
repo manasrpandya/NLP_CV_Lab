@@ -11,11 +11,15 @@ python -m pip install -q --no-deps -e ../../packages/labcore -e .
 python -c 'import torch; print(torch.__version__, torch.cuda.get_device_name())'
 
 saved() {
-  hf download "$runs_repo" --repo-type dataset --local-dir runs --include "$@" -q >/dev/null 2>&1 || true
+  local incl=()
+  for pattern in "$@"; do incl+=(--include "$pattern"); done
+  hf download "$runs_repo" --repo-type dataset --local-dir runs "${incl[@]}" -q >/dev/null 2>&1 || true
 }
 
 save() {
-  hf upload "$runs_repo" runs . --repo-type dataset --include "$@" --commit-message "save vqa run"
+  local incl=()
+  for pattern in "$@"; do incl+=(--include "$pattern"); done
+  hf upload "$runs_repo" runs . --repo-type dataset "${incl[@]}" --commit-message "save vqa run"
 }
 
 if [ ! -f data/test.json ] || [ ! -f data/rephrased.json ]; then
@@ -33,7 +37,7 @@ if [ ! -s runs/head.pt ] || [ ! -s runs/labels.json ] || [ ! -s runs/train.json 
   python -m vqa.train --fit
   save head.pt labels.json train.json
 fi
-python -m vqa.export --upload
+python -m vqa.export
 save onnx/export.json
 
 for m in prior clip vilt blip smol; do
@@ -48,3 +52,18 @@ for m in prior clip vilt blip smol; do
     save "$m.json" "$m-preds.json"
   done
 done
+
+saved q8/head.pt q8/labels.json q8/train.json
+if [ ! -s runs/q8/head.pt ] || [ ! -s runs/q8/labels.json ] || [ ! -s runs/q8/train.json ]; then
+  CUDA_VISIBLE_DEVICES="" python -m vqa.train --out runs/q8 --encoder q8 --bs 16 --splits train dev
+  save q8/head.pt q8/labels.json q8/train.json
+fi
+python -m vqa.export --run runs/q8 --encoder q8 --dest runs/q8/onnx --upload
+saved quantized-transfer.json quantized.json
+if [ ! -s runs/quantized-transfer.json ]; then
+  CUDA_VISIBLE_DEVICES="" python -m vqa.quantized
+  mv runs/quantized.json runs/quantized-transfer.json
+  save quantized-transfer.json
+fi
+CUDA_VISIBLE_DEVICES="" python -m vqa.quantized --exported runs/q8/onnx
+save quantized.json q8/onnx/export.json

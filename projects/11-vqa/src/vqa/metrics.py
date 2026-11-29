@@ -1,5 +1,6 @@
 import re
 from collections import Counter, defaultdict
+from functools import lru_cache
 
 import numpy as np
 
@@ -134,6 +135,7 @@ def clean(s):
     return s.replace("\n", " ").replace("\t", " ").strip()
 
 
+@lru_cache(maxsize=8192)
 def normalize(s):
     raw = clean(s)
     s = raw

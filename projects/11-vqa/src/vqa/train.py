@@ -7,7 +7,7 @@ from labcore import dev, dump, seed_all
 from torch.nn import functional as f
 from tqdm import tqdm
 
-from .clip import Encoder, Head
+from .clip import Encoder, Head, encode
 from .data import read_split, seed
 from .metrics import normalize, summarize
 
@@ -23,13 +23,18 @@ def targets(rows, labels):
     return y
 
 
-def features(root, cache, names, bs, device):
+def features(root, cache, names, bs, device, kind):
     pending = [n for n in names if not (cache / f"{n}.pt").exists()]
     if pending:
-        enc = Encoder(device)
+        if kind == "q8":
+            from .quantized import OnnxEncoder
+
+            enc = OnnxEncoder()
+        else:
+            enc = Encoder(device)
         for name in pending:
             rows = read_split(root, name)
-            x, q = enc.encode(root, rows, bs, show=tqdm)
+            x, q = encode(enc, root, rows, bs, show=tqdm)
             p = cache / f"{name}.pt"
             tmp = p.with_suffix(".tmp")
             torch.save((x, q, [r["id"] for r in rows]), tmp)
@@ -110,6 +115,7 @@ def main():
     p.add_argument("--data", type=Path, default=Path("data"))
     p.add_argument("--out", type=Path, default=Path("runs"))
     p.add_argument("--bs", type=int, default=32)
+    p.add_argument("--encoder", choices=("pytorch", "q8"), default="pytorch")
     p.add_argument("--k", type=int, default=384)
     p.add_argument("--epochs", type=int, default=24)
     p.add_argument("--features", action="store_true")
@@ -122,7 +128,7 @@ def main():
     cache = args.out / "features"
     cache.mkdir(exist_ok=True)
     if args.features or not args.fit:
-        features(args.data, cache, args.splits, args.bs, dev())
+        features(args.data, cache, args.splits, args.bs, dev(), args.encoder)
     if args.fit or not args.features:
         fit(args.data, cache, args.out, args.k, args.epochs)
 

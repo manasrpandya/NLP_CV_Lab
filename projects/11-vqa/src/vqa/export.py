@@ -10,7 +10,7 @@ from .evaluate import load_head
 hub_repo = "manasrpandya/vqa-clip-head-onnx"
 
 
-def export(run, dest, upload):
+def export(run, dest, upload, encoder):
     torch.set_num_threads(4)
     head, labels = load_head(run, "cpu")
     dest.mkdir(parents=True, exist_ok=True)
@@ -38,11 +38,12 @@ def export(run, dest, upload):
             "bytes": mdl.stat().st_size,
             "max_logit_error": errors[0],
             "opset": 17,
+            "encoder": encoder,
             "inputs": {"image": [None, 512], "text": [None, 512]},
         },
         dest / "export.json",
     )
-    (dest / "README.md").write_text("""---
+    (dest / "README.md").write_text(f"""---
 library_name: onnx
 tags:
 - visual-question-answering
@@ -55,7 +56,8 @@ embeddings from CLIP ViT-B/32, one per image and one per question, each shaped b
 it returns temperature-scaled logits in the order of `labels.json`. apply softmax over answers
 to get scores over this vocabulary. the scores do not account for answers outside the vocabulary.
 
-the browser uses the split ONNX encoders from
+training encoder: `{encoder}`. when using the q8 head, pair it with the split
+`vision_model_quantized.onnx` and `text_model_quantized.onnx` encoders from
 [Xenova/clip-vit-base-patch32](https://huggingface.co/Xenova/clip-vit-base-patch32).
 training, evaluation and export code live in the
 [lab project](https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/11-vqa).
@@ -71,8 +73,9 @@ def main():
     p.add_argument("--run", type=Path, default=Path("runs"))
     p.add_argument("--dest", type=Path, default=Path("runs/onnx"))
     p.add_argument("--upload", action="store_true")
+    p.add_argument("--encoder", choices=("pytorch", "q8"), default="pytorch")
     args = p.parse_args()
-    export(args.run, args.dest, args.upload)
+    export(args.run, args.dest, args.upload, args.encoder)
 
 
 if __name__ == "__main__":

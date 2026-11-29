@@ -60,7 +60,10 @@ def collect(data, run):
     short = [x.rstrip(".?!") for x in answers_for(run, "smol", "test", rows)]
     results["study"] = {
         "train": load(run / "train.json"),
-        "export": load(run / "onnx/export.json"),
+        "export": load(run / "q8/onnx/export.json"),
+        "fp32_export": load(run / "onnx/export.json"),
+        "q8_train": load(run / "q8/train.json"),
+        "q8_transfer": load(run / "quantized-transfer.json"),
         "oracle": float(np.mean(oracle)),
         "vocab_oracle": float(np.mean(restricted)),
         "n_test_images": len(groups),
@@ -146,6 +149,7 @@ def tex_tables(results, out):
         "OracleAll": pct(s["oracle"]),
         "OracleVocab": pct(s["vocab_oracle"]),
         "QuantAcc": pct(mix["test"]["overall"]["acc"]),
+        "TransferAcc": pct(s["q8_transfer"]["test"]["overall"]["acc"]),
         "QuantAgreement": pct(mix["pytorch_agreement"]),
         "HeadMB": f"{s['export']['bytes'] / 1e6:.2f}",
         "OnnxMB": f"{mix['onnx_bytes'] / 1e6:.1f}",

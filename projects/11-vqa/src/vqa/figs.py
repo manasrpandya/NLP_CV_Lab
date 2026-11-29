@@ -12,10 +12,11 @@ from PIL import Image
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from .clip import Encoder, occlusion  # noqa: E402
+from .clip import Encoder, grad_cam, occlusion  # noqa: E402
 from .data import fetch, open_image, read_split, seed  # noqa: E402
 from .evaluate import load_head  # noqa: E402
 from .metrics import vqa_score  # noqa: E402
+from .quantized import OnnxEncoder  # noqa: E402
 from .tables import answers_for, keys, names, types  # noqa: E402
 
 colors = ("#747779", "#147773", "#536fab", "#9c4d2d", "#8973a4")
@@ -64,16 +65,18 @@ def gallery(root, run, out):
     plt.close(fig)
 
 
-def maps(root, run, out):
+def maps(root, run, out, browser):
     torch.set_num_threads(4)
     seed_all(seed)
-    device = dev()
-    enc = Encoder(device)
-    head, labels = load_head(run, device)
-    fig, ax = plt.subplots(2, 3, figsize=(6.8, 4.5), layout="constrained")
+    device = "cpu" if browser else dev()
+    enc = OnnxEncoder() if browser else Encoder(device)
+    head, labels = load_head(browser or run, device)
+    fp32_enc = Encoder(device) if browser else enc
+    fp32_head, fp32_labels = load_head(run, device)
+    fig, ax = plt.subplots(2, 4, figsize=(8.6, 4.35), layout="constrained")
     base = "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data"
     examples = [
-        ("chelsea", "What animal is this?", "What color are its eyes?"),
+        ("chelsea", "What animal is pictured?", "What color are its eyes?"),
         ("coffee", "What is in the cup?", "Is there a spoon?"),
     ]
     for axes, (name, *qs) in zip(ax, examples, strict=True):
@@ -84,18 +87,22 @@ def maps(root, run, out):
         s = min(w, h)
         x, y = (w - s) // 2, (h - s) // 2
         crop = im.crop((x, y, x + s, y + s))
-        axes[0].imshow(crop, extent=(0, 3, 3, 0))
+        axes[0].imshow(crop, extent=(0, 1, 1, 0))
         axes[0].set_title("CLIP centre crop", fontsize=9)
-        for a, q in zip(axes[1:], qs, strict=True):
+        idx, cam = grad_cam(fp32_enc, fp32_head, im, qs[0])
+        panels = [(f"Grad-CAM: {fp32_labels[idx]}", cam)]
+        for q in qs:
             idx, grid = occlusion(enc, head, im, q)
-            a.imshow(crop, extent=(0, 3, 3, 0))
+            panels.append((f"{q}\nOcclusion: {labels[idx]}", grid))
+        for a, (label, grid) in zip(axes[1:], panels, strict=True):
+            a.imshow(crop, extent=(0, 1, 1, 0))
             hi = grid.max()
-            rgba = np.zeros((3, 3, 4))
+            rgba = np.zeros((*grid.shape, 4))
             rgba[..., :3] = [1, 0.32, 0.03]
-            if hi > 1e-4:
+            if hi > 1e-6:
                 rgba[..., 3] = 0.7 * grid / hi
-            a.imshow(rgba, extent=(0, 3, 3, 0), interpolation="nearest")
-            a.set_title(f"{q}\nAnswer: {labels[idx]}", fontsize=9)
+            a.imshow(rgba, extent=(0, 1, 1, 0), interpolation="nearest")
+            a.set_title(label, fontsize=8)
         for a in axes:
             a.set_axis_off()
     fig.savefig(out)
@@ -108,6 +115,7 @@ def main():
     p.add_argument("--run", type=Path, default=Path("runs"))
     p.add_argument("--results", type=Path, default=Path("results/summary.json"))
     p.add_argument("--out", type=Path, default=Path("report/figs"))
+    p.add_argument("--browser", type=Path)
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     r = load(args.results)
@@ -131,7 +139,7 @@ def main():
         "Score",
     )
     gallery(args.data, args.run, args.out / "failures.pdf")
-    maps(args.data, args.run, args.out / "occlusion.pdf")
+    maps(args.data, args.run, args.out / "occlusion.pdf", args.browser)
 
 
 if __name__ == "__main__":

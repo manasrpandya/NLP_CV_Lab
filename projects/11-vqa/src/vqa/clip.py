@@ -39,18 +39,19 @@ class Encoder:
         out = self.mdl.text_model(**x.to(self.dev))
         return self.mdl.text_projection(out.pooler_output)
 
-    @torch.inference_mode()
-    def encode(self, root, rows, bs, show=lambda x, **_: x):
-        images = list(dict.fromkeys(r["image"] for r in rows))
-        index = {im: i for i, im in enumerate(images)}
-        xx = []
-        for group in show(batches(images, bs), total=(len(images) + bs - 1) // bs, desc="images"):
-            x = self.pixels([open_image(root, {"image": im}) for im in group])
-            xx.append(self.vision(x).cpu())
-        qs = []
-        for group in show(batches(rows, bs), total=(len(rows) + bs - 1) // bs, desc="questions"):
-            qs.append(self.text([r["question"] for r in group]).cpu())
-        return torch.cat(xx)[[index[r["image"]] for r in rows]], torch.cat(qs)
+
+@torch.inference_mode()
+def encode(enc, root, rows, bs, show=lambda x, **_: x):
+    images = list(dict.fromkeys(r["image"] for r in rows))
+    index = {im: i for i, im in enumerate(images)}
+    xx = []
+    for group in show(batches(images, bs), total=(len(images) + bs - 1) // bs, desc="images"):
+        x = enc.pixels([open_image(root, {"image": im}) for im in group])
+        xx.append(enc.vision(x).cpu())
+    qs = []
+    for group in show(batches(rows, bs), total=(len(rows) + bs - 1) // bs, desc="questions"):
+        qs.append(enc.text([r["question"] for r in group]).cpu())
+    return torch.cat(xx)[[index[r["image"]] for r in rows]], torch.cat(qs)
 
 
 class Head(nn.Module):
@@ -90,3 +91,22 @@ def occlusion(enc, head, im, question, side=3):
     idx = logits[0].argmax().item()
     heat = (logits[0, idx] - logits[1:, idx]).clamp_min(0).reshape(side, side)
     return idx, heat.cpu().numpy()
+
+
+def grad_cam(enc, head, im, question):
+    px = enc.pixels([im])
+    q = enc.text([question]).clone()
+    activations = []
+    layer = enc.mdl.vision_model.encoder.layers[-1].layer_norm1
+    hook = layer.register_forward_hook(lambda _, __, value: activations.append(value))
+    try:
+        with torch.enable_grad():
+            x = enc.mdl.vision_model(pixel_values=px).pooler_output
+            logits = head(enc.mdl.visual_projection(x), q)
+            idx = logits[0].argmax().item()
+            (grad,) = torch.autograd.grad(logits[0, idx], activations[0])
+    finally:
+        hook.remove()
+    weights = grad[0, 1:].mean(dim=0)
+    heat = (activations[0][0, 1:].detach() @ weights).clamp_min(0)
+    return idx, heat.reshape(7, 7).cpu().numpy()
