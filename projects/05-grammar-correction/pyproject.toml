@@ -17,6 +17,7 @@ dependencies = [
   "optimum-onnx[onnxruntime]>=0.1",
   "errant>=3,<4",
   "symspellpy>=6.9",
+  "scipy>=1.13",
   "sentencepiece>=0.2",
   "accelerate>=1.4",
   "en-core-web-sm",

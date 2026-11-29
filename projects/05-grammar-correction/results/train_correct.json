@@ -1,0 +1,25 @@
+{
+  "task": "correct",
+  "base": "Unbabel/gec-t5_small",
+  "train": 24000,
+  "validation": 1200,
+  "seed": 5,
+  "batch": 20,
+  "lr": 0.0001,
+  "device": "cuda",
+  "precision": "bf16 autocast",
+  "seconds": 416,
+  "vram_mib": 2898,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2582878732518293,
+      "val_loss": 0.23037094676801018
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.23020615908239658,
+      "val_loss": 0.2277547155666514
+    }
+  ]
+}

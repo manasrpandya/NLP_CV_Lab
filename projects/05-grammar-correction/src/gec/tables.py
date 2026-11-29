@@ -81,7 +81,7 @@ def generate():
     (path / "values.tex").write_text(
         f"\\newcommand{{\\tokcut}}{{{detector['threshold']:.2f}}}\n"
         f"\\newcommand{{\\gatecut}}{{{m['gate']['threshold']:.2f}}}\n"
-        f"\\newcommand{{\\gateSent}}{{{methods['gated']['sentences_sent_to_model']:,}}}\n"
+        f"\\newcommand{{\\gateSent}}{{{methods['gated']['sentences_processed']:,}}}\n"
         f"\\newcommand{{\\detSize}}{{{det['bytes'] / 1e6:.1f}}}\n"
         f"\\newcommand{{\\corSize}}{{{cor['bytes'] / 1e6:.1f}}}\n"
         f"\\newcommand{{\\detAgree}}{{{pct(det['word_label_agreement_05'])}\\%}}\n"
@@ -104,7 +104,7 @@ def generate():
         encoding="utf-8",
     )
     if site.is_dir():
-        dump({"methods": methods}, site / "data.json")
+        dump({"methods": methods, "detector": detector["bea"]}, site / "data.json")
         dump({"token": detector["threshold"], "gate": m["gate"]["threshold"]}, site / "thresholds.json")
 
 

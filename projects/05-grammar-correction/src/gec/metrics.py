@@ -81,7 +81,7 @@ def correction(rows, predictions, hypotheses, mask=None):
         "clean": clean,
         "clean_changed": rewritten,
         "sentences": len(rows),
-        "sentences_sent_to_model": processed,
+        "sentences_processed": processed,
         "types": {kind: prf(*cnt) for kind, cnt in types.items()},
     }
 

@@ -1,0 +1,30 @@
+{
+  "task": "detect",
+  "base": "google/electra-small-discriminator",
+  "train": 18000,
+  "validation": 1200,
+  "seed": 5,
+  "batch": 24,
+  "lr": 0.0004,
+  "device": "cuda",
+  "precision": "bf16 autocast",
+  "seconds": 181,
+  "vram_mib": 772,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.29010557527343434,
+      "val_loss": 0.2687058976929384
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.233512580084304,
+      "val_loss": 0.25121758338266204
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.17635738173748056,
+      "val_loss": 0.2583736024320025
+    }
+  ]
+}

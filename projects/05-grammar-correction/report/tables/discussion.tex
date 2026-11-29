@@ -1,0 +1,12 @@
+Fine-tuning raised BEA $F_{0.5}$ from 49.5 to 50.6, mostly through higher recall, and raised JFLEG
+GLEU from 59.9 to 60.2. Adding the gate raised edit precision from 54.4\% to 56.2\% and lowered recall
+from 39.5\% to 34.2\%. BEA $F_{0.5}$ fell to 49.8 and JFLEG GLEU fell to 59.0. The gate changed
+110 of 1,565 clean sentences, down from 272, while sending about half of the development sentences
+to the corrector. I use it as the cautious demo default. The all-sentence mode gives the user access
+to the higher-recall setting.
+
+Spelling benefited from the precision shift, reaching 73.1\% precision and 68.9 $F_{0.5}$. Determiner
+recall fell from 50.4\% to 42.5\%, and preposition recall fell from 39.3\% to 30.7\%. Missing words
+can be hard to signal with a neighbouring token, especially when the surrounding phrase looks normal.
+Tense edits also lost recall. This is a sentence-level filter, so it cannot distinguish a correctable
+edit from a misleading rewrite inside a sentence it passes.

@@ -1,0 +1,8 @@
+{
+  "sentences": 64,
+  "words": 1337,
+  "bytes": 13981741,
+  "word_label_agreement_05": 0.9932685115931189,
+  "probability_mae": 0.009892161004245281,
+  "median_ms": 8.16
+}

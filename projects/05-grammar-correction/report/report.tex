@@ -6,6 +6,9 @@
 \setlength{\parskip}{0.45em}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
+\makeatletter
+\let\inputtable\@@input
+\makeatother
 \title{Grammar Error Detection and Correction\\with ELECTRA and T5}
 \author{Manas Pandya\\[0.2em]\small NLP \& CV Lab, Task 05}
 \date{November 2026}
@@ -116,7 +119,7 @@ the W\&I pairs.
 \toprule
 Model & Train size & Epochs & Batch & Learning rate & Minutes & Peak MiB \\
 \midrule
-\input{tables/training}
+\inputtable tables/training.tex
 \bottomrule
 \end{tabular}
 \caption{Training on one RTX 2050. Peak MiB measures PyTorch's reserved CUDA memory.}
@@ -152,7 +155,7 @@ sweep. The resulting thresholds are \tokcut{} for underlines and \gatecut{} for 
 \toprule
 Split & Token precision & Token recall & Token $F_{0.5}$ \\
 \midrule
-\input{tables/detection}
+\inputtable tables/detection.tex
 \bottomrule
 \end{tabular}
 \caption{Detector scores at the held-out cutoff, on a 0--100 scale.}
@@ -171,7 +174,7 @@ assignments and one- to four-gram matching.
 \toprule
 Method & Edit P & Edit R & $F_{0.5}$ & GLEU & Clean changed \\
 \midrule
-\input{tables/main}
+\inputtable tables/main.tex
 \bottomrule
 \end{tabular}
 \caption{Edit scores on BEA development and fluency on JFLEG test, on a 0--100 scale. Lower is better for changes to clean text.}
@@ -199,7 +202,7 @@ have been fixed. It also reduces opportunities for incorrect edits.
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 Type & Gold edits & P & R & $F_{0.5}$ & P & R & $F_{0.5}$ \\
 \midrule
-\input{tables/categories}
+\inputtable tables/categories.tex
 \bottomrule
 \end{tabular}
 \caption{The 12 most frequent ERRANT types by gold support. Counts combine insertions, replacements and deletions.}
@@ -213,7 +216,7 @@ Type & Gold edits & P & R & $F_{0.5}$ & P & R & $F_{0.5}$ \\
 \toprule
 Input & Quantized T5 Output \\
 \midrule
-\input{tables/examples}
+\inputtable tables/examples.tex
 \bottomrule
 \end{tabular}
 \caption{Five short examples. The T5 ran on all five here. The interactive gate can skip sentences.}
@@ -248,9 +251,9 @@ unmatched runs into patches on the original string, and attach labels with small
 can be wrong, especially for several changes in a row. The benchmark categories come from ERRANT.
 
 The project README gives the commands to download data, train both models, score predictions, export
-the graphs, and rebuild the report. The browser models are at
-\url{https://huggingface.co/manasrpandya/gec-detector-onnx} and
-\url{https://huggingface.co/manasrpandya/gec-corrector-onnx}.
+the graphs, and rebuild the report. The ONNX repositories are
+\href{https://huggingface.co/manasrpandya/gec-detector-onnx}{\texttt{gec-detector-onnx}} and
+\href{https://huggingface.co/manasrpandya/gec-corrector-onnx}{\texttt{gec-corrector-onnx}} on Hugging Face.
 
 \begingroup
 \small

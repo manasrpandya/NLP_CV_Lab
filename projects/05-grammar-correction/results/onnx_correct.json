@@ -1,0 +1,33 @@
+{
+  "sentences": 69,
+  "bytes": 94119994,
+  "sentence_agreement": 0.7971014492753623,
+  "median_ms": 115.36,
+  "examples": [
+    {
+      "source": "She go to school every day.",
+      "torch": "She goes to school every day.",
+      "onnx": "She goes to school every day."
+    },
+    {
+      "source": "Yesterday, I bought a apple and two orange.",
+      "torch": "Yesterday, I bought an apple and two oranges.",
+      "onnx": "Yesterday, I bought an apple and two oranges."
+    },
+    {
+      "source": "I recieved your mesage yesterday.",
+      "torch": "I received your message yesterday.",
+      "onnx": "I received your message yesterday."
+    },
+    {
+      "source": "He don't know when the meeting start.",
+      "torch": "He doesn't know when the meeting starts.",
+      "onnx": "He doesn't know when the meeting starts."
+    },
+    {
+      "source": "The library opens at nine on Saturdays.",
+      "torch": "The library opens at nine on Saturdays.",
+      "onnx": "The library opens at nine on Saturdays."
+    }
+  ]
+}

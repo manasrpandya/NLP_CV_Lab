@@ -4,14 +4,12 @@ from pathlib import Path
 
 import errant
 import spacy
-import torch
 from labcore import dump, load
 from tqdm import tqdm
 
 from gec.baseline import Rules
 from gec.data import Row, files, jfleg, rows, train_val
 from gec.metrics import annotate, corpus_gleu, correction, token_metrics
-from gec.models import generate, load_model, pretrained, scores
 
 limits = [round(i / 100, 3) for i in range(5, 100, 5)]
 
@@ -45,6 +43,11 @@ def infer(method, splits, args):
         rule = Rules()
         out = {k: [rule(r.source) for r in v] for k, v in splits.items()}
     else:
+        import torch
+
+        from gec.models import generate, load_model, pretrained, scores
+
+        torch.set_num_threads(2)
         task = "detect" if method == "detector" else "correct"
         name = {"detector": args.detector, "pretrained": pretrained, "tuned": args.corrector}[method]
         tok, mdl = load_model(name, task, args.device)
@@ -163,7 +166,6 @@ def main():
     ap.add_argument("--seed", type=int, default=5)
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args()
-    torch.set_num_threads(2)
     splits = evaluation_data(args.seed)
     if args.method == "score":
         score(splits, args)

@@ -9,6 +9,13 @@ an ELECTRA-small tagger marks words that may need fixing. a T5-small corrector r
 BEA-2019 development (4,384 sentences), JFLEG test (747 sentences), and clean text (BEA sentences with no annotated edits). scores are on a 0–100 scale.
 
 <!-- res -->
+| method | BEA precision | recall | F0.5 | JFLEG GLEU | clean changed |
+| --- | --- | --- | --- | --- | --- |
+| copy input | 0.0 | 0.0 | 0.0 | 40.7 | 0.0 |
+| symspell + rules | 54.3 | 4.7 | 17.5 | 47.3 | 3.1 |
+| pretrained T5 | 54.6 | 36.0 | 49.5 | 59.9 | 19.6 |
+| fine-tuned T5 | 54.4 | 39.5 | 50.6 | 60.2 | 17.4 |
+| fine-tuned T5 + gate | 56.2 | 34.2 | 49.8 | 59.0 | 7.0 |
 <!-- /res -->
 
 the run configuration, edit counts, threshold sweeps and per-type precision, recall and F0.5 are in [results](results/). BEA development and JFLEG test stay out of training and threshold selection.
