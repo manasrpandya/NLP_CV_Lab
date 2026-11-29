@@ -1,0 +1,47 @@
+[
+  {
+    "file": "pushup.mp4",
+    "label": "push-ups",
+    "author": "Centers for Disease Control and Prevention",
+    "source": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm",
+    "license": "public domain (US government work)",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm#Licensing",
+    "changes": "trimmed, re-encoded and muted"
+  },
+  {
+    "file": "ride_bike.mp4",
+    "label": "tandem cycling",
+    "author": "Nesnad",
+    "source": "https://commons.wikimedia.org/wiki/File:Tandem_bicycle_-_Tokyo_-_20170505.webm",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "resized and muted"
+  },
+  {
+    "file": "pullup.mp4",
+    "label": "pull-ups",
+    "author": "Lance Cpl. Andrew Knight and Cpl. Saul Hernandez, U.S. Marine Corps",
+    "source": "https://commons.wikimedia.org/wiki/File:Get_Fit-_Proper_Pull-Up_Technique,_Marine_Corps_Air_Station,_Iwakuni,_Japan_2026_(B-ROLL)_(1017606).webm",
+    "license": "public domain (US government work)",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Get_Fit-_Proper_Pull-Up_Technique,_Marine_Corps_Air_Station,_Iwakuni,_Japan_2026_(B-ROLL)_(1017606).webm#Licensing",
+    "changes": "trimmed, resized and muted"
+  },
+  {
+    "file": "golf.mp4",
+    "label": "golf swing",
+    "author": "Nesnad",
+    "source": "https://commons.wikimedia.org/wiki/File:Golf_swing_practice_-_Kanagawa_-_slow_motion_-_2023_June_13.webm",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "trimmed, cropped, resized, sped up and muted"
+  },
+  {
+    "file": "shoot_ball.mp4",
+    "label": "basketball layup",
+    "author": "Frane Erčulj and Erik Štrumbelj",
+    "source": "https://commons.wikimedia.org/wiki/File:Basketball-Shot-Types-and-Shot-Success-in-Different-Levels-of-Competitive-Basketball-pone.0128885.s003.ogv",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "resized and muted"
+  }
+]
