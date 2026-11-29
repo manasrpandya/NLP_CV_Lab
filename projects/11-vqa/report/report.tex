@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter\let\tabin\@@input\makeatother
+\input{tables/stats}
+
+\title{Visual Question Answering with Multimodal Models}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 11}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/vqa}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/11-vqa}\\
+ONNX head \url{https://huggingface.co/manasrpandya/vqa-clip-head-onnx}
+\end{center}
+
+\section{Aim}
+A visual question answering model reads a question and an image together. The same photo might require
+a colour, a count or a yes/no decision, so a generic caption gives only part of what we need. We compared
+a question-only baseline, a small head trained on frozen CLIP embeddings, and three pretrained systems
+(ViLT, BLIP and SmolVLM). We wanted to see how much the frozen visual features help, how stable the
+answers are under human rephrasing, and what carries over to phone photos.
+
+Our CLIP head scored \ClipAcc\% on the sampled VQAv2 validation questions, up from \PriorAcc\% for the
+question prior. BLIP reached \BlipAcc\%. The browser uses the same architecture trained on quantized CLIP embeddings.
+It ranks answers from the learned vocabulary and lets us cover parts of the picture to see what changes.
+A second mode uses SmolVLM to write its own answer.
+
+\section{Background}
+VQAv2 pairs photos from MS COCO with open-ended questions and ten human answers per question
+\cite{vqav2,coco}. The collection was designed to reduce shortcuts from the question alone by finding
+visually different images with different answers to the same question. A question-only prior still makes
+a useful lower rung because questions such as \emph{How many} or \emph{Is there} imply a narrow range of answers.
+
+CLIP learns image and text encoders by pairing photos and text \cite{clip}. Those paired embeddings
+carry visual concepts, but training on captions gives CLIP no explicit way to answer a question.
+We train a classifier on top of the two embeddings. ViLT \cite{vilt} jointly reads image patches and
+text and predicts an answer from a vocabulary. BLIP \cite{blip} uses a question-conditioned decoder
+to generate an answer. SmolVLM-256M-Instruct \cite{smol} also generates text and can respond to
+an instruction. It is small enough to try in the browser.
+
+\newpage
+\section{Data and Sampling}
+We used seed 11 for the sampling and training runs. COCO images are identified by their numeric
+image IDs. For local training, we drew 4,000 image IDs from official VQAv2 train, assigned the first
+3,600 to training and the last 400 to development, and kept all questions tied to each selected image.
+This gives \TrainN{} training questions and \DevN{} development questions. The training and development
+sets have no shared images. We chose the answer vocabulary, fit the prior and trained the head using
+the training set. The development set was used for epoch selection and temperature fitting.
+
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Partition & Sampling unit & Questions \\
+\midrule
+VQAv2 train & 3,600 train images & \TrainN \\
+VQAv2 development & 400 train images & \DevN \\
+VQAv2 evaluation & \TestImages{} validation images & 512 \\
+VQA-Rephrasings & 128 validation originals with 3 variants each & 512 \\
+VizWiz validation & 160 rows from the first validation shard & 160 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Validation Questions and Rephrasings}
+The main evaluation is a uniform sample of 512 question rows from VQAv2 val. It contains \YesN{}
+yes/no, \NumN{} number and \OtherN{} other answers, using the annotation's answer type.
+For the separate wording test, we sampled 128 original VQAv2 validation questions that had all three
+human-written VQA-Rephrasings \cite{shah}, excluding images used in the main evaluation. We used
+the original human answers for all three variants.
+
+\subsection{Out-of-Domain Photos}
+VizWiz contains pictures and questions submitted by blind users using their phones \cite{vizwiz}.
+The photos can be blurred, rotated or poorly framed. Many ask for text on a label, menu or screen.
+We sampled 160 rows from the first 2018 validation parquet shard in the pinned public mirror, kept the
+ten human answers and included rows with no readable answer. In this sample, 72 questions have
+the \emph{unanswerable} answer type. The shard restriction keeps the image download manageable. The
+result describes the sampled shard, with more uncertainty for rare types, including just one number question.
+
+\subsection{Vocabulary Coverage}
+The head predicts one of the \Labels{} most frequent normalized training answers. Those answers
+cover \TrainVotes\% of all training votes, and \TrainRetained\% of training questions have at least one vote
+in the vocabulary. We retained the original ten answers for evaluation. The head gets zero credit when
+every possible answer in its vocabulary disagrees with the annotators.
+
+\newpage
+\section{Methods}
+\subsection{Question Prior}
+We count human answers by the first one to four words of the question, using training data alone.
+At test time we use the most frequent answer from the longest matching prefix with at least 15 training
+questions. For an unseen prefix we fall back to shorter ones and finally to the global most common
+answer. The prefix is derived from the question string, so the prior never needs answer type metadata
+at inference.
+
+\subsection{Frozen CLIP and Answer Head}
+We extract projected 512-dimensional image and text vectors from CLIP ViT-B/32. The image
+processor uses a 224-pixel centre crop and the text encoder accepts up to 77 tokens. We normalize
+the two vectors separately, scale each by $\sqrt{512}$, and concatenate them with their elementwise
+product. This gives a 1,536-dimensional input. A linear layer with 384 hidden units feeds layer
+normalization, GELU, 0.2 dropout and a final linear answer layer. There are \Weights{} trainable weights
+and biases. Frozen image features are cached once per unique image within a split.
+
+For answer $a$ in the vocabulary, the target $y_a$ is its vote count divided by ten. A question with
+no in-vocabulary votes supplies no loss. For the remaining questions we minimize
+\[
+\mathcal{L} = - \frac{\sum_i\sum_a y_{ia}\log p_{ia}}{\sum_i\sum_a y_{ia}}.
+\]
+Votes assigned to excluded classes contribute zero mass. This gives more weight to questions for
+which more of the reference votes can be represented. We used AdamW with learning rate $10^{-3}$,
+weight decay $10^{-2}$, batches of 256 and a cosine schedule over 24 epochs. Epoch \BestEpoch{} had
+the best development VQA accuracy. We fit a scalar temperature of \Temp{} on development votes and
+bake it into the exported logits. It rescales the answer distribution without changing its rank.
+
+\subsection{Pretrained References}
+ViLT uses \texttt{dandelin/vilt-b32-finetuned-vqa} with its highest-logit answer.
+BLIP uses \texttt{Salesforce/blip-vqa-base}, greedy decoding and a cap of 12 new tokens.
+The open reference is \texttt{HuggingFaceTB/SmolVLM-256M-Instruct}. It sees one 512-pixel
+image without tiling, the instruction \emph{Answer in a short phrase}, and up to 16 new tokens with
+greedy decoding. We did no additional fitting or answer extraction for these models. The main
+results score the generated strings using the VQA evaluator's rules.
+
+\subsection{Scoring}
+For each of the ten annotators, we leave out their answer and count matching votes among the other
+nine. The credit is the average of $\min(1,\text{matches}/3)$ over the ten choices \cite{vqaeval}.
+One to four matching votes give 0.3, 0.6, 0.9 and 1.0. We use the same scoring rule for VizWiz.
+The VQA evaluator applies its punctuation, digit and article rules when the references disagree.
+For the main sample, we report percentile intervals from 2,000 bootstrap replicates drawn by image.
+
+\newpage
+\section{VQAv2 Results}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Overall & Yes/no & Number & Other & Overall 95\% CI \\
+\midrule
+\tabin{tables/main.tex}
+\bottomrule
+\end{tabular}
+\captionof{table}{Official VQA accuracy in percent on 512 validation questions. Answer-type columns use
+the supplied annotations. Intervals resample validation images with replacement.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{figs/types.pdf}
+\captionof{figure}{Accuracy by answer type. Vertical scale is percentage credit from the ten annotators.}
+\end{center}
+
+The frozen head improved over the question prior by \ClipGain{} percentage points (paired 95\% interval
+\GainLo{} to \GainHi{}). To check how much the head uses images, we randomly permuted test image
+embeddings while keeping the question embeddings fixed. The score fell to \ShuffledAcc\%. There is
+still signal in the question wording, so this ablation measures sensitivity to incorrect images. With
+the head's fixed vocabulary and an oracle that picks whichever available answer earns most credit,
+the upper bound on the same questions is \OracleVocab\%. An oracle with all the human answers
+available can reach \OracleAll\%.
+
+ViLT and BLIP have been tuned for VQA. Their comparison with the head includes the effect of a
+larger training budget and different pretraining objectives. SmolVLM generated free-form text even
+with the short-phrase prompt. For example, answers sometimes end in a period or appear inside a
+full sentence. Removing terminal punctuation alone changes the official score from \SmolAcc\%
+to \SmolTrim\%. The table uses the raw-generation result.
+
+\newpage
+\section{Wording Changes and Domain Shift}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & VizWiz & Original & Variants & Pair agree & All agree & All correct \\
+\midrule
+\tabin{tables/ood.tex}
+\bottomrule
+\end{tabular}
+\captionof{table}{VizWiz and human rephrasing scores in percent. All rephrasing columns use the 128
+held-out groups of four. All-four correctness requires at least 0.6 VQA credit on every question.}
+\end{center}
+
+Pair agreement compares each normalized variant prediction with the normalized original prediction.
+All-agree counts groups where all four predictions are identical after normalization. Both measures
+can give credit to a consistently wrong model, so we also report the fraction of groups with all four
+answers correct by the stated threshold. The variant accuracy averages the three human rewrites
+per group. The original accuracy uses the same groups, so the accuracy difference holds the images fixed.
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{figs/robustness.pdf}
+\captionof{figure}{VQAv2 accuracy, VizWiz accuracy and all-four correctness on the rephrasing set.}
+\end{center}
+
+The large decline on VizWiz is common across the ladder. There are many questions about tiny text,
+including requests to read brand names and screen messages. Some questions have no visible answer.
+The answers \emph{yes}, \emph{no} and broad object names may work as training priors on COCO, but they
+help less when the user asks for a specific item of text. A model that can signal when an answer is
+unavailable could do better here. We did no rejection tuning on VizWiz.
+
+\newpage
+\section{Image Regions and Failures}
+\begin{center}
+\includegraphics[width=.91\linewidth]{figs/occlusion.pdf}
+\captionof{figure}{Grad-CAM for the first question and occlusion maps for two questions on each photo.
+Each occlusion square is masked separately at the processor mean. Brighter squares indicate a larger
+drop in the chosen answer logit. The colour scale is local to each map. Photos by Stefan van der Walt and Rachel
+Michetti, both CC0, from scikit-image.}
+\end{center}
+
+The Grad-CAM map uses gradients of the PyTorch head’s chosen logit at the input of CLIP’s last vision
+attention block. The occlusion maps measure what happens when a region is hidden by itself. They can change when
+we change the question and can be blank if none of the nine masks lowers the chosen logit. The
+square grid is coarse, so a box may contain useful pixels together with unrelated background.
+SmolVLM highlights regions where a mask changes its decoded text. A synonym or wording
+change can light a square in that mode.
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/failures.pdf}
+\captionof{figure}{Four VizWiz cases involving layout, reading a book cover, blur and text on a menu.
+Votes gives the most common human answer and its count. Brackets show the credit awarded to
+each prediction. Photos from the VizWiz Grand Challenge validation set, CC BY 4.0.}
+\end{center}
+
+\newpage
+\section{Runtime and Export}
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Parameters (M) & Size (MB) & p50 (ms) & p90 (ms) \\
+\midrule
+\tabin{tables/speed.tex}
+\bottomrule
+\end{tabular}
+\captionof{table}{Warm batch-one time including preprocessing and answer decoding, excluding image
+file I/O and model loading. There were five warm-ups and 32 timed examples. PyTorch vision runs
+used a GeForce RTX 2050. The prior and the ONNX bench used a Ryzen 5 5500H CPU. Model size
+is estimated at four bytes per parameter, except for the ONNX row, which gives actual graph sizes.
+SmolVLM inference used FP16.}
+\end{center}
+
+The trainable head weighs \HeadMB{} MB in ONNX. The fast browser mode also loads two existing
+quantized CLIP encoders (\OnnxMB{} MB together with the head, excluding tokenizers).
+A direct transfer of the original head to the quantized encoders gave \TransferAcc\% accuracy. Fitting
+a second head on frozen quantized features, using the same training and development sets, gave
+\QuantAcc\% accuracy and \QuantAgreement\% top-answer agreement with the PyTorch run. The
+maximum export logit error for this browser head was \ParityError{} with same-embedding inputs.
+The site checks for a WebGPU adapter and falls back to WebAssembly. All processing runs in a
+worker. The fast score is a probability across the learned answer list, so an unseen answer cannot
+appear even if no candidate is a good fit.
+
+\section{Reproduction}
+From the project folder, install with \texttt{uv sync}. Run \texttt{uv run python -m vqa.data} to
+download the seeded splits. Run \texttt{vqa.train}, \texttt{vqa.export}, then \texttt{vqa.evaluate} for each
+method using \texttt{uv run python -m}. The README lists the individual commands and lock paths.
+Follow the README to fit the browser head and run \texttt{vqa.quantized}, \texttt{vqa.tables} and \texttt{vqa.figs}. Compile
+with \texttt{tectonic report.tex} inside \texttt{report/}. Model revisions are in the source.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{vqav2} Y. Goyal et al. Making the V in VQA Matter. CVPR, 2017.
+  \url{https://arxiv.org/abs/1612.00837}.
+\bibitem{coco} T.-Y. Lin et al. Microsoft COCO. ECCV, 2014. \url{https://arxiv.org/abs/1405.0312}.
+\bibitem{clip} A. Radford et al. Learning Transferable Visual Models From Natural Language
+  Supervision. ICML, 2021. \url{https://proceedings.mlr.press/v139/radford21a.html}.
+\bibitem{vilt} W. Kim, B. Son and I. Kim. ViLT. ICML, 2021. \url{https://arxiv.org/abs/2102.03334}.
+\bibitem{blip} J. Li et al. BLIP. ICML, 2022. \url{https://arxiv.org/abs/2201.12086}.
+\bibitem{smol} Hugging Face TB Research. SmolVLM-256M-Instruct model card.
+  \url{https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct}.
+\bibitem{shah} M. Shah et al. Cycle-Consistency for Robust Visual Question Answering. CVPR, 2019.
+  \url{https://facebookresearch.github.io/VQA-Rephrasings/}.
+\bibitem{vizwiz} D. Gurari et al. VizWiz Grand Challenge. CVPR, 2018.
+  \url{https://vizwiz.org/tasks-and-datasets/vqa/}.
+\bibitem{vqaeval} VQA Team. VQA evaluation tools. \url{https://github.com/GT-Vision-Lab/VQA}.
+\end{thebibliography}
+\end{document}
