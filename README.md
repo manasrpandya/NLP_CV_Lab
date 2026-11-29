@@ -20,7 +20,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 11 | visual question answering | todo | | |
 | 12 | table detection & extraction | live | [pdf](projects/12-table-extraction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/table-extraction) |
 | 13 | signboard text recognition & translation | live | [pdf](projects/13-signboard-ocr/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/signboard-ocr) |
-| 14 | product recognition & description | todo | | |
+| 14 | product recognition & description | live | [pdf](projects/14-product-recognition/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/product-recognition) |
 | 15 | multimodal sentiment analysis | live | [pdf](projects/15-multimodal-sentiment/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/multimodal-sentiment) |
 
 ## layout

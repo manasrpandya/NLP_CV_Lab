@@ -133,8 +133,8 @@ export const projs: proj[] = [
     slug: "product-recognition",
     title: "product recognition & description",
     area: "multi",
-    blurb: "recognise a product and write a description.",
-    status: "todo",
+    blurb: "identify fashion items, find similar products and draft a listing.",
+    status: "live",
   },
 
   {
