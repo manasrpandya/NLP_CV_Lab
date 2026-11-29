@@ -57,13 +57,17 @@ class Head(nn.Module):
     def __init__(self, k):
         super().__init__()
         self.layers = nn.Sequential(
-            nn.Linear(1536, 384), nn.LayerNorm(384), nn.GELU(), nn.Dropout(0.2), nn.Linear(384, k),
+            nn.Linear(1536, 384),
+            nn.LayerNorm(384),
+            nn.GELU(),
+            nn.Dropout(0.2),
+            nn.Linear(384, k),
         )
         self.register_buffer("temperature", torch.ones(()))
 
     def forward(self, image, text):
-        image = f.normalize(image) * 512 ** 0.5
-        text = f.normalize(text) * 512 ** 0.5
+        image = f.normalize(image) * 512**0.5
+        text = f.normalize(text) * 512**0.5
         return self.layers(torch.cat([image, text, image * text], dim=-1)) / self.temperature
 
 
@@ -74,8 +78,12 @@ def occlusion(enc, head, im, question, side=3):
     height, width = px.shape[-2:]
     for i in range(side * side):
         row, col = divmod(i, side)
-        x[i + 1, :, row * height // side:(row + 1) * height // side,
-          col * width // side:(col + 1) * width // side] = 0
+        x[
+            i + 1,
+            :,
+            row * height // side : (row + 1) * height // side,
+            col * width // side : (col + 1) * width // side,
+        ] = 0
     image = enc.vision(x)
     text = enc.text([question]).expand(len(x), -1)
     logits = head(image, text)

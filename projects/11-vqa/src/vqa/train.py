@@ -3,10 +3,9 @@ from collections import Counter
 from pathlib import Path
 
 import torch
+from labcore import dev, dump, seed_all
 from torch.nn import functional as f
 from tqdm import tqdm
-
-from labcore import dev, dump, seed_all
 
 from .clip import Encoder, Head
 from .data import read_split, seed
@@ -89,16 +88,21 @@ def fit(root, cache, out, k, epochs):
         head.temperature.copy_(ts[torch.stack(nll).argmin()])
     torch.save(head.state_dict(), out / "head.pt")
     dump(labels, out / "labels.json")
-    dump({
-        "train_n": len(rows), "dev_n": len(valid), "labels": len(labels),
-        "train_retained": len(sel) / len(rows),
-        "train_vote_coverage": y.sum(-1).mean().item(),
-        "dev_vote_coverage": vy.sum(-1).mean().item(),
-        "temperature": head.temperature.item(),
-        "selected_epoch": max(hist, key=lambda row: row["dev_acc"])["epoch"],
-        "history": hist,
-        "params": sum(p.numel() for p in head.parameters()),
-    }, out / "train.json")
+    dump(
+        {
+            "train_n": len(rows),
+            "dev_n": len(valid),
+            "labels": len(labels),
+            "train_retained": len(sel) / len(rows),
+            "train_vote_coverage": y.sum(-1).mean().item(),
+            "dev_vote_coverage": vy.sum(-1).mean().item(),
+            "temperature": head.temperature.item(),
+            "selected_epoch": max(hist, key=lambda row: row["dev_acc"])["epoch"],
+            "history": hist,
+            "params": sum(p.numel() for p in head.parameters()),
+        },
+        out / "train.json",
+    )
 
 
 def main():

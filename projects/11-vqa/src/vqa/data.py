@@ -10,10 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
+from labcore import dump, load
 from PIL import Image
 from tqdm import tqdm
-
-from labcore import dump, load
 
 vqa_url = "https://s3.amazonaws.com/cvmlp/vqa/mscoco/vqa"
 coco_url = "https://s3.amazonaws.com/images.cocodataset.org"
@@ -41,7 +40,7 @@ def fetch(url, p):
             tmp.unlink(missing_ok=True)
             if attempt == 3:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(2**attempt)
 
 
 def coco_rows(root, split):
@@ -93,7 +92,20 @@ def viz_rows(root, n):
     rows = []
     offset = 0
     cols = parquet.schema_arrow.names
-    selected = [x for x in ("image", "question", "answers", "answer_type", "answerable", "filename", "category", "question_id") if x in cols]
+    selected = [
+        x
+        for x in (
+            "image",
+            "question",
+            "answers",
+            "answer_type",
+            "answerable",
+            "filename",
+            "category",
+            "question_id",
+        )
+        if x in cols
+    ]
     for batch in parquet.iter_batches(batch_size=24, columns=selected):
         for i, row in enumerate(batch.to_pylist(), offset):
             if i not in indices:
@@ -108,14 +120,16 @@ def viz_rows(root, n):
                 answers = row["answers"]["answer"]
             else:
                 answers = [a["answer"] if isinstance(a, dict) else a for a in row["answers"]]
-            rows.append({
-                "id": row.get("question_id") or f"viz-{i}",
-                "image": rel,
-                "question": row["question"],
-                "type": row.get("answer_type") or row.get("category") or "other",
-                "answers": answers,
-                "answerable": row.get("answerable"),
-            })
+            rows.append(
+                {
+                    "id": row.get("question_id") or f"viz-{i}",
+                    "image": rel,
+                    "question": row["question"],
+                    "type": row.get("answer_type") or row.get("category") or "other",
+                    "answers": answers,
+                    "answerable": row.get("answerable"),
+                }
+            )
         offset += batch.num_rows
     return rows
 
@@ -132,8 +146,9 @@ def prepare(root, n_train, n_dev, n_eval, n_rep, n_viz, workers, split="all"):
         rows = coco_rows(root, "train")
         ids = rng.sample(sorted({x["image_id"] for x in rows}), n_train + n_dev)
         train, valid = set(ids[:n_train]), set(ids[n_train:])
-        splits.update(train=[r for r in rows if r["image_id"] in train],
-                      dev=[r for r in rows if r["image_id"] in valid])
+        splits.update(
+            train=[r for r in rows if r["image_id"] in train], dev=[r for r in rows if r["image_id"] in valid]
+        )
         del rows
     if split in ("all", "eval"):
         rows = coco_rows(root, "val")
@@ -146,6 +161,7 @@ def prepare(root, n_train, n_dev, n_eval, n_rep, n_viz, workers, split="all"):
         del rows
     images = sorted({r["image"] for rows in splits.values() for r in rows})
     if images:
+
         def fetch_image(rel):
             fetch(f"{coco_url}/{rel}", root / rel)
 
@@ -165,7 +181,8 @@ def read_split(root, name):
     if name == "rephrased":
         return [
             dict(r, id=f"{r['id']}/{i}", group=r["id"], variant=i, question=q)
-            for r in rows for i, q in enumerate([r["question"], *r["rephrasings"]])
+            for r in rows
+            for i, q in enumerate([r["question"], *r["rephrasings"]])
         ]
     return rows
 
@@ -181,8 +198,16 @@ def main():
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--split", choices=("all", "train", "eval", "viz"), default="all")
     args = p.parse_args()
-    prepare(args.data, args.train_images, args.dev_images, args.eval_questions,
-            args.rephrased_groups, args.viz_questions, args.workers, args.split)
+    prepare(
+        args.data,
+        args.train_images,
+        args.dev_images,
+        args.eval_questions,
+        args.rephrased_groups,
+        args.viz_questions,
+        args.workers,
+        args.split,
+    )
 
 
 if __name__ == "__main__":
