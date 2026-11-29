@@ -88,8 +88,8 @@ export const projs: proj[] = [
     slug: "activity-recognition",
     title: "human activity recognition",
     area: "cv",
-    blurb: "classify actions from video frames.",
-    status: "todo",
+    blurb: "recognise actions in short clips and see which frames shaped the prediction.",
+    status: "live",
   },
 
   {

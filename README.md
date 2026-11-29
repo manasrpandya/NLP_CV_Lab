@@ -15,7 +15,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 06 | text emotion classification | live | [pdf](projects/06-emotion-classification/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/emotion-classification) |
 | 07 | bilateral image denoising | live | [pdf](projects/07-bilateral-denoising/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/bilateral-denoising) |
 | 08 | eye detection & facial landmarks | live | [pdf](projects/08-facial-landmarks/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/facial-landmarks) |
-| 09 | human activity recognition | todo | | |
+| 09 | human activity recognition | live | [pdf](projects/09-activity-recognition/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/activity-recognition) |
 | 10 | vehicle detection & counting | todo | | |
 | 11 | visual question answering | todo | | |
 | 12 | table detection & extraction | live | [pdf](projects/12-table-extraction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/table-extraction) |
