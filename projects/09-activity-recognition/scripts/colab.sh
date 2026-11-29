@@ -27,25 +27,25 @@ push() {
 if [[ ! -f runs/features/encoder.json ]]; then
   "$py" -m har.data
   "$py" -m har.extract
-  push features
 fi
+push features
 
 if [[ ! -f runs/trained/summary.json ]]; then
   "$py" -m har.train
-  push trained
 fi
+push trained
 
 for key in clip videomae; do
   if [[ ! -f "runs/references/$key.json" ]]; then
     [[ -f data/manifest.json ]] || "$py" -m har.data
     "$py" -m har.references "$key"
-    push "references/$key.json"
   fi
+  push "references/$key.json"
 done
 
 if [[ ! -f runs/onnx/parity.json ]]; then
   "$py" -m har.export
-  push onnx
 fi
+push onnx
 
 "$py" -m har.results
