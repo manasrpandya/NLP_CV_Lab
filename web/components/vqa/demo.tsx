@@ -6,7 +6,7 @@ import { side, type Ask, type Mode, type Reply } from "@/lib/vqa/protocol";
 
 const samples = [
   { key: "chelsea", name: "cat", alt: "a tabby cat looking past the camera",
-    questions: ["is this a cat?", "what animal is pictured?", "how many cats are there?"] },
+    questions: ["what animal is this?", "is this a cat?", "how many cats are there?"] },
   { key: "coffee", name: "coffee", alt: "a cup of coffee on a wooden table",
     questions: ["what is in the cup?", "what is the table made of?", "is there a spoon?"] },
   { key: "astronaut", name: "astronaut", alt: "an astronaut in an orange suit",

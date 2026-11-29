@@ -27,6 +27,8 @@ ablation and ONNX scores.
 adding the image helped overall, especially on the `other` questions. shuffling the test images
 dropped CLIP from 41.9% to 30.9%. on VizWiz the head scored 7.6%, below the question prior.
 the broad vocabulary and phone-photo reading tasks were a difficult shift for all five models.
+the 2.96 MB browser head scored 41.5% with 8-bit CLIP encoders, compared with 34.0% when using
+the original head with those encoders.
 
 ## reproduce
 
