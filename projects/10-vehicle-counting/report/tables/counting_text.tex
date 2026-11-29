@@ -1,0 +1,6 @@
+The traffic model missed the total by one vehicle per clip on average, versus five for COCO
+and three for MOG2. In MVI 39501 the COCO detector counted 33 crossings against 15 labelled
+crossings. The traffic model counted 13 and had four ID switches in that window versus 92 for
+COCO. MOG2 recorded fewer switches overall than the traffic model, but many vehicles had
+no matched track to switch from. In MVI 40701 both neural totals were exact while their
+per-class bins still disagreed with the reference.

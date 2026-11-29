@@ -18,7 +18,9 @@ def pixels(im):
 def model(pretrained=True):
     from transformers import RTDetrForObjectDetection
 
-    mdl = RTDetrForObjectDetection.from_pretrained(base_model, revision=base_revision, disable_custom_kernels=True)
+    mdl = RTDetrForObjectDetection.from_pretrained(
+        base_model, revision=base_revision, disable_custom_kernels=True
+    )
     if not pretrained:
         # start the four rows from their closest COCO categories
         import torch

@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{2em}
+
+\title{Vehicle Detection and Counting from Traffic Video}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 10}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Live demo: \url{https://nlp-cv-lab.vercel.app/p/vehicle-counting}\\
+Code: \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/10-vehicle-counting}\\
+Model: \url{https://huggingface.co/manasrpandya/traffic-det-onnx}
+\end{center}
+
+\section{Aim}
+I wanted to count vehicles across a line, and measure how far the count was from the labelled
+trajectories. A detector can draw convincing boxes while missing a vehicle at the one moment that
+matters for counting. It can also draw boxes on both sides of a line but give them two different
+track IDs. I compared motion segmentation, an off-the-shelf RT-DETR detector, and the same detector
+adapted to traffic footage. All three feed the same tracker and crossing rule.
+
+\section{Data}
+UA-DETRAC provides boxes, persistent vehicle IDs, occlusion regions and scene attributes
+for fixed-view traffic cameras \cite{detrac}. I downloaded frames and the original XML annotations
+from the Hugging Face mirror \cite{mirror}. Training and validation use different sequences from
+the official training split. Four sequences from the official test split cover sunny, cloudy and
+night views. I kept full trajectories for the reference count. The detector and tracker see every
+fourth frame in each test window.
+
+\begin{center}
+\input{tables/data.tex}
+\captionof{table}{Sequence splits and annotated box counts in the frames seen by the detectors.}
+\end{center}
+
+The original four types are car, bus, van and other. The other category includes trucks, tankers and
+other vehicle types \cite{detrac}. I use it as the truck proxy (truck*) throughout the experiment.
+The train and validation sets sample every seventh available frame, capped at 235 per sequence.
+Test windows are frames 101--500 inclusive, which cover 16 seconds at 25 fps. I picked the night
+sequence with a complete window in the mirror. The selected IDs, label counts and protocol are stored
+in \texttt{results/data.json} and \texttt{results/eval.json}.
+
+\clearpage
+\section{Detection Methods}
+\subsection{Background Subtraction and Blobs}
+I used OpenCV MOG2 \cite{mog2} to learn a per-pixel background, with history 120, variance threshold
+24 and learning rate 0.012 per sampled frame. A $5\times5$ elliptical opening removes speckles and a
+closing fills small gaps. Connected components give boxes, and the fraction of the box covered by
+foreground gives a ranking score. I discarded tiny components and components whose box occupied more
+than 22\% of the picture. For a four-class comparison I classified long wide blobs as buses, tall
+blobs as trucks or vans, and remaining blobs as cars. These rules depend on perspective and have no
+information about vehicle appearance. MOG2 starts cold at the start of each test window.
+
+\subsection{Pretrained RT-DETR}
+The neural baseline is Peking University's RT-DETR R18 checkpoint trained on COCO, under Apache 2.0
+\cite{rtdetr,checkpoint}. The backbone extracts image features, a hybrid encoder combines them and
+the decoder refines an initial set of queries into boxes. Each image is resized directly to
+$320\times320$ and scaled to RGB floats in $[0,1]$. I keep the car, bus and truck scores from COCO.
+COCO has no dedicated van category, so this detector produces no van predictions. I take the most
+likely supported category per query and keep at most 100 boxes ranked by sigmoid score.
+
+\subsection{Traffic Fine-Tuning}
+I initialized the new head from the COCO car, bus, truck and car rows, in that order, with a lower
+initial bias for vans. I applied the same row mapping to the denoising embeddings. I froze the
+backbone and kept its batch-normalization statistics fixed, then trained the rest of the network on the
+six traffic training sequences. The setup was FP32 on an RTX 2050, batch size four, AdamW at
+$1.5\times10^{-4}$, cosine decay and random horizontal flips. RT-DETR uses matched boxes and labels
+to train the localization and classification heads. Validation uses the same objective without the
+training-only denoising queries. I selected the checkpoint with the lowest validation loss.
+
+\begin{center}
+\includegraphics[width=0.83\linewidth]{figs/training.pdf}
+\captionof{figure}{Mean objective over five epochs. The dotted line marks the checkpoint used for testing.}
+\end{center}
+
+\clearpage
+\section{Tracking and Line Crossings}
+I used a constant-velocity box tracker with ideas from SORT \cite{sort} and ByteTrack \cite{byte}.
+Each track stores its last observed box and an exponential average of box velocity. First it greedily
+matches predicted boxes against detections scoring at least 0.30. A second pass attempts to recover
+unused tracks with boxes scoring at least 0.12. The second pass has a stricter overlap gate (0.28
+versus 0.18). I apply a small cost to mismatched classes while allowing matches across classes. Only
+high-score detections can start tracks. Missed tracks can return within 0.8 seconds and labels are
+chosen by a running confidence-weighted vote. This implementation uses no image appearance features.
+
+\subsection{Counting Rule}
+For each box, I use the bottom centre $p$ as a point on the road. With counting segment endpoints
+$a$ and $b$, I compute the signed distance in normalized image coordinates
+\[
+    d(p) = \frac{(b_x-a_x)(p_y-a_y)-(b_y-a_y)(p_x-a_x)}{\lVert b-a\rVert_2}.
+\]
+I keep the last point outside a narrow band around the line ($|d|\geq 0.008$). If the next stable
+point lies on the opposite side, I interpolate the intersection and check it falls on the drawn
+segment. This prevents a vehicle passing beyond one of the ends from being counted. The first valid
+crossing counts toward the new side and is assigned the track's current class. Two observations are
+required, and each track ID contributes at most one event.
+
+I drew preset lines across visible vehicle paths. The reference uses the same line geometry and
+band, with original XML IDs at 25 fps and the modal annotated class per ID in the window. Recording
+the reference events lets me compare when the counts diverge, as well as their final totals.
+
+\subsection{Evaluation}
+For detection I use the COCO-style 101-point precision-recall interpolation \cite{coco} and ten IoU
+thresholds from 0.50 to 0.95 in steps of 0.05. IoU is intersection area divided by union area.
+I compare predictions with the XML boxes on the sampled frames. A prediction with over half its area
+inside an ignored region is omitted from AP if it has no labelled match at 0.50 IoU. The tracker runs
+on the unmasked detections so it can also run on a clip with no supplied regions.
+
+The total count error is $|\hat{N}-N|$. Dividing by $N$ gives the absolute percentage error for that
+window. Their means across sequences are MAE and MAPE. I also report MAE across the eight direction
+and class bins so swapped labels and cancelling errors are visible. For ID switches, I match tracks
+to equally timed reference boxes by IoU using one-to-one assignment with a 0.50 gate, independent
+of class. A change from the last matched track ID is a switch, including reappearance after a gap.
+This is a subset experiment with one operating point for tracking.
+
+\clearpage
+\section{Detection Results}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{tables/ap.tex}
+\captionof{table}{Per-class AP50 / AP50:95 and their macro averages over the four classes.}
+\end{center}
+
+\input{tables/detection_text.tex}
+
+\begin{center}
+\includegraphics[width=0.98\linewidth]{figs/pr.pdf}
+\captionof{figure}{Precision-recall curves for each vehicle type at 0.50 IoU. The van line for COCO sits
+at zero since it has no van output.}
+\end{center}
+
+Foreground subtraction finds changes from the learned scene. Headlights, reflections, moving shadows
+and slight camera shake are also changes. Closing the mask can join vehicles into one component when
+they are close together. This explains why a blob can look plausible yet have low IoU with every
+labelled box. The neural detectors can assign boxes to separate objects, including objects moving
+slowly enough to blend into MOG2's background.
+
+\clearpage
+\section{Counting Results}
+\begin{center}
+\small
+\input{tables/summary.tex}
+\captionof{table}{Count errors across test windows. A bin is one vehicle type and crossing direction.}
+\end{center}
+
+\input{tables/counting_text.tex}
+
+\begin{center}
+\small
+\input{tables/counts.tex}
+\captionof{table}{Window totals, absolute errors, percentage errors and ID switches.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.76\linewidth]{figs/crossings.pdf}
+\captionof{figure}{Cumulative counts on the original clip clock. The first frame is time zero.}
+\end{center}
+
+\clearpage
+\subsection{Directions and Failure Cases}
+\begin{center}
+\small
+\input{tables/direction.tex}
+\captionof{table}{Traffic RT-DETR prediction / reference for each direction and class. $+$ means
+moving onto the positive side of the preset line.}
+\end{center}
+
+The total can look right when one well-detected vehicle is counted twice and another is missed.
+Direction and class bins expose some of those cancellations. An ID switch can leave the count
+unchanged if it happens after the vehicle is already clear of the line, or lose a crossing when the
+replacement ID has no observation on the previous side. Vehicles already on the line when the clip
+starts may never be observed on both sides. The same geometric limitation applies to the reference.
+
+\begin{center}
+\includegraphics[width=\linewidth]{figs/failures.pdf}
+\captionof{figure}{Failure frames. Green outlines show live traffic-model tracks. Red outlines mark
+labelled vehicles without a class-correct live track at 0.50 IoU. The daytime frame highlights one
+heavily occluded box. The night frame shows all such misses at that timestamp.}
+\end{center}
+
+In the daytime example, occlusion hides the evidence needed to start or keep a distinct track.
+At night, dark bodywork and bright lamps make box boundaries harder to localize. A larger model input
+would preserve more detail from small vehicles but would increase browser inference time. Because
+the windows are short and the rare classes have little support, the results should be read as a
+comparison on these clips. Longer videos, additional cameras and more rare-class labels would
+show how stable the counts are in other conditions.
+
+\clearpage
+\section{ONNX and Browser Demo}
+The export takes a fixed $1\times3\times320\times320$ FP32 input and returns four logits and
+normalized centre-size coordinates for each query. To compare PyTorch and ONNX Runtime, I match the
+query outputs across runtimes, since almost tied encoder queries can exchange order. There is no
+tracking state in the graph. I used ONNX Runtime on CPU for the parity and latency check below.
+
+\begin{center}
+\small
+\input{tables/export.tex}
+\captionof{table}{Single-frame ONNX export and CPU timing over two frames per test sequence.}
+\end{center}
+
+\begin{center}
+\small
+\input{tables/cost.tex}
+\captionof{table}{Offline detector time per frame. RT-DETR used an RTX 2050 in batches of four, and MOG2 ran on CPU.
+Numbers include detection preprocessing and decoding but exclude JPEG reads and tracking.}
+\end{center}
+
+The browser downloads the selected model and runs it in a worker. It checks for a usable WebGPU
+adapter and can run on the CPU with WebAssembly. The general-purpose browser option uses the
+published quantized ONNX conversion \cite{community}. The traffic option uses the FP32 export.
+The browser analyzes an image roughly every 0.15--0.16 seconds of clip time. If inference takes
+longer, playback slows and one request stays in flight. Boxes and direction counters are updated after
+each analyzed frame. Clip compression, quantization of the general model and frame timing can shift
+the browser counts from the offline numbers.
+
+\section{Reproducing the Experiment}
+In the project folder, run \texttt{uv sync} with Python 3.12 and then the following commands.
+The final command compiles the report from its generated tables and plots.
+\begin{verbatim}
+uv run python -m veh.data
+uv run python -m veh.train
+uv run python -m veh.evaluate
+uv run python -m veh.export
+uv run python -m veh.tables
+uv run python -m veh.figs
+(cd report && tectonic report.tex)
+\end{verbatim}
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{detrac} L. Wen et al. UA-DETRAC: A New Benchmark and Protocol for Multi-Object
+Detection and Tracking. \emph{Computer Vision and Image Understanding}, 2020.
+\url{https://doi.org/10.1016/j.cviu.2020.102907}
+\bibitem{mirror} kalyan1729. Traffic Management Dataset (Bengaluru CCTV + UA-DETRAC).
+Hugging Face dataset mirror, marked CC BY 4.0. Demo clips are trimmed and re-encoded.
+\url{https://huggingface.co/datasets/kalyan1729/trafficmanagementdataset}
+\bibitem{mog2} Z. Zivkovic. Improved Adaptive Gaussian Mixture Model for Background
+Subtraction. \emph{ICPR}, 2004.
+\url{https://doi.org/10.1109/ICPR.2004.1333992}
+\bibitem{rtdetr} Y. Zhao et al. DETRs Beat YOLOs on Real-Time Object Detection.
+\emph{CVPR}, 2024. \url{https://arxiv.org/abs/2304.08069}
+\bibitem{checkpoint} Peking University. RT-DETR R18-vd checkpoint, Apache 2.0.
+\url{https://huggingface.co/PekingU/rtdetr_r18vd}
+\bibitem{sort} A. Bewley et al. Simple Online and Realtime Tracking.
+\emph{ICIP}, 2016. \url{https://arxiv.org/abs/1602.00763}
+\bibitem{byte} Y. Zhang et al. ByteTrack: Multi-Object Tracking by Associating Every Detection
+Box. \emph{ECCV}, 2022. \url{https://arxiv.org/abs/2110.06864}
+\bibitem{coco} COCO API. Bounding box evaluation implementation.
+\url{https://github.com/cocodataset/cocoapi/blob/master/PythonAPI/pycocotools/cocoeval.py}
+\bibitem{community} ONNX Community. RT-DETR R18-vd ONNX conversion.
+\url{https://huggingface.co/onnx-community/rtdetr_r18vd}
+\end{thebibliography}
+\end{document}

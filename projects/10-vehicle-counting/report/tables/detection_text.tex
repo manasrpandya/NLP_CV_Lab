@@ -1,0 +1,5 @@
+Fine-tuning raised AP50 from 0.430 to 0.460 and AP50:95 from 0.241 to 0.323.
+The gain came from cars and buses. Truck-proxy AP50:95 fell from 0.284 to 0.231.
+The tuning set had 52 truck-proxy boxes, and the validation split had zero. Van AP was zero in both
+models. The traffic head has a van output, but no van prediction matched the van
+annotations at 0.50 IoU. A large part of the car/van boundary remains unresolved in these cameras.

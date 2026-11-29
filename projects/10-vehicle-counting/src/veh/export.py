@@ -8,8 +8,8 @@ import onnx
 import onnxruntime as ort
 import torch
 from huggingface_hub import HfApi
-from scipy.optimize import linear_sum_assignment
 from labcore import dump
+from scipy.optimize import linear_sum_assignment
 from torch import nn
 
 from veh.data import classes, frame_ids, img_path, test

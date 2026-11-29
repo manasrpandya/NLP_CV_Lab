@@ -97,7 +97,9 @@ def frame_ids(root, seq):
 
 
 def remote_ids(seq):
-    url = f"https://huggingface.co/api/datasets/{repo}/tree/{revision}/DETRAC/{image_root}/MVI_{seq}?limit=1000"
+    url = (
+        f"https://huggingface.co/api/datasets/{repo}/tree/{revision}/DETRAC/{image_root}/MVI_{seq}?limit=1000"
+    )
     frames = []
     while url:
         with urlopen(url, timeout=30) as res:
