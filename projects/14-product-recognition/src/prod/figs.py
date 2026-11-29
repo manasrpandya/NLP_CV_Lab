@@ -19,7 +19,9 @@ def plot(metrics):
         ax.bar(
             [i + j * 0.24 for i in range(len(fields))],
             [100 * metrics["recognition"][key][f]["top1"] for f in fields],
-            width=0.22, label=name, color=("#8497a8", "#075f74", "#d09146")[j],
+            width=0.22,
+            label=name,
+            color=("#8497a8", "#075f74", "#d09146")[j],
         )
     ax.set_xticks([i + 0.24 for i in range(len(fields))], [f.capitalize() for f in fields])
     ax.set(ylabel="Test top-1 accuracy (%)", ylim=(0, 110))
@@ -50,23 +52,40 @@ def tables(m):
         (out / f"{name}.tex").write_text(rows + r"\bottomrule" + "\n")
 
     def pct(x):
-        return f"{100*x:.1f}"
+        return f"{100 * x:.1f}"
 
-    table("recognition", (
-        [names[key], *(f"{pct(v['top1'])} / {pct(v['top5'])}" for v in row.values())]
-        for key, row in m["recognition"].items()
-    ))
+    table(
+        "recognition",
+        (
+            [names[key], *(f"{pct(v['top1'])} / {pct(v['top5'])}" for v in row.values())]
+            for key, row in m["recognition"].items()
+        ),
+    )
     pools = ("Full training pool", "Browser catalogue")
-    table("retrieval", (
-        [name, str(row["eligible"]), *(pct(row[f"{metric}@{k}"]) for metric in ("recall", "hit")
-                                       for k in (1, 4, 10))]
-        for name, row in zip(pools, m["retrieval"].values(), strict=True)
-    ))
-    table("titles", (
-        [title_names[key], f"{row['bleu']:.2f}", f"{row['cider']:.2f}",
-         pct(row["contradiction"]), pct(row["attribute_coverage"])]
-        for key, row in m["titles"].items()
-    ))
+    table(
+        "retrieval",
+        (
+            [
+                name,
+                str(row["eligible"]),
+                *(pct(row[f"{metric}@{k}"]) for metric in ("recall", "hit") for k in (1, 4, 10)),
+            ]
+            for name, row in zip(pools, m["retrieval"].values(), strict=True)
+        ),
+    )
+    table(
+        "titles",
+        (
+            [
+                title_names[key],
+                f"{row['bleu']:.2f}",
+                f"{row['cider']:.2f}",
+                pct(row["contradiction"]),
+                pct(row["attribute_coverage"]),
+            ]
+            for key, row in m["titles"].items()
+        ),
+    )
 
 
 if __name__ == "__main__":

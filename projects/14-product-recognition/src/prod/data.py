@@ -27,10 +27,14 @@ def fold(title):
 
 
 def read(caps=caps):
-    path = Path(snapshot_download(
-        repo, repo_type="dataset", revision="3859c76db2f6f3d3b9a3863345e3ccdbff75879d",
-        allow_patterns="data/*.parquet",
-    ))
+    path = Path(
+        snapshot_download(
+            repo,
+            repo_type="dataset",
+            revision="3859c76db2f6f3d3b9a3863345e3ccdbff75879d",
+            allow_patterns="data/*.parquet",
+        )
+    )
     pools = [[], [], []]
     seen = set()
     for shard in sorted(path.glob("data/*.parquet")):

@@ -39,7 +39,6 @@ def test_title_first_step_matches_training():
     torch.testing.assert_close(state, expected_state)
 
 
-
 def test_grounded_title_keeps_matching_phrases_and_strips_brand():
     labels = [["Clothes"], ["Tshirts", "Shirts"], ["Blue"], ["Women"], ["Casual"]]
     attrs = [0, 0, 0, 0, 0]

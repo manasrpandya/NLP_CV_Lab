@@ -114,26 +114,46 @@ def run(site, push):
     errors = {
         "probe": export(p, (clip["feats"][-1][:1],), vision / "probe.onnx", ["embedding"], ["logits"]),
         "mobile": export(
-            m, mobile_inputs[0], vision / "mobile.onnx", ["pixels"], ["logits"],
-            checks=mobile_inputs[1:], atol=0.03,
+            m,
+            mobile_inputs[0],
+            vision / "mobile.onnx",
+            ["pixels"],
+            ["logits"],
+            checks=mobile_inputs[1:],
+            atol=0.03,
         ),
         "title": export(
-            TitleStep(t), (y[-1][:1], torch.ones(1, 1, dtype=torch.long), torch.zeros(1, 1, 128),
-                           torch.ones(1, 1, 1)),
-            title / "title.onnx", ["attrs", "token", "state", "first"], ["logits", "next_state"],
+            TitleStep(t),
+            (y[-1][:1], torch.ones(1, 1, dtype=torch.long), torch.zeros(1, 1, 128), torch.ones(1, 1, 1)),
+            title / "title.onnx",
+            ["attrs", "token", "state", "first"],
+            ["logits", "next_state"],
         ),
     }
-    write({
-        "labels": labels, "fields": fields, "sizes": sizes,
-        "weights": clip["weights"].tolist(),
-        "temperature": {
-            "probe": pr["temperature"], "zero": pr["zero_temperature"], "mobile": mb["temperature"],
+    write(
+        {
+            "labels": labels,
+            "fields": fields,
+            "sizes": sizes,
+            "weights": clip["weights"].tolist(),
+            "temperature": {
+                "probe": pr["temperature"],
+                "zero": pr["zero_temperature"],
+                "mobile": mb["temperature"],
+            },
         },
-    }, vision / "config.json")
+        vision / "config.json",
+    )
     lex = lexicon(labels)
-    write({
-        "vocab": txt["vocab"], "max_tokens": max_tokens, "width": 128, "lexicon": lex,
-    }, title / "config.json")
+    write(
+        {
+            "vocab": txt["vocab"],
+            "max_tokens": max_tokens,
+            "width": 128,
+            "lexicon": lex,
+        },
+        title / "config.json",
+    )
     pred = guesses(pr["logits"][-1], sizes).tolist()
     vals = [[group[i] for group, i in zip(labels, row, strict=True)] for row in pred]
     gold = [row[1] for row in folds[-1]]
@@ -141,7 +161,8 @@ def run(site, push):
     caps["guarded"] = [guarded(t, a, labels, lex) for t, a in zip(caps["title"], pred, strict=True)]
     train, _, test = clip["feats"]
     res = {
-        "splits": [len(r) for r in folds], "classes": dict(zip(fields, sizes, strict=True)),
+        "splits": [len(r) for r in folds],
+        "classes": dict(zip(fields, sizes, strict=True)),
         "recognition": {"zero": pr["zero"], "probe": pr["metrics"], "mobile": mb["metrics"]},
         "retrieval": {"train": pr["retrieval"], "demo": retrieval(train[cat], test, y[0][cat], y[-1])},
         "titles": {k: evaluate(v, gold, pred, labels) for k, v in caps.items()},

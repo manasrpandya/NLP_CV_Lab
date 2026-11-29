@@ -27,12 +27,14 @@ prompts = (
 class Images(Dataset):
     def __init__(self, rows, aug):
         self.rows = rows
-        self.tf = T.Compose([
-            T.Resize((mobile_size, mobile_size), antialias=True),
-            *([T.RandomHorizontalFlip()] if aug else []),
-            T.ToTensor(),
-            T.Normalize(mobile_mean, mobile_std),
-        ])
+        self.tf = T.Compose(
+            [
+                T.Resize((mobile_size, mobile_size), antialias=True),
+                *([T.RandomHorizontalFlip()] if aug else []),
+                T.ToTensor(),
+                T.Normalize(mobile_mean, mobile_std),
+            ]
+        )
 
     def __len__(self):
         return len(self.rows)
@@ -59,7 +61,7 @@ def encode(folds, labels, dev):
         for f, rows in enumerate(folds):
             feats = []
             for i in range(0, len(rows), 96):
-                ims = [square(image(row)) for row in rows[i:i + 96]]
+                ims = [square(image(row)) for row in rows[i : i + 96]]
                 x = proc(images=ims, return_tensors="pt").pixel_values.to(dev)
                 feats.append(F.normalize(mdl.get_image_features(pixel_values=x).float()).cpu())
             embeddings.append(torch.cat(feats))
@@ -173,13 +175,19 @@ def run(stage):
         mdl = fit(Probe(sizes), *loaders[:2], sizes, dev, 35, 0.015, stage)
         logits = [predict(mdl, dl, dev) for dl in loaders[1:]]
         zero = [100 * x @ data["weights"].T for x in feats[1:]]
-        save({
-            "model": mdl.cpu().state_dict(), "logits": logits, "zero_logits": zero,
-            "metrics": accuracy(logits[-1], y[-1], sizes), "zero": accuracy(zero[-1], y[-1], sizes),
-            "temperature": temperatures(logits[0], y[1], sizes),
-            "zero_temperature": temperatures(zero[0], y[1], sizes),
-            "retrieval": retrieval(feats[0], feats[-1], y[0], y[-1]),
-        }, root / "probe.pt")
+        save(
+            {
+                "model": mdl.cpu().state_dict(),
+                "logits": logits,
+                "zero_logits": zero,
+                "metrics": accuracy(logits[-1], y[-1], sizes),
+                "zero": accuracy(zero[-1], y[-1], sizes),
+                "temperature": temperatures(logits[0], y[1], sizes),
+                "zero_temperature": temperatures(zero[0], y[1], sizes),
+                "retrieval": retrieval(feats[0], feats[-1], y[0], y[-1]),
+            },
+            root / "probe.pt",
+        )
     else:
         loaders = [
             DataLoader(Images(rows, i == 0), batch_size=64, shuffle=i == 0, num_workers=2)
@@ -187,11 +195,15 @@ def run(stage):
         ]
         mdl = fit(mobile(sizes), *loaders[:2], sizes, dev, 12, 0.001, stage)
         logits = [predict(mdl, dl, dev) for dl in loaders[1:]]
-        save({
-            "model": mdl.cpu().state_dict(), "logits": logits,
-            "metrics": accuracy(logits[-1], y[-1], sizes),
-            "temperature": temperatures(logits[0], y[1], sizes),
-        }, root / "mobile.pt")
+        save(
+            {
+                "model": mdl.cpu().state_dict(),
+                "logits": logits,
+                "metrics": accuracy(logits[-1], y[-1], sizes),
+                "temperature": temperatures(logits[0], y[1], sizes),
+            },
+            root / "mobile.pt",
+        )
 
 
 if __name__ == "__main__":

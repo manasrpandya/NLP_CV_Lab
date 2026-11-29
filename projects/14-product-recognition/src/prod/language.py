@@ -17,14 +17,24 @@ pad, bos, eos, unk = range(4)
 max_tokens = 16
 special = ["<pad>", "<bos>", "<eos>", "<unk>"]
 aliases = {
-    "grey": ("gray",), "tshirts": ("tshirt", "t shirt", "t shirts", "tee", "tees"),
-    "men": ("mens", "men's"), "women": ("womens", "women's"),
-    "boys": ("boy", "boys'"), "girls": ("girl", "girls'"), "unisex": ("gender neutral",),
-    "navy blue": ("navy",), "off white": ("offwhite",), "multi": ("multicolor", "multicolour"),
-    "sarees": ("sari", "saris"), "jeans": ("denim jeans",), "sports shoes": ("running shoes",),
-    "flip flops": ("flip flop",), "track pants": ("trackpants", "track pant"),
-    "watches": ("watch",), "dresses": ("dress",), "sunglasses": ("sunglass",),
-
+    "grey": ("gray",),
+    "tshirts": ("tshirt", "t shirt", "t shirts", "tee", "tees"),
+    "men": ("mens", "men's"),
+    "women": ("womens", "women's"),
+    "boys": ("boy", "boys'"),
+    "girls": ("girl", "girls'"),
+    "unisex": ("gender neutral",),
+    "navy blue": ("navy",),
+    "off white": ("offwhite",),
+    "multi": ("multicolor", "multicolour"),
+    "sarees": ("sari", "saris"),
+    "jeans": ("denim jeans",),
+    "sports shoes": ("running shoes",),
+    "flip flops": ("flip flop",),
+    "track pants": ("trackpants", "track pant"),
+    "watches": ("watch",),
+    "dresses": ("dress",),
+    "sunglasses": ("sunglass",),
 }
 ref_repo = "Salesforce/blip-image-captioning-base"
 
@@ -51,7 +61,7 @@ def matches(text, lex):
     i = 0
     while i < len(tok):
         for phrase, field, idx in lex:
-            if tok[i:i + len(phrase)] == phrase:
+            if tok[i : i + len(phrase)] == phrase:
                 out.append((phrase, field, idx))
                 i += len(phrase)
                 break
@@ -84,14 +94,15 @@ def consistency(texts, attrs, labels):
         covered += bool(seen)
         count += sum(idx == row[field] for field, idx in seen)
     return {
-        "contradiction": conflict / len(texts), "mention": covered / len(texts),
+        "contradiction": conflict / len(texts),
+        "mention": covered / len(texts),
         "attribute_coverage": count / (3 * len(texts)),
     }
 
 
 def ngrams(text, n):
     tok = words(text)
-    return Counter(tuple(tok[i:i + n]) for i in range(len(tok) - n + 1))
+    return Counter(tuple(tok[i : i + n]) for i in range(len(tok) - n + 1))
 
 
 def cider(hyp, ref):
@@ -122,8 +133,8 @@ def tokens(rows, vocab):
     index = {word: i for i, word in enumerate(vocab)}
     output = torch.full((len(rows), max_tokens + 1), pad, dtype=torch.long)
     for j, row in enumerate(rows):
-        seq = [bos, *[index.get(w, unk) for w in words(row[1])[:max_tokens - 1]], eos]
-        output[j, :len(seq)] = torch.tensor(seq)
+        seq = [bos, *[index.get(w, unk) for w in words(row[1])[: max_tokens - 1]], eos]
+        output[j, : len(seq)] = torch.tensor(seq)
     return output
 
 
@@ -150,10 +161,13 @@ def fit(rows, y, pred, labels, dev):
     for ep in range(22):
         mdl.train()
         for attrs, seq in train:
-            noisy = torch.stack([
-                torch.multinomial(cm[a], num_samples=1).squeeze(1)
-                for cm, a in zip(cms, attrs.T, strict=True)
-            ], dim=1)
+            noisy = torch.stack(
+                [
+                    torch.multinomial(cm[a], num_samples=1).squeeze(1)
+                    for cm, a in zip(cms, attrs.T, strict=True)
+                ],
+                dim=1,
+            )
             attrs = torch.where(torch.rand(len(attrs), 1) < 0.5, noisy, attrs).to(dev)
             seq = seq.to(dev)
             opt.zero_grad(set_to_none=True)
@@ -210,7 +224,7 @@ def reference(rows, dev):
     caps = []
     with torch.inference_mode():
         for i in range(0, len(rows), 16):
-            x = proc(images=[square(image(r)) for r in rows[i:i + 16]], return_tensors="pt").to(dev, dtype)
+            x = proc(images=[square(image(r)) for r in rows[i : i + 16]], return_tensors="pt").to(dev, dtype)
             out = mdl.generate(**x, max_new_tokens=max_tokens, num_beams=1)
             caps.extend(proc.batch_decode(out, skip_special_tokens=True))
     return caps
