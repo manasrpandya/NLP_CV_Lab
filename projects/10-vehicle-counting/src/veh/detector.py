@@ -4,6 +4,7 @@ import numpy as np
 from veh.data import classes
 
 base_model = "PekingU/rtdetr_r18vd"
+base_revision = "ac77a11ff0170a41b771c03264987f8ce2b0d753"
 side = 320
 score_floor = 0.005
 track_score = 0.30
@@ -17,7 +18,7 @@ def pixels(im):
 def model(pretrained=True):
     from transformers import RTDetrForObjectDetection
 
-    mdl = RTDetrForObjectDetection.from_pretrained(base_model, disable_custom_kernels=True)
+    mdl = RTDetrForObjectDetection.from_pretrained(base_model, revision=base_revision, disable_custom_kernels=True)
     if not pretrained:
         # start the four rows from their closest COCO categories
         import torch

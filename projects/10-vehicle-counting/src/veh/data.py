@@ -9,7 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 repo = "kalyan1729/trafficmanagementdataset"
-base = f"https://huggingface.co/datasets/{repo}/resolve/main/DETRAC"
+revision = "040637b2ba82b364a9f67d22c996102ae47693dd"
+base = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/DETRAC"
 image_root = "DETRAC-Images/DETRAC-Images"
 classes = ("car", "bus", "truck", "van")
 labels = {"car": 0, "bus": 1, "others": 2, "truck": 2, "van": 3}
@@ -17,7 +18,7 @@ size = (960, 540)
 fps = 25
 train = (20012, 39761, 40161, 40192, 40752, 40991)
 valid = (40962, 40963)
-test = (39361, 39501, 40701, 40762)
+test = (39361, 39501, 40701, 40763)
 # evaluate a contiguous window on the source clock, with the same stride for all detectors
 start = 101
 end = 500
@@ -26,7 +27,7 @@ lines = {
     39361: ((0.05, 0.61), (0.95, 0.61)),
     39501: ((0.05, 0.49), (0.95, 0.49)),
     40701: ((0.5, 0.22), (0.5, 0.98)),
-    40762: ((0.52, 0.26), (0.52, 0.95)),
+    40763: ((0.52, 0.26), (0.52, 0.95)),
 }
 
 
@@ -96,7 +97,7 @@ def frame_ids(root, seq):
 
 
 def remote_ids(seq):
-    url = f"https://huggingface.co/api/datasets/{repo}/tree/main/DETRAC/{image_root}/MVI_{seq}?limit=1000"
+    url = f"https://huggingface.co/api/datasets/{repo}/tree/{revision}/DETRAC/{image_root}/MVI_{seq}?limit=1000"
     frames = []
     while url:
         with urlopen(url, timeout=30) as res:

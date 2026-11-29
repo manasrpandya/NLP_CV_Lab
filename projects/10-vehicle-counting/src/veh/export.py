@@ -8,6 +8,7 @@ import onnx
 import onnxruntime as ort
 import torch
 from huggingface_hub import HfApi
+from scipy.optimize import linear_sum_assignment
 from labcore import dump
 from torch import nn
 
@@ -31,7 +32,7 @@ def export(args):
     torch.set_num_threads(2)
     mdl = model(False).eval()
     mdl.load_state_dict(torch.load(args.ckpt, map_location="cpu", weights_only=True))
-    wrapper = Detector(mdl)
+    wrapper = Detector(mdl).eval()
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / "model.onnx"
     with torch.no_grad():
@@ -59,7 +60,10 @@ def export(args):
             t0 = perf_counter()
             got = sess.run(None, {"pixel_values": x})
             times.append((perf_counter() - t0) * 1000)
-            errors.append([float(np.max(np.abs(a - b))) for a, b in zip(ref, got)])
+            # near-tied top-k queries can swap order across runtimes
+            costs = [np.abs(a[0, :, None] - b[0, None, :]).max(axis=-1) for a, b in zip(ref, got)]
+            i, j = linear_sum_assignment(costs[0] + costs[1])
+            errors.append([float(cost[i, j].max()) for cost in costs])
     max_err = np.max(errors, axis=0)
     if not np.all(max_err < 0.003):
         raise RuntimeError(f"ONNX parity failed: {max_err}")
