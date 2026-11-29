@@ -1,0 +1,43 @@
+[project]
+name = "prod"
+version = "0.1.0"
+description = "fashion catalogue recognition, retrieval and grounded title generation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "labcore",
+  "torch>=2.6,<2.12",
+  "torchvision>=0.21,<0.27",
+  "transformers>=4.53,<5",
+  "huggingface-hub>=0.30,<1",
+  "pillow>=10",
+  "numpy>=1.26",
+  "pyarrow>=17",
+  "onnx>=1.17",
+  "onnxruntime>=1.20",
+  "sacrebleu>=2.5",
+  "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prod"]
+
+[tool.uv.sources]
+labcore = { path = "../../packages/labcore", editable = true }
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
