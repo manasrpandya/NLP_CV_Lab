@@ -106,8 +106,8 @@ export const projs: proj[] = [
     slug: "vqa",
     title: "visual question answering",
     area: "multi",
-    blurb: "ask questions about an image.",
-    status: "todo",
+    blurb: "compare short answers and free-form replies, with image-region maps.",
+    status: "live",
   },
 
   {

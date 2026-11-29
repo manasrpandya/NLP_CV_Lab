@@ -17,7 +17,7 @@ model is exported to onnx so it runs directly in the browser on the demo site.
 | 08 | eye detection & facial landmarks | live | [pdf](projects/08-facial-landmarks/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/facial-landmarks) |
 | 09 | human activity recognition | live | [pdf](projects/09-activity-recognition/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/activity-recognition) |
 | 10 | vehicle detection & counting | todo | | |
-| 11 | visual question answering | todo | | |
+| 11 | visual question answering | live | [pdf](projects/11-vqa/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/vqa) |
 | 12 | table detection & extraction | live | [pdf](projects/12-table-extraction/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/table-extraction) |
 | 13 | signboard text recognition & translation | live | [pdf](projects/13-signboard-ocr/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/signboard-ocr) |
 | 14 | product recognition & description | live | [pdf](projects/14-product-recognition/report/report.pdf) | [demo](https://nlp-cv-lab.vercel.app/p/product-recognition) |
