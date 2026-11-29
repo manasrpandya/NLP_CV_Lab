@@ -18,9 +18,13 @@ max_tokens = 16
 special = ["<pad>", "<bos>", "<eos>", "<unk>"]
 aliases = {
     "grey": ("gray",), "tshirts": ("tshirt", "t shirt", "t shirts", "tee", "tees"),
-    "track pants": ("trackpants",), "men": ("mens", "men's"), "women": ("womens", "women's"),
+    "men": ("mens", "men's"), "women": ("womens", "women's"),
     "boys": ("boy", "boys'"), "girls": ("girl", "girls'"), "unisex": ("gender neutral",),
     "navy blue": ("navy",), "off white": ("offwhite",), "multi": ("multicolor", "multicolour"),
+    "sarees": ("sari", "saris"), "jeans": ("denim jeans",), "sports shoes": ("running shoes",),
+    "flip flops": ("flip flop",), "track pants": ("trackpants", "track pant"),
+    "watches": ("watch",), "dresses": ("dress",), "sunglasses": ("sunglass",),
+
 }
 ref_repo = "Salesforce/blip-image-captioning-base"
 
@@ -30,35 +34,55 @@ def template(values):
     return f"{gender} {colour} {kind}"
 
 
-def mentions(text, labels):
-    tokens = words(text)
-    found = {}
+def lexicon(labels):
+    out = []
     for field in (1, 2, 3):
-        by_phrase = {
-            tuple(words(phrase)): label
-            for label in labels[field] for phrase in (label, *aliases.get(label.casefold(), ()))
-        }
-        seen = set()
-        i = 0
-        while i < len(tokens):
-            for n in range(min(4, len(tokens) - i), 0, -1):
-                if (label := by_phrase.get(tuple(tokens[i:i + n]))) is not None:
-                    seen.add(label)
-                    i += n
-                    break
-            else:
-                i += 1
-        found[field] = seen
-    return found
+        for idx, label in enumerate(labels[field]):
+            key = label.casefold()
+            extra = (key[:-1],) if field == 1 and key.endswith("s") and not key.endswith("ss") else ()
+            phrases = {tuple(words(p)) for p in (key, *extra, *aliases.get(key, ()))}
+            out.extend([list(phrase), field, idx] for phrase in sorted(phrases) if phrase)
+    return sorted(out, key=lambda item: -len(item[0]))
+
+
+def matches(text, lex):
+    tok = words(text)
+    out = []
+    i = 0
+    while i < len(tok):
+        for phrase, field, idx in lex:
+            if tok[i:i + len(phrase)] == phrase:
+                out.append((phrase, field, idx))
+                i += len(phrase)
+                break
+        else:
+            i += 1
+    return out
+
+
+def guarded(text, attrs, labels, lex):
+    seen = set()
+    keep = []
+    for phrase, field, idx in matches(text, lex):
+        if idx != attrs[field]:
+            break
+        if field not in seen:
+            keep.extend(phrase)
+            seen.add(field)
+    else:
+        if seen == {1, 2, 3}:
+            return " ".join(keep)
+    return template([group[i] for group, i in zip(labels, attrs, strict=True)])
 
 
 def consistency(texts, attrs, labels):
     conflict = covered = count = 0
+    lex = lexicon(labels)
     for text, row in zip(texts, attrs, strict=True):
-        seen = mentions(text, labels)
-        conflict += any(values - {labels[i][row[i]]} for i, values in seen.items())
-        covered += any(seen.values())
-        count += sum(labels[i][row[i]] in values for i, values in seen.items())
+        seen = {(field, idx) for _, field, idx in matches(text, lex)}
+        conflict += any(idx != row[field] for field, idx in seen)
+        covered += bool(seen)
+        count += sum(idx == row[field] for field, idx in seen)
     return {
         "contradiction": conflict / len(texts), "mention": covered / len(texts),
         "attribute_coverage": count / (3 * len(texts)),
