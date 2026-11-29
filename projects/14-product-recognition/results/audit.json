@@ -1,0 +1,322 @@
+[
+  {
+    "sku": 46745,
+    "gold": "Nike Men Black Track Pants",
+    "pred": [
+      "Apparel",
+      "Track Pants",
+      "Black",
+      "Men",
+      "Sports"
+    ],
+    "template": "Men Black Track Pants",
+    "title": "nike men black track pants",
+    "blip": "the north face women ' s stretch legs",
+    "guarded": "men black track pants",
+    "review": "Black track pants are visible. The raw title matches the catalogue. BLIP calls them women's stretch legs."
+  },
+  {
+    "sku": 10383,
+    "gold": "Puma Men Star Dust 145 White Watches",
+    "pred": [
+      "Accessories",
+      "Watches",
+      "Black",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Black Watches",
+    "title": "fastrack men black dial watch",
+    "blip": "swat swat swat swat swat swat swat swat swat swat swat swat swat swat swat swat",
+    "guarded": "men black watch",
+    "review": "The watch has a black case and a light dial. The predicted black can refer to the case, but the raw title calls the dial black and switches Puma to Fastrack. BLIP repeats a word."
+  },
+  {
+    "sku": 38430,
+    "gold": "Baggit Women Pink Wallet",
+    "pred": [
+      "Accessories",
+      "Wallets",
+      "Pink",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women Pink Wallets",
+    "title": "lino perros women pink wallet",
+    "blip": "a pink velvet purse with a bow",
+    "guarded": "women pink wallet",
+    "review": "Pink wallet with a bow. The raw title changes Baggit to Lino Perros. BLIP describes the bow and calls it a purse."
+  },
+  {
+    "sku": 40418,
+    "gold": "Tonga Women Black Top",
+    "pred": [
+      "Apparel",
+      "Tops",
+      "Black",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women Black Tops",
+    "title": "united colors of benetton women black top",
+    "blip": "a woman in a black top and jeans",
+    "guarded": "women black top",
+    "review": "Black patterned top with blue jeans worn by the model. The raw title changes Tonga to United Colors of Benetton. BLIP includes the jeans."
+  },
+  {
+    "sku": 23908,
+    "gold": "Fila Men Vendata Black Casual Shoes",
+    "pred": [
+      "Footwear",
+      "Casual Shoes",
+      "Black",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Black Casual Shoes",
+    "title": "vans men black casual shoes",
+    "blip": "nike air max 2 black white",
+    "guarded": "men black casual shoes",
+    "review": "Black shoe with light panels. The raw title changes Fila to Vans. BLIP calls it a Nike shoe."
+  },
+  {
+    "sku": 33838,
+    "gold": "Puma Women Ikonis Pink Sports Shoes",
+    "pred": [
+      "Footwear",
+      "Sports Shoes",
+      "White",
+      "Women",
+      "Sports"
+    ],
+    "template": "Women White Sports Shoes",
+    "title": "nike women white air max 2011 sports shoes",
+    "blip": "a pair of shoes with pink and grey accents",
+    "guarded": "women white sports shoes",
+    "review": "The shoe has prominent pink and grey panels. The raw title says white and substitutes Nike for Puma. BLIP mentions both visible colours."
+  },
+  {
+    "sku": 34841,
+    "gold": "ADIDAS Men Duramo 4 Lea White Sports Shoes",
+    "pred": [
+      "Footwear",
+      "Sports Shoes",
+      "White",
+      "Men",
+      "Sports"
+    ],
+    "template": "Men White Sports Shoes",
+    "title": "nike men air max white sports shoes",
+    "blip": "adidas adidas adidas adidas adidas adidas adidas adidas",
+    "guarded": "men white sports shoes",
+    "review": "White sports shoe with dark stripes. The raw title calls it a Nike Air Max instead of Adidas. BLIP repeats Adidas."
+  },
+  {
+    "sku": 15169,
+    "gold": "Arrow Sports Men Stripes Grey T-Shirt",
+    "pred": [
+      "Apparel",
+      "Tshirts",
+      "Black",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Black Tshirts",
+    "title": "myntra men black t shirt",
+    "blip": "a man in a striped shirt and jeans",
+    "guarded": "men black t shirt",
+    "review": "The striped shirt contains both dark and pale areas. The catalogue says grey and the probe says black. BLIP notices the stripes."
+  },
+  {
+    "sku": 32303,
+    "gold": "Q&Q Men Black Dial Watch",
+    "pred": [
+      "Accessories",
+      "Watches",
+      "Green",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Green Watches",
+    "title": "maxima men white dial watch",
+    "blip": "a watch with green lights on the face",
+    "guarded": "Men Green Watches",
+    "review": "Dark watch with green markings. The probe says green and the raw title adds a white dial. BLIP notices the green markings."
+  },
+  {
+    "sku": 26872,
+    "gold": "Jealous 21 Women White Top",
+    "pred": [
+      "Apparel",
+      "Tshirts",
+      "White",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women White Tshirts",
+    "title": "wrangler women's miss t shirt",
+    "blip": "a woman in a white shirt and black pants",
+    "guarded": "Women White Tshirts",
+    "review": "White printed top on a model. The probe calls it a T-shirt, which is visually plausible. The raw title drops white and changes the brand."
+  },
+  {
+    "sku": 27557,
+    "gold": "Scullers Men Blue Solid Shirt",
+    "pred": [
+      "Apparel",
+      "Shirts",
+      "White",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men White Shirts",
+    "title": "indigo nation men stripes white shirts",
+    "blip": "a man in a white shirt and black pants",
+    "guarded": "men white shirts",
+    "review": "Pale blue shirt. The raw title says white and adds stripes that are hard to confirm. BLIP also calls it white."
+  },
+  {
+    "sku": 6498,
+    "gold": "ADIDAS Men Blue T-shirt",
+    "pred": [
+      "Apparel",
+      "Tshirts",
+      "Blue",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Blue Tshirts",
+    "title": "wrangler men blue polo t shirt",
+    "blip": "a man in a blue shirt and jeans",
+    "guarded": "men blue t shirt",
+    "review": "Bright blue crew-neck T-shirt. The raw title adds polo and substitutes Wrangler for Adidas. BLIP identifies a blue shirt."
+  },
+  {
+    "sku": 51725,
+    "gold": "Allen Solly Men Black Sunglass",
+    "pred": [
+      "Accessories",
+      "Sunglasses",
+      "Purple",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women Purple Sunglasses",
+    "title": "fastrack women purple sunglasses",
+    "blip": "a pair of sunglasses with a white background",
+    "guarded": "women purple sunglasses",
+    "review": "Sunglasses with dark purple-tinted lenses. The probe's purple describes the lens. The catalogue says black. The raw title substitutes Fastrack for Allen Solly."
+  },
+  {
+    "sku": 32326,
+    "gold": "Q&Q Men Black Dial Watch KV98J202Y",
+    "pred": [
+      "Accessories",
+      "Watches",
+      "Black",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Black Watches",
+    "title": "fastrack men black dial watch",
+    "blip": "a watch with a black dial and a white face",
+    "guarded": "men black watch",
+    "review": "Silver strap around a dark dial. The raw title calls the dial black and switches Q&Q to Fastrack. BLIP identifies the dark dial."
+  },
+  {
+    "sku": 56936,
+    "gold": "HM Women Golden Flats",
+    "pred": [
+      "Footwear",
+      "Heels",
+      "Gold",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women Gold Heels",
+    "title": "catwalk women gold heels",
+    "blip": "a pair of sandals with a white background",
+    "guarded": "women gold heels",
+    "review": "Gold open sandal with a low heel. The catalogue calls it flats and the probe says heels. BLIP calls it sandals."
+  },
+  {
+    "sku": 22587,
+    "gold": "Nike Kids Boys Purple T-shirt",
+    "pred": [
+      "Apparel",
+      "Tshirts",
+      "Purple",
+      "Men",
+      "Sports"
+    ],
+    "template": "Men Purple Tshirts",
+    "title": "nike men solid purple tshirts",
+    "blip": "nike t - shirt purple",
+    "guarded": "men purple tshirts",
+    "review": "Purple short-sleeve tee on white. The raw title says men where the catalogue says boys. The garment alone gives little indication of the age group."
+  },
+  {
+    "sku": 18176,
+    "gold": "Doodle Kids-Boys Flap 02 Green Sweatshirt",
+    "pred": [
+      "Apparel",
+      "Sweatshirts",
+      "Green",
+      "Boys",
+      "Casual"
+    ],
+    "template": "Boys Green Sweatshirts",
+    "title": "gini and jony boys green t shirt",
+    "blip": "a green hoodie with a hoodie on the front",
+    "guarded": "Boys Green Sweatshirts",
+    "review": "Green hooded sweatshirt. The probe gets sweatshirt and the raw title changes it to T-shirt. BLIP identifies the hoodie but repeats the word."
+  },
+  {
+    "sku": 59872,
+    "gold": "Femella Women Grey Top",
+    "pred": [
+      "Apparel",
+      "Tops",
+      "Grey",
+      "Women",
+      "Casual"
+    ],
+    "template": "Women Grey Tops",
+    "title": "united colors of benetton women solid grey tops",
+    "blip": "a woman standing in front of a white background",
+    "guarded": "women grey tops",
+    "review": "Patterned grey top. The raw title says solid and substitutes United Colors of Benetton for Femella. BLIP focuses on the setting."
+  },
+  {
+    "sku": 40170,
+    "gold": "Fastrack Men UV Protected Sporty Sunglasses",
+    "pred": [
+      "Accessories",
+      "Sunglasses",
+      "Black",
+      "Men",
+      "Casual"
+    ],
+    "template": "Men Black Sunglasses",
+    "title": "united colors of benetton men black sunglasses",
+    "blip": "a pair of sunglasses with a brown lens",
+    "guarded": "men black sunglasses",
+    "review": "Black-frame sunglasses with brown-tinted lenses. The raw title substitutes United Colors of Benetton for Fastrack. BLIP describes the lens colour."
+  },
+  {
+    "sku": 59645,
+    "gold": "FNF Purple & Gold Collection For Wedding Sari",
+    "pred": [
+      "Apparel",
+      "Sarees",
+      "Brown",
+      "Women",
+      "Ethnic"
+    ],
+    "template": "Women Brown Sarees",
+    "title": "fnf brown wedding collection sari",
+    "blip": "a woman in a brown sari sari",
+    "guarded": "Women Brown Sarees",
+    "review": "The draped saree has dark fabric and gold details. The catalogue says purple and gold. The probe and both learned captions describe it as brown."
+  }
+]

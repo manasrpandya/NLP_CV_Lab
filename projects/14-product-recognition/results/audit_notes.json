@@ -1,0 +1,22 @@
+{
+  "46745": "Black track pants are visible. The raw title matches the catalogue. BLIP calls them women's stretch legs.",
+  "10383": "The watch has a black case and a light dial. The predicted black can refer to the case, but the raw title calls the dial black and switches Puma to Fastrack. BLIP repeats a word.",
+  "38430": "Pink wallet with a bow. The raw title changes Baggit to Lino Perros. BLIP describes the bow and calls it a purse.",
+  "40418": "Black patterned top with blue jeans worn by the model. The raw title changes Tonga to United Colors of Benetton. BLIP includes the jeans.",
+  "23908": "Black shoe with light panels. The raw title changes Fila to Vans. BLIP calls it a Nike shoe.",
+  "33838": "The shoe has prominent pink and grey panels. The raw title says white and substitutes Nike for Puma. BLIP mentions both visible colours.",
+  "34841": "White sports shoe with dark stripes. The raw title calls it a Nike Air Max instead of Adidas. BLIP repeats Adidas.",
+  "15169": "The striped shirt contains both dark and pale areas. The catalogue says grey and the probe says black. BLIP notices the stripes.",
+  "32303": "Dark watch with green markings. The probe says green and the raw title adds a white dial. BLIP notices the green markings.",
+  "26872": "White printed top on a model. The probe calls it a T-shirt, which is visually plausible. The raw title drops white and changes the brand.",
+  "27557": "Pale blue shirt. The raw title says white and adds stripes that are hard to confirm. BLIP also calls it white.",
+  "6498": "Bright blue crew-neck T-shirt. The raw title adds polo and substitutes Wrangler for Adidas. BLIP identifies a blue shirt.",
+  "51725": "Sunglasses with dark purple-tinted lenses. The probe's purple describes the lens. The catalogue says black. The raw title substitutes Fastrack for Allen Solly.",
+  "32326": "Silver strap around a dark dial. The raw title calls the dial black and switches Q&Q to Fastrack. BLIP identifies the dark dial.",
+  "56936": "Gold open sandal with a low heel. The catalogue calls it flats and the probe says heels. BLIP calls it sandals.",
+  "22587": "Purple short-sleeve tee on white. The raw title says men where the catalogue says boys. The garment alone gives little indication of the age group.",
+  "18176": "Green hooded sweatshirt. The probe gets sweatshirt and the raw title changes it to T-shirt. BLIP identifies the hoodie but repeats the word.",
+  "59872": "Patterned grey top. The raw title says solid and substitutes United Colors of Benetton for Femella. BLIP focuses on the setting.",
+  "40170": "Black-frame sunglasses with brown-tinted lenses. The raw title substitutes United Colors of Benetton for Fastrack. BLIP describes the lens colour.",
+  "59645": "The draped saree has dark fabric and gold details. The catalogue says purple and gold. The probe and both learned captions describe it as brown."
+}

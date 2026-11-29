@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\title{Product Recognition and Grounded Description Generation}
+\author{manas pandya\\[0.2em]\small NLP \& CV Lab, Task 14}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/product-recognition}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/14-product-recognition}\\
+Models \href{https://huggingface.co/manasrpandya/product-vision-onnx}{Recognition}
+and \href{https://huggingface.co/manasrpandya/product-title-onnx}{Title writer}
+\end{center}
+
+\section{Aim}
+A listing photo can tell us whether we are looking at a sports shoe or a casual shoe, show several colours, and suggest similar items in an existing catalogue. A short title should carry those observations into text. This lab compares three approaches to recognition, uses the image representation for retrieval, and compares a label template, a trained title generator and a pretrained vision-language model.
+
+\section{Background}
+CLIP \cite{clip} trains an image encoder and a text encoder together. A zero-shot classifier ranks short phrases by their similarity to the image. A linear probe learns to separate catalogue labels using the same image vectors. The comparison shows how much of the problem a small supervised classifier over frozen embeddings can address. MobileNetV3 \cite{mobile} gives an independent path with trainable convolutional features and a smaller classifier.
+
+Catalogue titles contain both visible properties and other information such as brands, intended audience and style-line names. BLIP \cite{blip} provides an image-only reference and can name objects outside the catalogue vocabulary. The trained decoder receives the predicted attributes and learns from catalogue titles. It has access to less information than the original listing, so the experiment measures agreement with the input attributes as well as overlap with the reference title.
+
+\newpage
+\section{Data and Split}
+Fashion Product Images (Small) \cite{data} contains 44,072 rows in the Hugging Face snapshot used here. Each usable row has a product ID, photo, listing title and five attributes. The image width is typically about 60 pixels. Products sometimes appear on models, and some photographs show multiple shades. I kept the original labels even where they seemed imprecise.
+
+I grouped identical normalized titles using lowercase word sequences. A BLAKE2b hash assigns each group to one of 100 buckets. Buckets 0--75 go to training, 76--87 to validation and 88--99 to test. The loader skips missing fields and repeated IDs. Label values need 100 occurrences in the training pool before subsampling. This vocabulary applies to all folds. A fixed shuffle selects 6,000 train, 1,000 validation and 1,000 test images from eligible records. Related products with distinct titles can still cross folds.
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Prediction & Classes & Example\\
+\midrule
+Master category & 4 & Footwear\\
+Article type & 48 & Sports Shoes\\
+Base colour & 27 & Navy Blue\\
+Marketed audience & 5 & Unisex\\
+Use & 4 & Sports\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Recognition and Retrieval}
+I centred each photo on a white square to keep narrow products in the frame, then applied CLIP ViT-B/32's 224-pixel preprocessing. I averaged two normalized text embeddings per label and normalized the result. The zero-shot logit is 100 times cosine similarity. The probe learns one affine map from the normalized 512-dimensional image vector to five groups of logits.
+
+MobileNetV3 Small starts with ImageNet weights. It uses 160-pixel inputs, ImageNet normalization and random horizontal flips during training. Both supervised classifiers average five cross-entropy losses. I trained the probe for 35 epochs with AdamW at 0.015 and MobileNet for 12 epochs at 0.001. Both learning rates use cosine decay. I selected checkpoints on mean per-field validation top-1 and fitted a softmax temperature per field on validation negative log likelihood.
+
+For search, I ranked training products by cosine similarity in CLIP space. A result is relevant if its catalogue type and colour both match the query's labels. I also tested the browser catalogue, built by cycling through article types and taking 256 training photos. The labels are used for evaluation.
+
+\newpage
+\section{Title Generation}
+The template joins the predicted audience, base colour and type. The trained GRU embeds the five predicted attributes and projects their concatenation to 128 dimensions. The model uses that vector for its initial state and as an input at every decoding step. It uses a vocabulary of up to 2,400 training words plus four reserved tokens. Teacher forcing trains it to predict the next token.
+
+Training with perfect labels would hide the errors the decoder sees at inference. I estimated one confusion matrix per field from validation predictions and used it to sample noisy labels for half the training examples. The caption model trained for up to 22 epochs with AdamW at 0.003. Its best validation token loss on predicted attributes was 1.855 at epoch nine. Both the GRU and BLIP base use greedy decoding capped at 16 tokens. BLIP receives the image directly.
+
+\paragraph{Filtering the displayed title.}
+The raw model can insert a plausible brand although brand is absent from its inputs. The browser recognizes type, colour and audience terms using a lexicon with singulars and common aliases. It keeps one matching phrase per field in decoded order, omits unsupported words and uses the template when a field conflicts or is missing. The description uses predicted type, colour, audience and use. The tone switch changes how those labels are phrased.
+
+\section{Evaluation}
+Recognition uses per-field top-1 and top-5 exact accuracy. Retrieval recall at \(k\) divides matches in the first \(k\) by all relevant items in the pool. Hit rate records whether any match appears in the first \(k\). Both are averaged over queries with a relevant item. The table reports how many qualify.
+
+Title evaluation uses case-insensitive corpus BLEU \cite{bleu} and single-reference CIDEr \cite{cider}. CIDEr averages TF-IDF cosine similarities for one- to four-word sequences, scaled by 10. Each image has one reference, so wording and brand names affect both metrics. A contradiction is a recognized type, colour or audience term that differs from the predicted label. Coverage is the share of those three fields mentioned correctly. All four title methods use the probe's predictions as the comparison point for consistency. I also reviewed 20 seeded test examples against their photos.
+
+\newpage
+\section{Recognition and Retrieval Results}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Category & Type & Colour & Audience & Use\\
+\midrule
+\input{figs/recognition.tex}
+\end{tabular}\\[4pt]
+Top-1 / top-5 accuracy (\%) on 1,000 test items.
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.99\linewidth]{figs/recognition.pdf}
+\end{center}
+
+The probe raises exact type accuracy from 60.3\% to 85.2\%. MobileNet reaches 83.2\% on type and leads by 1.4 percentage points on marketed audience. Colour is the hardest field for both supervised models. A product may occupy two colour bins visually while the test expects one answer. Category, audience and use have at most five supported labels, so their top-5 scores are automatic.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Search pool & Eligible & \multicolumn{3}{c}{Recall (\%)} & \multicolumn{3}{c}{Hit rate (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+& & @1 & @4 & @10 & @1 & @4 & @10\\
+\midrule
+\input{figs/retrieval.tex}
+\end{tabular}
+\end{center}
+
+On the full pool, 63.2\% of eligible queries have at least one exact match in four results. The browser pool has fewer matches per query, which raises recall on eligible queries but leaves 480 of the 1,000 queries without a match to recover. The four returned items may still be visibly related.
+
+\newpage
+\section{Title Results and Visual Review}
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & BLEU & CIDEr & Contradiction (\%) & Coverage (\%)\\
+\midrule
+\input{figs/titles.tex}
+\end{tabular}
+\end{center}
+
+The raw GRU has the highest BLEU. Filtering removes its detected contradictions and increases CIDEr slightly while giving up phrase overlap in BLEU. BLIP can pick up a bow or multiple colours, but often writes general scene captions. It can name the colour of a lens where the catalogue label refers to the frame.
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{figs/audit.jpg}\\
+\small Twenty fixed test photos, with review index and catalogue ID.
+\end{center}
+
+The raw title for 46745 correctly reads \emph{nike men black track pants}. It calls the Adidas shoe 34841 a Nike Air Max despite identifying its type and colour. It also calls the green hooded sweatshirt 18176 a T-shirt after the probe identifies it as a sweatshirt. The filter removes the wrong shoe brand and falls back to the attribute template for the sweatshirt. Shoes 33838 and sunglasses 51725 show where filtering inherits an ambiguous or incorrect colour. The photo judgments, predictions and all four text outputs are in \texttt{results/audit.json}.
+
+\newpage
+\section{Export and Reproduction}
+The ONNX probe, MobileNet and GRU step are 0.18, 6.44 and 2.16 MB. I compared ONNX and PyTorch on matching inputs. Maximum absolute logit or state errors were \(2.4\times10^{-6}\), \(1.4\times10^{-4}\) and \(3.3\times10^{-6}\). The MobileNet check used 16 real test inputs. The decoder step takes the five attribute IDs, prior token, previous recurrent state and a first-step flag.
+
+I compared three Xenova CLIP ONNX encoders \cite{xenova} on the first 128 test photos. The original probe got 89.8\% type accuracy on this slice. Dynamic int8 reached 82.0\%, with 85.6\% individual field agreement. Weight-only q4 reached 88.3\% type accuracy, with 97.2\% field agreement and mean cosine similarity 0.975. The fp16 model matched the top prediction in all five fields on this slice. The browser uses fp16 on a suitable WebGPU adapter and q4 on WASM. Browser canvas resizing introduces another difference from the training pipeline.
+
+The models ran on a Colab T4. In the project directory run \texttt{uv sync}, then use \texttt{scripts/colab.sh} or train \texttt{prod.recognise} stages \texttt{clip}, \texttt{probe}, \texttt{mobile} and \texttt{prod.language} stages \texttt{title}, \texttt{reference}. Run \texttt{python -m prod.export} to build the models, catalogue and metrics. Run \texttt{python -m prod.figs} to regenerate the report panels. The project README gives the complete commands.
+
+\paragraph{Limitations.}
+White backgrounds, restricted labels and small images make these studio photos easier than shopping snapshots. Audience labels describe the catalogue's marketing and may be difficult to infer from a photo. Filtering constrains the title to the predictions, so recognition errors still carry through. A single reference title and exact type-and-colour pairs also miss plausible alternate wording and related designs.
+
+\begin{thebibliography}{9}\small
+\bibitem{data} P. Aggarwal. Fashion Product Images (Small). Kaggle, parquet mirror by ashraq.
+\href{https://huggingface.co/datasets/ashraq/fashion-product-images-small}{Dataset snapshot}.
+\bibitem{clip} A. Radford et al. Learning Transferable Visual Models From Natural Language Supervision. ICML, 2021.
+\bibitem{mobile} A. Howard et al. Searching for MobileNetV3. ICCV, 2019.
+\bibitem{blip} J. Li et al. BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation. ICML, 2022.
+\bibitem{bleu} K. Papineni et al. BLEU: a Method for Automatic Evaluation of Machine Translation. ACL, 2002.
+\bibitem{cider} R. Vedantam, C. L. Zitnick and D. Parikh. CIDEr: Consensus-based Image Description Evaluation. CVPR, 2015.
+\bibitem{xenova} Xenova. CLIP ViT-B/32 ONNX model files.
+\href{https://huggingface.co/Xenova/clip-vit-base-patch32}{Model repository}.
+\end{thebibliography}
+\end{document}
