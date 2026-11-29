@@ -1,0 +1,368 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,caption,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Human Activity Recognition from Video Frames}
+\author{Manas Pandya\\[0.2em]\small NLP \& CV Lab, Task 09}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Live demo \url{https://nlp-cv-lab.vercel.app/p/activity-recognition}\\
+Code \url{https://github.com/manasrpandya/NLP_CV_Lab/tree/main/projects/09-activity-recognition}\\
+Temporal heads \url{https://huggingface.co/manasrpandya/har-temporal-onnx}
+\end{center}
+
+\section{Aim}
+
+Given a short silent clip, predict which of eight actions it shows. A single frame can be enough
+when a bicycle or a basketball hoop is visible, while a frame between two movements can make
+the start of a dive or a cartwheel hard to recognise. We compared independent frame
+classification with three ways of combining the same image features across a clip. Keeping the
+image encoder fixed makes the differences between those three heads easier to interpret.
+
+The comparison has two other points of reference. CLIP supplies a prediction from class
+descriptions without training on HMDB51. VideoMAE supplies a learned video representation
+from a model already trained to recognise actions on Kinetics. The small temporal heads also run
+in a browser, so the demo can show which frames went into a decision and how the score changes
+when one of them is left out.
+
+\section{Background}
+
+Recognition and localisation answer different questions. The label here covers a whole trimmed
+clip. We do not train with annotations that locate the action in time or space. A timeline in the
+demo can display changing evidence as more frames are considered, but the training signal is
+still one label per video.
+
+DINOv2 learns image features with self-supervision \cite{dinov2}. We use its small encoder to
+turn each image into a fixed-length vector. An independent frame classifier sees each vector by
+itself. A clip head can also compare information across vectors, with two different ways to
+represent order. A gated recurrent unit (GRU) updates a state frame by frame. A temporal
+Transformer attends over the frame sequence with positional information \cite{gru,attention}.
+The model still only sees sparse snapshots, so fast movement between those snapshots can be
+invisible to either head.
+
+\section{Data and Protocol}
+
+We use the official first split of HMDB51 \cite{hmdb} from the CVML-TueAI mirror \cite{mirror}.
+HMDB51 contains short annotated clips drawn from movies and web videos. The official evaluation
+protocol keeps clips from the same original source video on the same side of the train/test
+partition.
+
+Our fixed subset is \textit{cartwheel}, \textit{clap}, \textit{dive}, \textit{golf}, \textit{pullup},
+\textit{pushup}, \textit{ride bike} and \textit{shoot ball}. This set includes actions
+with distinctive equipment, actions with different amounts of whole-body movement and a pair
+of strength exercises.
+The eight labels define a closed set, so there is always a highest-scoring label even for footage
+outside these classes.
+
+The mirror assigns 70 official training clips and 30 test clips per class. We sort the training
+paths within each class, shuffle with seed 9 and set aside 12 clips per class for validation.
+That gives 464 training, 96 validation and 240 test clips. The validation selection is at clip
+level, and a filename-based title heuristic finds 56 class and title pairs shared by training
+and validation. The same check finds zero pairs shared by training and the official test
+split. Filename prefixes approximate source titles, so this check is useful for describing
+the validation split. The official test partition is kept intact. All model selection
+for the trained heads uses the validation set.
+
+For a clip containing \(L\) decoded frames, the \(i\)-th sample out of \(T\) is chosen near the
+midpoint of the \(i\)-th equal interval. The positions are proportional to
+\((i + 0.5) / T\) for \(i=0,\ldots,T-1\). This spreads samples across the clip without relying on a
+fixed frame rate. The default is eight samples. At that rate a short action near either end
+of a clip can fall between sampled frames.
+
+\section{Models}
+
+\subsection{Frozen Image Encoder}
+
+DINOv2-small produces a 384-dimensional class token for each sampled RGB frame. We apply the
+checkpoint's image preprocessing and use the final class token as the frame embedding. The
+encoder weights stay fixed. We cache sequences of embeddings on disk and reuse them for
+training the heads, so a new training run does not have to decode the videos and rerun the
+image model. The cache keeps the frame order and the video label for each sequence.
+
+\subsection{Frame Classifier and Voting}
+
+The baseline learns a layer normalisation and linear classifier on individual DINOv2
+vectors, assigning each training frame its video's action label. We score it in two ways.
+Frame accuracy asks how often the frame
+prediction matches the video's label. Majority voting asks how often the most frequent frame
+prediction matches the label for the full clip. Tied vote counts are resolved by the mean
+frame probability for each label. Apart from ties, weak and strong predictions contribute
+one vote each. Frame accuracy is a
+diagnostic because several frames can lack clear evidence even when the video label is correct.
+
+\subsection{Temporal Heads}
+
+Let \(z_1,\dots,z_T\in\mathbb{R}^{384}\) be frame embeddings. Mean pooling supplies the average
+\(\bar z=T^{-1}\sum_t z_t\) to a layer normalisation and linear classifier. This is a
+clip-supervised, order-invariant baseline. A random permutation of the frames preserves
+\(\bar z\). It can combine cues from
+several views of an action, but cannot represent which cue appeared first.
+
+The GRU projects the embeddings to 96 dimensions, updates a state of the same width in sequence
+and classifies from the last state. The temporal Transformer also projects to width 96. It
+adds a learned positional vector to each frame and passes the sequence through one attention
+block with four heads and a 192-unit feed-forward layer. We take the mean of the final tokens
+and classify it. Attention can compare two distant positions directly. Both heads can use
+order without learning a new image encoder, but may still prefer static clues when those
+are sufficient to fit the training data.
+
+\subsection{Training and Model Selection}
+
+We train with cross-entropy and AdamW for 30 epochs. The learning rate is \(10^{-3}\),
+the weight decay is \(10^{-2}\) and a minibatch contains up to 32 clips. The three clip
+heads see varying frame counts during training. We sample the budget from
+\(\{1,2,4,8,8,8\}\), then choose that many of the eight frames at random and keep their
+order. This exposes the heads to sparse and partial clips while keeping the default
+budget for half the batches. We choose the epoch by validation clip top-1 and use
+validation cross-entropy to resolve ties. For the frame classifier we use majority vote
+to choose the epoch.
+
+\subsection{Zero-Shot CLIP}
+
+CLIP learns a common embedding space for images and text \cite{clip}. We use the OpenAI
+ViT-B/32 checkpoint and write three text prompts per class. We normalise each text vector,
+average the three vectors and normalise the average. Each class score is the mean cosine
+similarity between its text vector and the eight sampled frame vectors. The action words
+carry information from the class list, and the method uses no HMDB51 training examples.
+
+\subsection{Pretrained VideoMAE}
+
+VideoMAE pretrains a video Transformer to reconstruct hidden spatiotemporal patches
+\cite{videomae}. The VideoMAE-base checkpoint in this comparison was fine-tuned on
+Kinetics-400 \cite{videomaeckpt}. It receives 16 midpoint frames together. We map its
+Kinetics outputs to the eight HMDB51 labels and take the maximum logit when multiple Kinetics
+actions map to the same class. For example, the dive score takes the larger of cliff diving
+and springboard diving. This supplies a larger video-model reference, with no
+HMDB51 fitting. Its pretraining, input and original label vocabulary differ from the
+DINOv2 heads, so a difference in score cannot be attributed to the temporal model alone.
+
+\section{Experiments and Results}
+
+Top-1 is the fraction of examples where the highest-scoring label is right. Top-5 is the
+fraction where the label appears anywhere among the first five. Because this is an eight-way
+problem, a uniform random ranking would already have a \(5/8=62.5\%\) top-5 score. We therefore
+use top-1 to compare the classifiers and report top-5 as a secondary measure. The frame
+row scores 1,920 images. Each clip row scores 240 videos.
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/main.tex}
+\caption{Accuracy on the HMDB51 split 1 subset. The frame row uses the sampled images as separate
+examples. All other rows score one prediction per video.}
+\label{tab:main}
+\end{table}
+
+Majority voting got 225 of 240 clips right (93.8\%). Mean pooling got 230 (95.8\%),
+five more on the same test set. The mean and frame classifiers each have 3,848
+trainable parameters. The main change is that the mean head combines embeddings before
+classification and is trained on clip labels. The GRU and Transformer add about 94,000
+and 114,000 parameters, respectively.
+
+The GRU was selected on validation at 95.8\%, ahead of the Transformer at 94.8\% and
+mean pooling at 93.8\%. The ordering changed on the official test set. The GRU got
+92.5\%, the Transformer 94.2\% and the mean head 95.8\%. All three made the top five
+on every clip, which makes top-1 more informative on this subset. We keep the validation
+selection for the demo and report the complete test comparison.
+
+Zero-shot CLIP got 218 of 240 clips right (90.8\%). For CLIP the four-frame score
+was 92.1\%, three correct clips ahead of its eight-frame score. The mapped VideoMAE
+reference got 231 clips right (96.3\%), one more than mean pooling. The margin on this
+subset is one clip, and the models see different numbers of frames and were pretrained
+on different tasks. The results compare complete pipelines.
+
+\subsection{Errors by Action}
+
+Per-class accuracy gives each action its own denominator. The confusion matrix records the
+predicted label for each true label. Rows of the display are normalised by their true-class
+counts, so the diagonal reproduces the per-class scores and the off-diagonal cells show where
+errors went. Looking at both is useful when two classes have similar accuracy but very
+different mistakes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/errors.pdf}
+\caption{Per-class accuracy for the trained clip heads and a confusion matrix for the head
+selected on validation. Rows of the confusion matrix show the true class and sum to
+100\% up to rounding.}
+\label{fig:errors}
+\end{figure}
+
+The order-aware heads got 28 of 30 cartwheels right, versus 26 for mean pooling and
+23 for voting. At the same time, the GRU predicted cartwheel for five dives.
+It scored 25 of 30 dives, compared to 29 for the Transformer and 30 for the mean head.
+Across all three trained clip heads, three pushup clips were predicted as pullup,
+while all pullup clips were recognised. The errors are asymmetric. Each class has
+30 clips, so one switched prediction changes its score by 3.3 percentage points.
+
+\subsection{How Many Frames?}
+
+We evaluate the same fitted heads using one, two, four and eight frames per clip. For the
+smaller budgets we select midpoint indices within the same eight-frame sequence.
+Thus the action and split are held fixed, and the sweep includes the effect of seeing a
+different subset of frames. With one frame the order-aware heads also have just one time point.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.82\linewidth]{figs/frames.pdf}
+\caption{Test top-1 as the number of sampled frames changes.}
+\label{fig:frames}
+\end{figure}
+
+For mean pooling, a single frame near the middle gave 93.3\%; two gave 94.6\% and
+eight gave 95.8\%. The Transformer gained 3.3 points from one to eight frames. The
+GRU peaked at four frames, one correct clip ahead of its eight-frame score.
+The largest spread here is eight correct clips. In practical terms, two frames
+gave mean pooling a score within three clips of using eight, at about one third
+of the measured preprocessing and encoder time.
+
+\subsection{Latency and ONNX}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/latency.tex}
+\caption{Warm inference latency before decoding or model loading. For the DINOv2 rows, the
+total adds the median preprocessing and GPU encoder time to the median single-thread CPU
+head time. Reference rows include preprocessing and GPU inference. The quantised ONNX
+row was timed separately on the CPU.}
+\label{tab:latency}
+\end{table}
+
+The encoder timing is the median of 24 test clips on an NVIDIA GeForce RTX 2050, with
+timings taken after a warm-up.
+For the DINOv2 heads we also time the standalone classifier on 96 examples. The GPU and
+CPU stages are measured separately. Their sum is a per-input estimate for the Python
+pipeline, so browser timings can differ with device, encoder precision and backend.
+
+At eight samples DINOv2 preprocessing and encoding took 72.7 ms per clip. Even the
+Transformer head added only 0.31 ms on a single CPU thread. Reducing the number of
+encoded frames from eight to two brought the encoder time down to 23.7 ms.
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/onnx.tex}
+\caption{ONNX head size, parity with PyTorch and warm CPU latency for the eight-frame case.
+The parity checks cover the full test set at every sequence length from one to eight.
+\(\text{KiB}=1{,}024\) bytes.}
+\label{tab:onnx}
+\end{table}
+
+Each graph receives an array of features of shape \(B\times T\times384\), where \(B\) is
+the batch size and \(T\) can vary between one and eight. The output is one row of eight
+logits per clip. Both dimensions can vary without re-exporting the heads, which allows the
+worker to reuse them for the full result, the timeline and the frame-removal estimates.
+Across all heads and lengths, the largest absolute logit difference was below
+\(4.8\times10^{-6}\), and the top prediction was identical on all parity checks.
+
+\section{Browser Demo}
+
+The browser samples frames from the selected video, encodes them independently with the
+published DINOv2 ONNX model and runs one of the exported temporal heads in a worker. The worker
+tries the half-precision encoder with WebGPU when the adapter supports it. On the CPU it uses
+the quantised encoder with WebAssembly. The head graphs are the same for both. The head parity
+check in Table~\ref{tab:onnx} uses cached features, so it does not compare the browser encoder
+variants. In a separate run, the quantised encoder and GRU ONNX head got 220 of 240
+test clips right (91.7\%). The PyTorch encoder and the same GRU got 222 right. The
+quantised pipeline took a median 707 ms per clip in Python ONNX Runtime with two CPU
+threads, excluding video decoding. This run used the browser's quantised graph with
+Python image preprocessing. Uploads are read inside the browser. The bundled clips use separate openly licensed
+sources and are credited on the demo page.
+
+The strip shows the actual sampled frames. At the \(i\)-th point on the timeline, the head sees
+the first \(i\) samples. A leave-one-frame-out
+score measures the drop in confidence for the original predicted class after leaving that frame
+out. A negative drop means the confidence went up. These values measure sensitivity to a
+particular edit of the feature sequence. They cannot identify pixels responsible for the action
+and can be affected by correlations between frames or by the changed positions of later frames.
+
+The displayed confidence is the softmax over the eight supported classes. For a clip containing
+only a person walking, a high number can still be misleading because walking is outside the
+label set. The demo also shares the experiment's sparse sampling limit and is intended for
+short, trimmed clips.
+
+\section{Limitations}
+
+The experiment covers one official split and eight hand-picked classes. Scores may differ on
+another split or on a broader vocabulary, and they should not be compared directly to published
+51-way results. Some actions leave strong traces in a static image, particularly when a
+distinctive object appears in most examples. A gain over frame voting would show that changing
+the aggregation helps, but it would not isolate the contribution of motion. A controlled test
+with the same sampled frames in a shuffled order or matched scenes across labels can better
+isolate that question.
+
+The single-frame and DINOv2 heads cannot recover motion that happens between sampled images.
+All systems can also learn background and camera cues from the clips. The HMDB51 reference
+protocol separates videos by source across the official train/test split, but this still leaves
+many capture conditions and combinations of actions that we do not test.
+We have not checked for source overlap between HMDB51 and the models' pretraining corpora.
+The CLIP and VideoMAE results should be read as transfer scores for these checkpoints.
+
+\section{How to Run}
+
+Run these commands from the task directory. Feature extraction uses a GPU and writes one
+cache file for each split. We used the local RTX 2050 while the shared Colab runtime was
+occupied. The heads train on the CPU from those files. The Colab queue
+in \texttt{scripts/colab.sh} uploads finished stages to a Hugging Face dataset repo and
+resumes from the stages it finds there.
+
+\begin{minipage}{\linewidth}
+\begin{verbatim}
+cd projects/09-activity-recognition
+uv sync
+uv run python -m har.data
+uv run python -m har.extract
+uv run python -m har.train
+uv run python -m har.references clip
+uv run python -m har.references videomae
+uv run python -m har.export
+uv run python -m har.browser_eval
+uv run python -m har.results
+uv run python -m har.tables
+uv run python -m har.figs
+(cd report && tectonic report.tex)
+uv run pytest -q
+\end{verbatim}
+\end{minipage}
+
+\texttt{results/metrics.json} records counts, scores, timing measurements and ONNX parity.
+The app route is in \path{web/app/p/activity-recognition}.
+The worker is in \path{web/lib/activity-recognition}.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\setlength{\parsep}{0pt}
+\bibitem{hmdb} H. Kuehne, H. Jhuang, E. Garrote, T. Poggio and T. Serre.
+HMDB: A Large Video Database for Human Motion Recognition. ICCV, 2011.
+\url{https://serre.lab.brown.edu/hmdb51.html}
+\bibitem{mirror} CVML-TueAI. HMDB51 dataset mirror with evaluation protocol splits.
+\url{https://huggingface.co/datasets/CVML-TueAI/HMDB51}
+\bibitem{dinov2} M. Oquab et al. DINOv2: Learning Robust Visual Features without Supervision.
+Transactions on Machine Learning Research, 2024. \url{https://arxiv.org/abs/2304.07193}
+\bibitem{gru} K. Cho et al. Learning Phrase Representations using RNN Encoder--Decoder for
+Statistical Machine Translation. EMNLP, 2014. \url{https://arxiv.org/abs/1406.1078}
+\bibitem{attention} A. Vaswani et al. Attention Is All You Need. NeurIPS, 2017.
+\url{https://arxiv.org/abs/1706.03762}
+\bibitem{clip} A. Radford et al. Learning Transferable Visual Models From Natural Language
+Supervision. ICML, 2021. \url{https://arxiv.org/abs/2103.00020}
+\bibitem{videomae} Z. Tong, Y. Song, J. Wang and L. Wang. VideoMAE: Masked Autoencoders are
+Data-Efficient Learners for Self-Supervised Video Pre-Training. NeurIPS, 2022.
+\url{https://arxiv.org/abs/2203.12602}
+\bibitem{videomaeckpt} MCG-NJU. VideoMAE-base fine-tuned on Kinetics-400. Hugging Face Hub.
+\url{https://huggingface.co/MCG-NJU/videomae-base-finetuned-kinetics}
+\end{thebibliography}
+
+\end{document}

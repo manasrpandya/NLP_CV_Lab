@@ -1,0 +1,14 @@
+\begin{tabular}{llrr}
+\toprule
+Method & Input & Total (ms) & CPU head (ms) \\
+\midrule
+Single frame & Frame & 14.3 & 0.043 \\
+Frame majority vote & Clip & 72.8 & 0.111 \\
+Mean pool & Clip & 72.8 & 0.055 \\
+GRU & Clip & 73.0 & 0.243 \\
+Temporal Transformer & Clip & 73.0 & 0.312 \\
+Zero-shot CLIP & Clip & 71.4 & -- \\
+VideoMAE & Clip & 94.5 & -- \\
+Quantised DINOv2 + GRU (ONNX) & Clip & 706.5 & -- \\
+\bottomrule
+\end{tabular}
